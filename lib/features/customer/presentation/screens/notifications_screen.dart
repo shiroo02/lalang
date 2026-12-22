@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/backend/auth_service.dart';
+import '../../../../core/backend/storage_urls.dart';
 import '../../../../core/lbs/location_service.dart';
 import '../../../../core/session/session_store.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/centered_header.dart';
-import '../../../../core/widgets/demo_label.dart';
 import '../../../../core/widgets/photo_thumb.dart';
-import '../../../news/data/news_store.dart';
+import '../../../news/data/news_repository.dart';
 import '../../../news/presentation/screens/news_detail_screen.dart';
 import '../../data/notifications_store.dart';
 import '../../models/app_notification.dart';
@@ -30,6 +31,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   @override
   void initState() {
     super.initState();
+    NotificationsStore.instance.load();
     _syncNearby();
   }
 
@@ -65,13 +67,27 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     _push(DetailLapakScreen(umkm: umkm));
   }
 
+  Future<void> _openNews(String? id) async {
+    if (id == null) return;
+    var message = 'Kabar ini sudah tidak tersedia';
+    try {
+      final news = await NewsRepository.byId(id);
+      if (!mounted) return;
+      if (news != null) return _push(NewsDetailScreen(news: news));
+    } catch (e) {
+      message = AuthService.messageFor(e);
+    }
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
+
   void _onTap(AppNotification n) {
     NotificationsStore.instance.markRead(n.id);
 
     switch (n.kind) {
       case NotificationKind.lapakNews:
-        final news = NewsStore.instance.byId(n.newsId ?? '');
-        if (news != null) _push(NewsDetailScreen(news: news));
+        _openNews(n.newsId);
       case NotificationKind.reviewPosted:
         _push(MyReviewsScreen(highlightUmkmId: n.umkmId));
       case NotificationKind.newNearby:
@@ -116,24 +132,15 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                               ),
                             ),
                             const SizedBox(height: 4),
-                            const Text(
-                              'Stok baru dan promo dari lapak yang kamu simpan.',
-                              style: TextStyle(
+                            Text(
+                              NotificationsStore.instance.error ??
+                                  'Stok baru dan promo dari lapak yang kamu simpan.',
+                              style: const TextStyle(
                                 fontSize: 13.5,
                                 height: 1.4,
                                 color: AppColors.textSecondary,
                               ),
                             ),
-                            if (kShowDemoLabels) ...[
-                              const SizedBox(height: 4),
-                              const Text(
-                                'Usulan fitur · contoh pemberitahuan',
-                                style: TextStyle(
-                                  fontSize: 11.5,
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                            ],
                           ],
                         ),
                       ),
@@ -189,8 +196,9 @@ class _NotificationTile extends StatelessWidget {
           children: [
             if (isNews)
               PhotoThumb(
-                bytes: item.thumbBytes,
-                asset: item.thumbAsset,
+                url: item.thumbPath == null
+                    ? null
+                    : StorageUrls.newsPhoto(item.thumbPath!),
                 size: 56,
                 radius: 16,
                 fallbackIcon: Icons.campaign_outlined,

@@ -115,6 +115,21 @@ void main() {
       );
     });
 
+    test('ditolak RLS vs pesan RAISE EXCEPTION', () {
+      expect(
+        AuthService.messageFor(const PostgrestException(
+          message: 'new row violates row-level security policy for table "x"',
+          code: '42501',
+        )),
+        'Akunmu tidak bisa melakukan tindakan ini.',
+      );
+      expect(
+        AuthService.messageFor(
+            const PostgrestException(message: 'Akses ditolak', code: '42501')),
+        'Akses ditolak',
+      );
+    });
+
     test('masalah jaringan', () {
       expect(
         AuthService.messageFor(Exception('SocketException: Failed host lookup')),

@@ -1,22 +1,42 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/backend/auth_service.dart';
+import '../../../../core/lbs/location_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/screen_header.dart';
-import '../../data/reviews_store.dart';
+import '../../data/reviews_repository.dart';
+import '../../data/umkm_repository.dart';
+import '../../models/review.dart';
 import '../../models/umkm.dart';
 import '../widgets/umkm_image.dart';
 import 'detail_lapak_screen.dart';
-import '../../data/discovery_store.dart';
-import '../../data/favorites_store.dart';
 
-/// Daftar ulasan yang diposting pengguna, dikelompokkan per usaha.
+/// Daftar ulasan yang diposting pengguna (satu per usaha).
 /// Dibuka dari notifikasi "Ulasan Berhasil Diposting!" dan menu Akun.
-class MyReviewsScreen extends StatelessWidget {
+class MyReviewsScreen extends StatefulWidget {
   const MyReviewsScreen({super.key, this.highlightUmkmId});
 
   /// Usaha yang disorot (dari notifikasi).
   final String? highlightUmkmId;
+
+  @override
+  State<MyReviewsScreen> createState() => _MyReviewsScreenState();
+}
+
+class _MyReviewsScreenState extends State<MyReviewsScreen> {
+  final _future = _load();
+
+  static Future<(List<Review>, Map<String, Umkm>)> _load() async {
+    final reviews = await ReviewsRepository.mine();
+    final loc = LocationStore.instance.last;
+    final lapak = await UmkmRepository.byIds(
+      [for (final r in reviews) r.umkmId],
+      lat: loc?.latitude,
+      lon: loc?.longitude,
+    );
+    return (reviews, {for (final u in lapak) u.id: u});
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -30,34 +50,36 @@ class MyReviewsScreen extends StatelessWidget {
             subtitle: 'Lalang · Ulasan yang kamu posting',
           ),
           Expanded(
-            child: ListenableBuilder(
-              listenable: ReviewsStore.instance,
-              builder: (context, _) {
-                final reviews = ReviewsStore.instance.mine;
-                if (reviews.isEmpty) return const _EmptyReviews();
-
-                // Kelompokkan per usaha (urutan = ulasan terbaru dulu).
-                final groups = <String, List<UserReview>>{};
-                for (final r in reviews) {
-                  groups.putIfAbsent(r.umkmId, () => []).add(r);
+            child: FutureBuilder(
+              future: _future,
+              builder: (context, snapshot) {
+                if (snapshot.hasError) {
+                  return Center(
+                    child: Text(AuthService.messageFor(snapshot.error!)),
+                  );
                 }
+                if (!snapshot.hasData) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                final (reviews, lapak) = snapshot.data!;
+                if (reviews.isEmpty) return const _EmptyReviews();
 
                 return ListView(
                   padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
                   children: [
                     Text(
-                      '${reviews.length} ulasan di ${groups.length} usaha',
+                      '${reviews.length} ulasan',
                       style: const TextStyle(
                         fontSize: 13,
                         color: AppColors.textSecondary,
                       ),
                     ),
                     const SizedBox(height: 12),
-                    for (final entry in groups.entries)
-                      _UmkmReviewGroup(
-                        umkm: _findUmkm(entry.key),
-                        reviews: entry.value,
-                        highlighted: entry.key == highlightUmkmId,
+                    for (final r in reviews)
+                      _MyReviewCard(
+                        umkm: lapak[r.umkmId],
+                        review: r,
+                        highlighted: r.umkmId == widget.highlightUmkmId,
                       ),
                   ],
                 );
@@ -70,20 +92,21 @@ class MyReviewsScreen extends StatelessWidget {
   }
 }
 
-class _UmkmReviewGroup extends StatelessWidget {
-  const _UmkmReviewGroup({
+class _MyReviewCard extends StatelessWidget {
+  const _MyReviewCard({
     required this.umkm,
-    required this.reviews,
+    required this.review,
     required this.highlighted,
   });
 
   final Umkm? umkm;
-  final List<UserReview> reviews;
+  final Review review;
   final bool highlighted;
 
   @override
   Widget build(BuildContext context) {
     final u = umkm;
+    final r = review;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
@@ -137,8 +160,9 @@ class _UmkmReviewGroup extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          '${u?.tagline ?? ''}'
-                          '${u == null ? '' : ' · '}${reviews.length} ulasan',
+                          r.hidden
+                              ? 'Ulasan disembunyikan admin'
+                              : u?.tagline ?? '',
                           style: const TextStyle(
                             fontSize: 12.5,
                             color: AppColors.textSecondary,
@@ -154,9 +178,8 @@ class _UmkmReviewGroup extends StatelessWidget {
               ),
             ),
           ),
-          for (final r in reviews) ...[
-            const Divider(height: 1, color: AppColors.border),
-            Padding(
+          const Divider(height: 1, color: AppColors.border),
+          Padding(
               padding: const EdgeInsets.all(14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -195,7 +218,6 @@ class _UmkmReviewGroup extends StatelessWidget {
                 ],
               ),
             ),
-          ],
         ],
       ),
     );
@@ -239,15 +261,4 @@ class _EmptyReviews extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Mencari data lapak dari daftar yang sudah dimuat (Beranda / Tersimpan).
-Umkm? _findUmkm(String id) {
-  final d = DiscoveryStore.instance;
-  for (final list in [d.toko, d.umkm, d.jasa, FavoritesStore.instance.items]) {
-    for (final u in list) {
-      if (u.id == id) return u;
-    }
-  }
-  return null;
 }

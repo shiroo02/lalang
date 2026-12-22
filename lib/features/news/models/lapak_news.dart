@@ -14,6 +14,27 @@ class LapakNews {
     this.photoPaths = const [],
   });
 
+  /// Baris `lapak_news` beserta relasi `lapak(name)` dan `photos`.
+  factory LapakNews.fromRow(Map<String, dynamic> r) => LapakNews(
+        id: r['id'] as String,
+        umkmId: r['lapak_id'] as String,
+        lapakName: (r['lapak'] as Map)['name'] as String,
+        title: r['title'] as String,
+        body: r['body'] as String,
+        publishedAt: DateTime.parse(r['created_at'] as String).toLocal(),
+        photoPaths: pathsFrom(r['photos']),
+      );
+
+  /// Path foto dari relasi `news_photos`, sesuai urutan posisi.
+  static List<String> pathsFrom(Object? raw) {
+    final list = [
+      for (final e in (raw as List<dynamic>? ?? const []))
+        Map<String, dynamic>.from(e as Map),
+    ]..sort((a, b) => ((a['position'] as num?) ?? 0)
+        .compareTo((b['position'] as num?) ?? 0));
+    return [for (final p in list) p['path'] as String];
+  }
+
   final String id;
 
   /// Id usaha di sisi pelanggan (dipakai untuk favorit & bisukan).

@@ -159,7 +159,7 @@ class _ReviewSheetState extends State<ReviewSheet> {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            '${umkm.tagline} · Coblong, Bandung',
+                            [umkm.tagline, ?umkm.address].join(' · '),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(

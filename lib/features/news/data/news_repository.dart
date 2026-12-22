@@ -70,40 +70,58 @@ class NewsRepository {
     );
   }
 
+  static const String _select = 'id, lapak_id, title, body, created_at, '
+      'lapak(name), photos:news_photos(path, position)';
+
   /// Kabar terbaru satu lapak (yang tidak disembunyikan).
-  static Future<List<LapakNews>> latestFor({
-    required String lapakId,
-    required String lapakName,
-    int limit = 5,
-  }) async {
+  static Future<List<LapakNews>> latestFor(String lapakId,
+      {int limit = 5}) async {
     final rows = await _c
         .from('lapak_news')
-        .select('id, title, body, created_at, photos:news_photos(path, position)')
+        .select(_select)
         .eq('lapak_id', lapakId)
         .eq('hidden', false)
         .order('created_at', ascending: false)
         .limit(limit);
-
-    return [
-      for (final r in rows)
-        LapakNews(
-          id: r['id'] as String,
-          umkmId: lapakId,
-          lapakName: lapakName,
-          title: r['title'] as String,
-          body: r['body'] as String,
-          publishedAt: DateTime.parse(r['created_at'] as String).toLocal(),
-          photoPaths: _paths(r['photos']),
-        ),
-    ];
+    return rows.map(LapakNews.fromRow).toList();
   }
 
-  static List<String> _paths(Object? raw) {
-    final list = [
-      for (final e in (raw as List<dynamic>? ?? const []))
-        Map<String, dynamic>.from(e as Map),
-    ]..sort((a, b) => ((a['position'] as num?) ?? 0)
-        .compareTo((b['position'] as num?) ?? 0));
-    return [for (final p in list) p['path'] as String];
+  /// `null` jika kabar sudah dihapus atau disembunyikan.
+  static Future<LapakNews?> byId(String id) async {
+    final row = await _c
+        .from('lapak_news')
+        .select(_select)
+        .eq('id', id)
+        .eq('hidden', false)
+        .maybeSingle();
+    return row == null ? null : LapakNews.fromRow(row);
+  }
+
+  /// Lapak yang kabarnya dibisukan akun ini (dibatasi RLS).
+  static Future<Set<String>> mutedLapakIds() async {
+    final rows = await _c.from('news_mutes').select('lapak_id');
+    return {for (final r in rows) r['lapak_id'] as String};
+  }
+
+  static Future<void> setMuted(String lapakId, bool muted) async {
+    final uid = _c.auth.currentUser?.id;
+    if (uid == null) {
+      throw const AuthFailure('Sesi berakhir. Silakan masuk ulang.');
+    }
+    if (!muted) {
+      await _c
+          .from('news_mutes')
+          .delete()
+          .eq('user_id', uid)
+          .eq('lapak_id', lapakId);
+      return;
+    }
+    try {
+      await _c
+          .from('news_mutes')
+          .insert({'user_id': uid, 'lapak_id': lapakId});
+    } on PostgrestException catch (e) {
+      if (e.code != '23505') rethrow; // sudah dibisukan sebelumnya
+    }
   }
 }

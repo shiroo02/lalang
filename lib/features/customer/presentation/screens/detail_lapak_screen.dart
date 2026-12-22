@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/backend/storage_urls.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/primary_button.dart';
@@ -38,14 +39,12 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
   final _pageController = PageController(viewportFraction: 0.9);
   int _page = 0;
 
-  // TODO: implement backend — ulasan dari Supabase.
-  List<Review> _reviews = [];
-
   @override
   void initState() {
     super.initState();
     _refresh();
-    _reviews = ReviewsStore.instance.forUmkm(widget.umkm.id);
+    ReviewsStore.instance.load(widget.umkm.id);
+    NewsStore.instance.loadForLapak(widget.umkm.id);
     final role = ProfileStore.instance.role;
     if (role != 'mitra' && role != 'admin') {
       UmkmRepository.track(widget.umkm.id, 'view'); // statistik "dilihat"
@@ -99,10 +98,6 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
     return [null];
   }
 
-  double? get _averageRating => _reviews.isEmpty
-      ? null
-      : _reviews.fold<int>(0, (sum, r) => sum + r.rating) / _reviews.length;
-
   Future<void> _writeReview() async {
     // Hanya pengguna yang sudah login yang boleh menulis ulasan.
     final ok = await requireLogin(
@@ -118,19 +113,18 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
     final draft = await ReviewSheet.show(context, umkm: _umkm);
     if (draft == null || !mounted) return;
 
-    // TODO: implement backend — kirim ulasan ke server.
-    ReviewsStore.instance.add(
-      UserReview(
-        umkmId: _umkm.id,
-        authorName: ProfileStore.instance.firstName,
-        rating: draft.rating,
-        text: draft.text,
-        postedAt: DateTime.now(),
-      ),
+    final error = await ReviewsStore.instance.add(
+      _umkm.id,
+      rating: draft.rating,
+      text: draft.text,
     );
-    NotificationsStore.instance.addReviewPosted(_umkm);
+    if (error == null) {
+      NotificationsStore.instance.addReviewPosted(_umkm);
+      _refresh(); // rating & jumlah ulasan dihitung server
+    }
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Ulasanmu berhasil dikirim')),
+      SnackBar(content: Text(error ?? 'Ulasanmu berhasil dikirim')),
     );
   }
 
@@ -148,9 +142,7 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
       context,
       kind: ReportKind.review,
       targetName: _umkm.name,
-      contentTitle: 'Ulasan oleh ${r.name} · ${r.rating} ★',
-      contentBody: r.text,
-      dedupeKey: 'review:${_umkm.id}|${r.name}|${r.text}',
+      targetId: r.id,
     );
   }
 
@@ -175,7 +167,10 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
   Widget build(BuildContext context) {
     final umkm = _umkm;
     final photos = _photos;
-    final avg = _averageRating;
+    final reviews = ReviewsStore.instance.forLapak(umkm.id);
+    final myId = ProfileStore.instance.id;
+    final alreadyReviewed = myId != null &&
+        (reviews?.any((r) => r.userId == myId) ?? false);
     final news = NewsStore.instance.forUmkm(umkm.id);
 
     return Scaffold(
@@ -363,7 +358,7 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
                               foreground: AppColors.primary,
                             ),
                             const SizedBox(width: 10),
-                            if (avg == null)
+                            if (umkm.reviewCount == 0)
                               const Text(
                                 'Belum ada penilaian',
                                 style: TextStyle(
@@ -376,7 +371,7 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
                                   size: 17, color: AppColors.star),
                               const SizedBox(width: 3),
                               Text(
-                                '${Formatters.rating(avg)} (${_reviews.length} ulasan)',
+                                '${Formatters.rating(umkm.rating)} (${umkm.reviewCount} ulasan)',
                                 style: const TextStyle(
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.w600,
@@ -521,7 +516,7 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
                                   ],
                                 ),
                                 const SizedBox(height: 8),
-                                for (final n in news.take(3))
+                                for (final n in news)
                                   InkWell(
                                     onTap: () => Navigator.push(
                                       context,
@@ -538,11 +533,9 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
                                       child: Row(
                                         children: [
                                           PhotoThumb(
-                                            bytes: n.photos.isNotEmpty
-                                                ? n.photos.first
-                                                : null,
-                                            asset: n.photoAssets.isNotEmpty
-                                                ? n.photoAssets.first
+                                            url: n.photoPaths.isNotEmpty
+                                                ? StorageUrls.newsPhoto(
+                                                    n.photoPaths.first)
                                                 : null,
                                             size: 52,
                                             radius: 12,
@@ -611,7 +604,7 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
                                     ),
                                   ),
                                   Text(
-                                    '${_reviews.length} ulasan',
+                                    '${umkm.reviewCount} ulasan',
                                     style: const TextStyle(
                                       fontSize: 12,
                                       color: AppColors.textSecondary,
@@ -620,7 +613,15 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
                                 ],
                               ),
                               const SizedBox(height: 14),
-                              if (_reviews.isEmpty)
+                              if (reviews == null)
+                                Text(
+                                  ReviewsStore.instance.statusFor(umkm.id),
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                )
+                              else if (reviews.isEmpty)
                                 const Center(
                                   child: Column(
                                     children: [
@@ -647,7 +648,7 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
                                   ),
                                 )
                               else
-                                for (final r in _reviews)
+                                for (final r in reviews)
                                   _ReviewTile(
                                     review: r,
                                     onReport: () => _reportReview(r),
@@ -657,7 +658,8 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
                                 width: double.infinity,
                                 height: 52,
                                 child: OutlinedButton(
-                                  onPressed: _writeReview,
+                                  onPressed:
+                                      alreadyReviewed ? null : _writeReview,
                                   style: OutlinedButton.styleFrom(
                                     foregroundColor: AppColors.primary,
                                     side: const BorderSide(
@@ -672,9 +674,11 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
                                     ),
                                   ),
                                   child: Text(
-                                    _reviews.isEmpty
-                                        ? 'Beri Ulasan Pertama'
-                                        : 'Beri Ulasan',
+                                    alreadyReviewed
+                                        ? 'Kamu sudah memberi ulasan'
+                                        : reviews?.isEmpty ?? false
+                                            ? 'Beri Ulasan Pertama'
+                                            : 'Beri Ulasan',
                                   ),
                                 ),
                               ),
@@ -897,7 +901,7 @@ class _ReviewTile extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      review.dateLabel,
+                      Formatters.timeAgo(review.postedAt),
                       style: const TextStyle(
                         fontSize: 12,
                         color: AppColors.textSecondary,

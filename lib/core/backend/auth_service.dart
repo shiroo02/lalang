@@ -137,6 +137,9 @@ class AuthService {
     }
 
     if (error is PostgrestException) {
+      if (error.message.contains('row-level security')) {
+        return 'Akunmu tidak bisa melakukan tindakan ini.';
+      }
       // Pesan dari RAISE EXCEPTION di database sudah berbahasa Indonesia.
       return error.message;
     }

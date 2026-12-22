@@ -1,68 +1,47 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../core/backend/auth_service.dart';
 import '../models/review.dart';
+import 'reviews_repository.dart';
 
-/// Ulasan yang ditulis pengguna (disimpan sementara di memori).
-class UserReview {
-  const UserReview({
-    required this.umkmId,
-    required this.authorName,
-    required this.rating,
-    required this.text,
-    required this.postedAt,
-  });
-
-  final String umkmId;
-  final String authorName;
-  final int rating;
-  final String text;
-  final DateTime postedAt;
-}
-
-/// Ulasan bersifat publik: tetap ada saat berganti akun (DEMO), sehingga
-/// ulasan dari Pelanggan juga terlihat oleh Mitra.
-/// TODO: implement backend — simpan & ambil ulasan dari Supabase.
+/// Ulasan per lapak dari server, dipakai bersama oleh Detail Lapak (pelanggan)
+/// dan layar Mitra.
 class ReviewsStore extends ChangeNotifier {
   ReviewsStore._();
 
   static final ReviewsStore instance = ReviewsStore._();
 
-  final List<UserReview> _reviews = [];
+  final Map<String, List<Review>> _byLapak = {};
+  final Map<String, String> _errors = {};
 
-  /// Semua ulasan, terbaru di atas.
-  List<UserReview> get mine => List.unmodifiable(_reviews);
+  /// Terbaru di atas; `null` jika belum berhasil dimuat.
+  List<Review>? forLapak(String lapakId) => _byLapak[lapakId];
 
-  /// Ulasan mentah untuk satu usaha (dipakai tampilan Mitra).
-  List<UserReview> entriesFor(String umkmId) =>
-      [for (final r in _reviews) if (r.umkmId == umkmId) r];
+  /// Keterangan saat [forLapak] masih `null`.
+  String statusFor(String lapakId) => _errors[lapakId] ?? 'Memuat ulasan…';
 
-  /// Ulasan untuk satu usaha, dalam bentuk siap tampil.
-  List<Review> forUmkm(String umkmId) => [        for (final r in _reviews)
-        if (r.umkmId == umkmId)
-          Review(
-            name: r.authorName,
-            rating: r.rating,
-            text: r.text,
-            dateLabel: _label(r.postedAt),
-            postedAt: r.postedAt,
-          ),
-      ];
-
-  void add(UserReview review) {
-    _reviews.insert(0, review);
+  Future<void> load(String lapakId) async {
+    try {
+      _byLapak[lapakId] = await ReviewsRepository.forLapak(lapakId);
+      _errors.remove(lapakId);
+    } catch (e) {
+      _errors[lapakId] = AuthService.messageFor(e);
+    }
     notifyListeners();
   }
 
-  void clear() {
-    _reviews.clear();
-    notifyListeners();
-  }
-
-  static String _label(DateTime t) {
-    final diff = DateTime.now().difference(t);
-    if (diff.inMinutes < 1) return 'Baru saja';
-    if (diff.inHours < 1) return '${diff.inMinutes} menit lalu';
-    if (diff.inDays < 1) return '${diff.inHours} jam lalu';
-    return '${diff.inDays} hari lalu';
+  /// Mengembalikan `null` jika berhasil, atau pesan kesalahan.
+  Future<String?> add(
+    String lapakId, {
+    required int rating,
+    required String text,
+  }) async {
+    try {
+      await ReviewsRepository.add(lapakId: lapakId, rating: rating, text: text);
+    } catch (e) {
+      return AuthService.messageFor(e);
+    }
+    await load(lapakId);
+    return null;
   }
 }

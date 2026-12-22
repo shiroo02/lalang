@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/backend/auth_service.dart';
 import '../../../../core/lbs/location_service.dart';
+import '../../../../core/session/session_store.dart';
+import '../../data/search_history_repository.dart';
 import '../../data/umkm_repository.dart';
 import '../../models/umkm.dart';
 import '../widgets/umkm_card.dart';
@@ -10,7 +12,7 @@ import 'detail_lapak_screen.dart';
 
 /// Halaman pencarian: riwayat pencarian saat kolom kosong, hasil saat mengetik.
 /// Mencari di antara lapak di sekitar lokasimu (data dari server).
-/// TODO: implement backend — simpan riwayat pencarian di akun.
+/// Riwayat tersimpan di akun; untuk tamu hanya selama layar ini terbuka.
 class CustomerSearchScreen extends StatefulWidget {
   const CustomerSearchScreen({super.key});
 
@@ -20,7 +22,8 @@ class CustomerSearchScreen extends StatefulWidget {
 
 class _CustomerSearchScreenState extends State<CustomerSearchScreen> {
   final _controller = TextEditingController();
-  final List<String> _history = ['Sol sepatu', 'Jajanan sehat', 'Teknisi AC'];
+  static const int _maxHistory = 8;
+  final List<String> _history = [];
 
   List<Umkm> _pool = const [];
   bool _loading = true;
@@ -31,6 +34,24 @@ class _CustomerSearchScreenState extends State<CustomerSearchScreen> {
     super.initState();
     _controller.addListener(() => setState(() {}));
     _loadPool();
+    _loadHistory();
+  }
+
+  Future<void> _loadHistory() async {
+    if (!SessionStore.instance.isLoggedIn) return;
+    try {
+      final saved = await SearchHistoryRepository.latest();
+      if (!mounted) return;
+      setState(() {
+        // Pencarian yang dilakukan selagi memuat tetap di urutan atas.
+        final typed = {for (final h in _history) h.toLowerCase()};
+        _history.addAll(saved
+            .where((h) => !typed.contains(h.toLowerCase()))
+            .take(_maxHistory - _history.length));
+      });
+    } catch (_) {
+      // Diam: riwayat hanya pelengkap, pencarian tetap berfungsi.
+    }
   }
 
   /// Mengambil lapak di sekitar (radius maks. 10 km; tamu 1 km) sekali saja;
@@ -98,8 +119,26 @@ class _CustomerSearchScreenState extends State<CustomerSearchScreen> {
     setState(() {
       _history.removeWhere((h) => h.toLowerCase() == text.toLowerCase());
       _history.insert(0, text);
-      if (_history.length > 8) _history.removeLast();
+      if (_history.length > _maxHistory) _history.removeLast();
     });
+    if (SessionStore.instance.isLoggedIn) {
+      SearchHistoryRepository.record(text).ignore();
+    }
+  }
+
+  Future<void> _deleteHistory(String text) async {
+    final index = _history.indexOf(text);
+    setState(() => _history.removeAt(index));
+    if (!SessionStore.instance.isLoggedIn) return;
+    try {
+      await SearchHistoryRepository.delete(text);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _history.insert(index.clamp(0, _history.length), text));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AuthService.messageFor(e))),
+      );
+    }
   }
 
   void _useHistory(String text) {
@@ -229,7 +268,7 @@ class _CustomerSearchScreenState extends State<CustomerSearchScreen> {
                     ),
                   ),
                   IconButton(
-                    onPressed: () => setState(() => _history.remove(h)),
+                    onPressed: () => _deleteHistory(h),
                     icon: const Icon(Icons.close,
                         size: 22, color: AppColors.textSecondary),
                   ),

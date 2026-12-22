@@ -23,6 +23,8 @@ Buka **SQL Editor → New query**, tempel isi tiap berkas, lalu **Run**, urut:
 | `migrations/005_storage.sql` | bucket foto (batas 1 MB) |
 | `migrations/006_data_awal.sql` | kategori & informasi awal |
 | `migrations/007_foto_urutan.sql` | izin mengatur urutan foto lapak (tahap 2) |
+| `008_search_history`, `009_search_history_perbaikan` | riwayat pencarian — sudah terpasang di server, **berkasnya belum ada di folder ini** |
+| `migrations/010_hapus_riwayat_pencarian.sql` | hapus satu kata kunci dari riwayat (tahap 3B) |
 
 Jika ada yang gagal, hentikan di situ dan kirim pesan galatnya (jangan lanjut ke
 berkas berikutnya). Semua berkas dibuat untuk dijalankan sekali; jika perlu

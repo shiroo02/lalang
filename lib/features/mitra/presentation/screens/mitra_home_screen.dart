@@ -7,7 +7,6 @@ import '../../../../core/config/app_links.dart';
 import '../../../../core/session/profile_store.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
-import '../../../../core/widgets/demo_label.dart';
 import '../../../../core/widgets/lalang_logo_mark.dart';
 import '../../../../core/widgets/photo_thumb.dart';
 import '../../../../core/widgets/primary_button.dart';
@@ -19,7 +18,7 @@ import '../../../customer/presentation/screens/detail_lapak_screen.dart';
 import '../../../news/data/news_store.dart';
 import '../../data/lapak_store.dart';
 import '../../data/lapak_umkm_link.dart';
-import '../../data/mitra_reviews.dart';
+import '../../../customer/models/review.dart';
 import '../../models/lapak.dart';
 import '../lapak_actions.dart';
 import 'create_news_screen.dart';
@@ -291,20 +290,19 @@ class _MitraHomeScreenState extends State<MitraHomeScreen> {
                 final lapaks = LapakStore.instance.items;
                 final lapak = _selected(lapaks);
 
-                // Muat kabar terbaru lapak terpilih dari server (sekali per lapak).
+                // Muat kabar & ulasan lapak terpilih dari server (sekali per lapak).
                 if (lapak != null && _newsLoadedFor != lapak.id) {
                   _newsLoadedFor = lapak.id;
                   final id = lapak.id;
-                  final name = lapak.name;
                   WidgetsBinding.instance.addPostFrameCallback((_) {
-                    NewsStore.instance.loadForLapak(id, name);
+                    NewsStore.instance.loadForLapak(id);
+                    ReviewsStore.instance.load(id);
                   });
                 }
 
                 return ListView(
                   padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
                   children: [
-                    const DemoLabel('Usulan fitur · Data contoh', bottomGap: 10),
                     if (lapak == null)
                       LapakStore.instance.loading
                           ? const Padding(
@@ -329,7 +327,7 @@ class _MitraHomeScreenState extends State<MitraHomeScreen> {
   List<Widget> _sections(List<Lapak> lapaks, Lapak lapak) {
     final umkmId = LapakUmkmLink.umkmIdFor(lapak);
     final lastNews = NewsStore.instance.forUmkm(umkmId).firstOrNull;
-    final reviews = MitraReviews.forLapak(lapak).take(2).toList();
+    final reviews = ReviewsStore.instance.forLapak(lapak.id);
 
     return [
       // ---- Lapak aktif ----
@@ -645,7 +643,7 @@ class _MitraHomeScreenState extends State<MitraHomeScreen> {
         onAction: () => _push(MitraReviewsScreen(lapak: lapak)),
       ),
       const SizedBox(height: 12),
-      if (reviews.isEmpty)
+      if (reviews == null || reviews.isEmpty)
         Container(
           width: double.infinity,
           padding: const EdgeInsets.all(18),
@@ -654,13 +652,16 @@ class _MitraHomeScreenState extends State<MitraHomeScreen> {
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: AppColors.border),
           ),
-          child: const Text(
-            'Belum ada ulasan untuk lapak ini.',
-            style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+          child: Text(
+            reviews == null
+                ? ReviewsStore.instance.statusFor(lapak.id)
+                : 'Belum ada ulasan untuk lapak ini.',
+            style:
+                const TextStyle(fontSize: 14, color: AppColors.textSecondary),
           ),
         )
       else
-        for (final r in reviews) _ReviewTile(review: r),
+        for (final r in reviews.take(2)) _ReviewTile(review: r),
       const SizedBox(height: 12),
 
       // ---- Minat pelanggan ----
@@ -888,7 +889,7 @@ class _QuickTile extends StatelessWidget {
 class _ReviewTile extends StatelessWidget {
   const _ReviewTile({required this.review});
 
-  final MitraReview review;
+  final Review review;
 
   @override
   Widget build(BuildContext context) {

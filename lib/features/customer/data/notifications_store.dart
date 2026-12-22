@@ -1,24 +1,20 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../core/backend/auth_service.dart';
 import '../../../core/lbs/location_service.dart';
 import '../../../core/session/session_store.dart';
 import '../../../core/utils/formatters.dart';
-import '../../news/data/news_store.dart';
 import '../models/app_notification.dart';
 import '../models/umkm.dart';
 import 'umkm_repository.dart';
-import 'favorites_store.dart';
+import 'notifications_repository.dart';
 
-/// Daftar notifikasi pelanggan (di memori), menggabungkan:
-/// kabar dari lapak favorit (yang tidak dibisukan), ulasan terposting,
-/// lapak baru di sekitar (radius 1 km), dan sambutan.
-/// TODO: implement backend — notifikasi dari Supabase / push notification.
+/// Daftar notifikasi pelanggan: kabar dari lapak favorit (tabel
+/// `notifications`), ditambah yang hanya di perangkat selama aplikasi terbuka:
+/// ulasan terposting, lapak baru di sekitar (radius 1 km), dan sambutan.
 class NotificationsStore extends ChangeNotifier {
   NotificationsStore._() {
     _items.add(_welcome());
-    // Teruskan perubahan sumber kabar & favorit ke pendengar notifikasi.
-    NewsStore.instance.addListener(notifyListeners);
-    FavoritesStore.instance.addListener(notifyListeners);
   }
 
   static final NotificationsStore instance = NotificationsStore._();
@@ -31,8 +27,13 @@ class NotificationsStore extends ChangeNotifier {
 
   final List<AppNotification> _items = [];
   final Set<String> _nearbyNotified = {};
-  final Set<String> _readNews = {};
+  List<AppNotification> _news = const [];
+  String? _error;
+  int _epoch = 0;
   int _seq = 0;
+
+  /// Pesan jika notifikasi dari server gagal dimuat.
+  String? get error => _error;
 
   AppNotification _welcome() => AppNotification(
         id: 'welcome',
@@ -43,32 +44,25 @@ class NotificationsStore extends ChangeNotifier {
         unread: true,
       );
 
-  /// Kabar dari lapak yang disimpan dan tidak dibisukan (khusus yang login).
-  List<AppNotification> _newsNotifications() {
-    if (!SessionStore.instance.isLoggedIn) return const [];
-    final news = NewsStore.instance;
-    return [
-      for (final n in news.all)
-        if (FavoritesStore.instance.isFavorite(n.umkmId) &&
-            !news.isMuted(n.umkmId))
-          AppNotification(
-            id: 'news_${n.id}',
-            kind: NotificationKind.lapakNews,
-            title: n.title,
-            body: '${n.lapakName} baru mengabarkan: ${n.body}',
-            createdAt: n.publishedAt,
-            umkmId: n.umkmId,
-            newsId: n.id,
-            thumbAsset: n.photoAssets.isNotEmpty ? n.photoAssets.first : null,
-            thumbBytes: n.photos.isNotEmpty ? n.photos.first : null,
-            unread: !_readNews.contains(n.id),
-          ),
-    ];
+  /// Memuat notifikasi kabar milik akun ini dari server.
+  Future<void> load() async {
+    if (!SessionStore.instance.isLoggedIn) return;
+    final epoch = ++_epoch;
+    try {
+      final news = await NotificationsRepository.latest();
+      if (epoch != _epoch) return; // akun sudah berganti
+      _news = news;
+      _error = null;
+    } catch (e) {
+      if (epoch != _epoch) return;
+      _error = AuthService.messageFor(e);
+    }
+    notifyListeners();
   }
 
   /// Terbaru di atas.
   List<AppNotification> get items {
-    final list = [..._items, ..._newsNotifications()];
+    final list = [..._items, ..._news];
     list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return list;
   }
@@ -76,8 +70,13 @@ class NotificationsStore extends ChangeNotifier {
   int get unreadCount => items.where((n) => n.unread).length;
 
   void markRead(String id) {
-    if (id.startsWith('news_')) {
-      if (_readNews.add(id.substring(5))) notifyListeners();
+    if (_news.any((n) => n.id == id && n.unread)) {
+      _news = [
+        for (final n in _news) n.id == id ? n.copyWith(unread: false) : n,
+      ];
+      notifyListeners();
+      // Gagal disimpan: muncul lagi sebagai belum dibaca saat dimuat ulang.
+      NotificationsRepository.markRead(id).ignore();
       return;
     }
     final i = _items.indexWhere((n) => n.id == id);
@@ -149,7 +148,9 @@ class NotificationsStore extends ChangeNotifier {
       ..clear()
       ..add(_welcome());
     _nearbyNotified.clear();
-    _readNews.clear();
+    _epoch++;
+    _news = const [];
+    _error = null;
     notifyListeners();
   }
 }

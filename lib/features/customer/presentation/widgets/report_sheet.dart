@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/backend/auth_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../admin/data/admin_models.dart' show ReportKind;
-import '../../../admin/data/admin_store.dart';
+import '../../data/report_repository.dart';
 
 class _ReportDraft {
   const _ReportDraft(this.reason, this.note);
@@ -15,7 +16,7 @@ class _ReportDraft {
 
 /// Lembar "Laporkan kabar / ulasan": pelanggan memilih alasan (+ keterangan
 /// opsional), lalu laporan masuk ke antrean Moderasi admin.
-/// TODO: implement backend — kirim laporan ke server (satu laporan per akun).
+/// Server hanya menerima satu laporan per akun untuk konten yang sama.
 class ReportSheet {
   ReportSheet._();
 
@@ -35,16 +36,12 @@ class ReportSheet {
     'Lainnya',
   ];
 
-  /// [dedupeKey] mencegah konten yang sama dilaporkan berulang kali.
+  /// [targetId]: id kabar atau ulasan, sesuai [kind].
   static Future<void> show(
     BuildContext context, {
     required ReportKind kind,
     required String targetName,
-    required String contentTitle,
-    required String contentBody,
-    required String dedupeKey,
-    DateTime? publishedAt,
-    String? newsId,
+    required String targetId,
   }) async {
     final messenger = ScaffoldMessenger.of(context);
 
@@ -65,28 +62,18 @@ class ReportSheet {
     );
     if (draft == null) return;
 
-    // TODO: implement backend
-    final accepted = AdminStore.instance.submitReport(
-      kind: kind,
-      targetName: targetName,
-      reasonTitle: draft.reason,
-      reasonNote: draft.note,
-      contentTitle: contentTitle,
-      contentBody: contentBody,
-      publishedAt: publishedAt ?? DateTime.now(),
-      newsId: newsId,
-      dedupeKey: dedupeKey,
-    );
-
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(
-          accepted
-              ? 'Terima kasih, laporanmu sudah kami terima.'
-              : 'Kamu sudah melaporkan ini sebelumnya.',
-        ),
-      ),
-    );
+    var message = 'Terima kasih, laporanmu sudah kami terima.';
+    try {
+      await ReportRepository.submit(
+        kind: kind,
+        targetId: targetId,
+        reason: draft.reason,
+        note: draft.note,
+      );
+    } catch (e) {
+      message = AuthService.messageFor(e);
+    }
+    messenger.showSnackBar(SnackBar(content: Text(message)));
   }
 }
 

@@ -15,6 +15,7 @@ import '../features/customer/data/notifications_store.dart';
 import '../features/customer/presentation/screens/customer_shell.dart';
 import '../features/mitra/data/lapak_store.dart';
 import '../features/mitra/presentation/screens/mitra_shell.dart';
+import '../features/news/data/news_store.dart';
 import '../features/customer/data/discovery_store.dart';
 import '../features/customer/data/favorites_store.dart';
 
@@ -50,6 +51,7 @@ class AppNavigator {
   /// Menghapus data milik pengguna sebelumnya.
   static void _resetUserData() {
     NotificationsStore.instance.reset();
+    NewsStore.instance.resetMutes();
     FavoritesStore.instance.reset();
     DiscoveryStore.instance.reset();
     LapakStore.instance.reset();
@@ -74,6 +76,8 @@ class AppNavigator {
       case AuthDestination.roleMismatch:
         SessionStore.instance.signIn();
         FavoritesStore.instance.load(); // favorit milik akun ini dari server
+        NotificationsStore.instance.load();
+        NewsStore.instance.loadMutes();
         return const CustomerShell();
     }
   }

@@ -5,7 +5,7 @@ import '../../../../core/widgets/primary_button.dart';
 import '../../data/news_store.dart';
 
 /// Bottom sheet "Atur Kabar Lapak": terima semua kabar atau bisukan
-/// notifikasinya. Mengembalikan `true` jika pengaturan disimpan.
+/// notifikasinya. Mengembalikan pilihan (`true` = bisukan), `null` jika batal.
 class NewsMuteSheet extends StatefulWidget {
   const NewsMuteSheet({
     super.key,
@@ -40,12 +40,6 @@ class NewsMuteSheet extends StatefulWidget {
 
 class _NewsMuteSheetState extends State<NewsMuteSheet> {
   late bool _muted = NewsStore.instance.isMuted(widget.umkmId);
-
-  void _save() {
-    // TODO: implement backend — simpan pengaturan bisukan di server.
-    NewsStore.instance.setMuted(widget.umkmId, _muted);
-    Navigator.pop(context, true);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -118,11 +112,11 @@ class _NewsMuteSheetState extends State<NewsMuteSheet> {
               ),
             ),
             const SizedBox(height: 18),
-            PrimaryButton(label: 'Simpan Pengaturan', onPressed: _save),
+            PrimaryButton(label: 'Simpan Pengaturan', onPressed: () => Navigator.pop(context, _muted)),
             const SizedBox(height: 4),
             Center(
               child: TextButton(
-                onPressed: () => Navigator.pop(context, false),
+                onPressed: () => Navigator.pop(context),
                 child: const Text(
                   'Batal',
                   style: TextStyle(fontWeight: FontWeight.w700),

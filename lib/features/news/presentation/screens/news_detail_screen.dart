@@ -5,7 +5,6 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/utils/whatsapp.dart';
 import '../../../../core/widgets/centered_header.dart';
-import '../../../../core/widgets/demo_label.dart';
 import '../../../../core/widgets/photo_thumb.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../admin/data/admin_models.dart' show ReportKind;
@@ -73,16 +72,17 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
   }
 
   Future<void> _openMute() async {
-    final saved = await NewsMuteSheet.show(
+    final muted = await NewsMuteSheet.show(
       context,
       umkmId: _news.umkmId,
       lapakName: _news.lapakName,
     );
-    if (saved == true && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Pengaturan kabar disimpan')),
-      );
-    }
+    if (muted == null) return;
+    final error = await NewsStore.instance.setMuted(_news.umkmId, muted);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(error ?? 'Pengaturan kabar disimpan')),
+    );
   }
 
   Future<void> _reportNews() async {
@@ -99,11 +99,7 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
       context,
       kind: ReportKind.news,
       targetName: _news.lapakName,
-      contentTitle: _news.title,
-      contentBody: _news.body,
-      publishedAt: _news.publishedAt,
-      newsId: _news.id,
-      dedupeKey: 'news:${_news.id}',
+      targetId: _news.id,
     );
   }
 
@@ -212,7 +208,6 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
                   children: [
-                    const DemoLabel('Pelanggan · Contoh kabar terbit'),
                     Text(
                       news.lapakName,
                       style: const TextStyle(

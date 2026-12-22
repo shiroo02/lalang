@@ -1,8 +1,7 @@
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
 
 import '../../../core/utils/formatters.dart';
+import '../../news/models/lapak_news.dart';
 
 enum NotificationKind { lapakNews, reviewPosted, newNearby, welcome }
 
@@ -15,10 +14,25 @@ class AppNotification {
     required this.createdAt,
     this.umkmId,
     this.newsId,
-    this.thumbAsset,
-    this.thumbBytes,
+    this.thumbPath,
     this.unread = false,
   });
+
+  /// Baris tabel `notifications` (server hanya mengirim jenis kabar).
+  factory AppNotification.fromNewsRow(Map<String, dynamic> r) {
+    final photos = LapakNews.pathsFrom((r['news'] as Map?)?['photos']);
+    return AppNotification(
+      id: r['id'] as String,
+      kind: NotificationKind.lapakNews,
+      title: r['title'] as String,
+      body: r['body'] as String,
+      createdAt: DateTime.parse(r['created_at'] as String).toLocal(),
+      umkmId: r['lapak_id'] as String?,
+      newsId: r['news_id'] as String?,
+      thumbPath: photos.isEmpty ? null : photos.first,
+      unread: !(r['read'] as bool),
+    );
+  }
 
   final String id;
   final NotificationKind kind;
@@ -32,9 +46,8 @@ class AppNotification {
   /// Kabar terkait (khusus [NotificationKind.lapakNews]).
   final String? newsId;
 
-  /// Foto kecil (khusus kabar lapak).
-  final String? thumbAsset;
-  final Uint8List? thumbBytes;
+  /// Path foto kecil di Storage (khusus kabar lapak).
+  final String? thumbPath;
   final bool unread;
 
   IconData get icon {
@@ -64,8 +77,7 @@ class AppNotification {
       createdAt: createdAt,
       umkmId: umkmId,
       newsId: newsId,
-      thumbAsset: thumbAsset,
-      thumbBytes: thumbBytes,
+      thumbPath: thumbPath,
       unread: unread ?? this.unread,
     );
   }

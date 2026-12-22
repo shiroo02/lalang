@@ -2,10 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
-import '../../../../core/widgets/demo_label.dart';
 import '../../../../core/widgets/screen_header.dart';
 import '../../../customer/data/reviews_store.dart';
-import '../../data/mitra_reviews.dart';
+import '../../../customer/models/review.dart';
 import '../../models/lapak.dart';
 
 enum _Filter { all, five, four, low }
@@ -36,7 +35,13 @@ class _MitraReviewsScreenState extends State<MitraReviewsScreen> {
   _Filter _filter = _Filter.all;
   _Sort _sort = _Sort.newest;
 
-  bool _matches(MitraReview r) {
+  @override
+  void initState() {
+    super.initState();
+    ReviewsStore.instance.load(widget.lapak.id);
+  }
+
+  bool _matches(Review r) {
     switch (_filter) {
       case _Filter.all:
         return true;
@@ -49,7 +54,7 @@ class _MitraReviewsScreenState extends State<MitraReviewsScreen> {
     }
   }
 
-  List<MitraReview> _sorted(List<MitraReview> list) {
+  List<Review> _sorted(List<Review> list) {
     final copy = [...list];
     switch (_sort) {
       case _Sort.newest:
@@ -81,7 +86,13 @@ class _MitraReviewsScreenState extends State<MitraReviewsScreen> {
             child: ListenableBuilder(
               listenable: ReviewsStore.instance,
               builder: (context, _) {
-                final all = MitraReviews.forLapak(widget.lapak);
+                final all = ReviewsStore.instance.forLapak(widget.lapak.id);
+                if (all == null) {
+                  return Center(
+                    child:
+                        Text(ReviewsStore.instance.statusFor(widget.lapak.id)),
+                  );
+                }
                 final total = all.length;
                 final average = total == 0
                     ? 0.0
@@ -105,7 +116,6 @@ class _MitraReviewsScreenState extends State<MitraReviewsScreen> {
                 return ListView(
                   padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
                   children: [
-                    const DemoLabel('Mitra · Data contoh', bottomGap: 8),
                     Text(
                       widget.lapak.name,
                       style: const TextStyle(
@@ -395,7 +405,7 @@ class _FilterChip extends StatelessWidget {
 class _ReviewCard extends StatelessWidget {
   const _ReviewCard({required this.review});
 
-  final MitraReview review;
+  final Review review;
 
   @override
   Widget build(BuildContext context) {
