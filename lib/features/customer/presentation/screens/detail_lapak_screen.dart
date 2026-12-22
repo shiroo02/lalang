@@ -444,7 +444,7 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
                                       ),
                                     ),
                                     Text(
-                                      'WIB',
+                                      'WITA',
                                       style: TextStyle(
                                         fontSize: 12,
                                         color: AppColors.textSecondary,
