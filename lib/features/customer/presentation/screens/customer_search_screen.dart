@@ -1,0 +1,279 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/backend/auth_service.dart';
+import '../../../../core/lbs/location_service.dart';
+import '../../data/umkm_repository.dart';
+import '../../models/umkm.dart';
+import '../widgets/umkm_card.dart';
+import 'detail_lapak_screen.dart';
+
+/// Halaman pencarian: riwayat pencarian saat kolom kosong, hasil saat mengetik.
+/// Mencari di antara lapak di sekitar lokasimu (data dari server).
+/// TODO: implement backend — simpan riwayat pencarian di akun.
+class CustomerSearchScreen extends StatefulWidget {
+  const CustomerSearchScreen({super.key});
+
+  @override
+  State<CustomerSearchScreen> createState() => _CustomerSearchScreenState();
+}
+
+class _CustomerSearchScreenState extends State<CustomerSearchScreen> {
+  final _controller = TextEditingController();
+  final List<String> _history = ['Sol sepatu', 'Jajanan sehat', 'Teknisi AC'];
+
+  List<Umkm> _pool = const [];
+  bool _loading = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.addListener(() => setState(() {}));
+    _loadPool();
+  }
+
+  /// Mengambil lapak di sekitar (radius maks. 10 km; tamu 1 km) sekali saja;
+  /// penyaringan berdasarkan kata kunci dilakukan di perangkat.
+  Future<void> _loadPool() async {
+    try {
+      var loc = LocationStore.instance.last;
+      if (loc == null) {
+        loc = await const LocationService().currentIfPermitted();
+        if (loc != null) LocationStore.instance.update(loc);
+      }
+      if (loc == null) {
+        if (!mounted) return;
+        setState(() {
+          _loading = false;
+          _error = 'Lokasimu belum aktif, jadi pencarian belum bisa dilakukan. '
+              'Atur lokasi di Beranda atau Jelajahi.';
+        });
+        return;
+      }
+      final list = await UmkmRepository.nearby(
+        lat: loc.latitude,
+        lon: loc.longitude,
+        radiusM: 10000,
+      );
+      if (!mounted) return;
+      setState(() {
+        _pool = list;
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = AuthService.messageFor(e);
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  String get _query => _controller.text.trim();
+
+  List<Umkm> get _results {
+    final q = _query.toLowerCase();
+    final list = _pool
+        .where(
+          (u) =>
+              u.name.toLowerCase().contains(q) ||
+              u.tagline.toLowerCase().contains(q) ||
+              u.category.label.toLowerCase().contains(q),
+        )
+        .toList();
+    list.sort((a, b) => a.distanceMeters.compareTo(b.distanceMeters));
+    return list;
+  }
+
+  void _submit(String value) {
+    final text = value.trim();
+    if (text.isEmpty) return;
+    setState(() {
+      _history.removeWhere((h) => h.toLowerCase() == text.toLowerCase());
+      _history.insert(0, text);
+      if (_history.length > 8) _history.removeLast();
+    });
+  }
+
+  void _useHistory(String text) {
+    _controller.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+  }
+
+  OutlineInputBorder _border([double width = 1]) => OutlineInputBorder(
+        borderRadius: BorderRadius.circular(18),
+        borderSide: BorderSide(color: AppColors.primary, width: width),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 12, 20, 12),
+              child: Row(
+                children: [
+                  IconButton(
+                    onPressed: () => Navigator.maybePop(context),
+                    icon: const Icon(Icons.arrow_back_ios_new, size: 20),
+                    color: AppColors.navy,
+                  ),
+                  Expanded(
+                    child: TextField(
+                      controller: _controller,
+                      autofocus: true,
+                      textInputAction: TextInputAction.search,
+                      onSubmitted: _submit,
+                      style: const TextStyle(fontSize: 15, color: AppColors.navy),
+                      decoration: InputDecoration(
+                        hintText: 'Cari toko, jajanan, atau jasa...',
+                        hintStyle: const TextStyle(
+                          fontSize: 15,
+                          color: AppColors.textSecondary,
+                        ),
+                        prefixIcon:
+                            const Icon(Icons.search, color: AppColors.primary),
+                        filled: true,
+                        fillColor: AppColors.primaryLight.withValues(alpha: 0.5),
+                        contentPadding: const EdgeInsets.symmetric(vertical: 16),
+                        border: _border(),
+                        enabledBorder: _border(),
+                        focusedBorder: _border(1.5),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: _query.isEmpty
+                  ? _buildHistory()
+                  : _loading
+                      ? const Center(child: CircularProgressIndicator())
+                      : _error != null
+                          ? Center(
+                              child: Padding(
+                                padding: const EdgeInsets.all(24),
+                                child: Text(
+                                  _error!,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    color: AppColors.textSecondary,
+                                    height: 1.5,
+                                  ),
+                                ),
+                              ),
+                            )
+                          : _buildResults(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHistory() {
+    if (_history.isEmpty) {
+      return const Center(
+        child: Text(
+          'Belum ada riwayat pencarian.',
+          style: TextStyle(color: AppColors.textSecondary),
+        ),
+      );
+    }
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 8, 12, 24),
+      children: [
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: 10),
+          child: Text(
+            'Pencarian Terakhir',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ),
+        for (final h in List<String>.of(_history))
+          InkWell(
+            onTap: () => _useHistory(h),
+            borderRadius: BorderRadius.circular(12),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                children: [
+                  const Icon(Icons.history,
+                      size: 24, color: AppColors.textSecondary),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Text(
+                      h,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        color: AppColors.navy,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => setState(() => _history.remove(h)),
+                    icon: const Icon(Icons.close,
+                        size: 22, color: AppColors.textSecondary),
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildResults() {
+    final results = _results;
+    if (results.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(
+            'Tidak ada hasil untuk "$_query".',
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: AppColors.textSecondary),
+          ),
+        ),
+      );
+    }
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+      children: [
+        for (final u in results)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: UmkmCard.row(
+              umkm: u,
+              onTap: () {
+                _submit(_query);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => DetailLapakScreen(umkm: u)),
+                );
+              },
+            ),
+          ),
+      ],
+    );
+  }
+}

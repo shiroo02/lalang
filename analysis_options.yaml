@@ -1,0 +1,15 @@
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - web/**
+    - windows/**
+include: package:flutter_lints/flutter.yaml
+
+linter:
+  rules:
+    # Komentar TODO dibiarkan sebagai penanda tahap backend
+    flutter_style_todos: false
+    # Import relatif dipakai di seluruh proyek
+    prefer_relative_imports: false
+    avoid_relative_lib_imports: false

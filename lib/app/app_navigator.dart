@@ -1,0 +1,221 @@
+import 'package:flutter/material.dart';
+
+import '../core/backend/auth_service.dart';
+import '../core/backend/remote_profile.dart';
+import '../core/config/app_config.dart';
+import '../core/session/profile_store.dart';
+import '../core/session/session_store.dart';
+import '../features/admin/presentation/admin_shell.dart';
+import '../features/auth/auth_resolver.dart';
+import '../features/auth/models/user_role.dart';
+import '../features/auth/presentation/screens/login_screen.dart';
+import '../features/auth/presentation/screens/register_screen.dart';
+import '../features/auth/presentation/screens/role_selection_screen.dart';
+import '../features/customer/data/notifications_store.dart';
+import '../features/customer/presentation/screens/customer_shell.dart';
+import '../features/mitra/data/lapak_store.dart';
+import '../features/mitra/presentation/screens/mitra_shell.dart';
+import '../features/customer/data/discovery_store.dart';
+import '../features/customer/data/favorites_store.dart';
+
+class RegisterResult {
+  const RegisterResult.ok()
+      : error = null,
+        needsConfirmation = false;
+  const RegisterResult.failed(String this.error) : needsConfirmation = false;
+  const RegisterResult.confirm()
+      : error = null,
+        needsConfirmation = true;
+
+  final String? error;
+  final bool needsConfirmation;
+
+  bool get success => error == null && !needsConfirmation;
+}
+
+/// Navigasi lintas-alur: masuk, daftar, mode tamu, keluar.
+class AppNavigator {
+  AppNavigator._();
+
+  static final GlobalKey<NavigatorState> navigatorKey =
+      GlobalKey<NavigatorState>();
+
+  static void _replaceAll(BuildContext context, Widget screen) {
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => screen),
+      (route) => false,
+    );
+  }
+
+  /// Menghapus data milik pengguna sebelumnya.
+  static void _resetUserData() {
+    NotificationsStore.instance.reset();
+    FavoritesStore.instance.reset();
+    DiscoveryStore.instance.reset();
+    LapakStore.instance.reset();
+    ProfileStore.instance.reset();
+  }
+
+  /// Menyiapkan sesi untuk profil dari server dan mengembalikan layar
+  /// utamanya. Dipakai setelah masuk/daftar dan saat memulihkan sesi.
+  static Widget openSession(RemoteProfile profile, AuthDestination dest) {
+    _resetUserData();
+    ProfileStore.instance.applyRemote(profile);
+
+    switch (dest) {
+      case AuthDestination.admin:
+        SessionStore.instance.signIn(admin: true);
+        return const AdminShell();
+      case AuthDestination.provider:
+        SessionStore.instance.signIn();
+        LapakStore.instance.load(); // lapak milik akun ini dari server
+        return const MitraShell();
+      case AuthDestination.customer:
+      case AuthDestination.roleMismatch:
+        SessionStore.instance.signIn();
+        FavoritesStore.instance.load(); // favorit milik akun ini dari server
+        return const CustomerShell();
+    }
+  }
+
+  static String _mismatchMessage(String serverRole) {
+    return serverRole == 'mitra'
+        ? 'Akun ini terdaftar sebagai Penyedia UMKM/Jasa. Kembali ke layar '
+            'awal dan pilih peran Penyedia.'
+        : 'Akun ini terdaftar sebagai Pelanggan. Kembali ke layar awal dan '
+            'pilih peran Pelanggan.';
+  }
+
+  /// Satu-satunya jalur "Masuk". Mengembalikan `null` jika berhasil, atau
+  /// pesan kesalahan. Tujuan ditentukan peran dari SERVER: akun admin selalu ke
+  /// dashboard admin apa pun peran yang dipilih; akun lain tidak pernah ke
+  /// admin (lihat [AuthResolver]).
+  static Future<String?> signIn(
+    BuildContext context, {
+    required UserRole chosenRole,
+    required String email,
+    required String password,
+  }) async {
+    try {
+      final profile = await AuthService.signIn(email: email, password: password);
+
+      if (profile.isRestricted) {
+        await AuthService.signOut();
+        final reason = (profile.restrictionReason ?? '').trim();
+        return reason.isEmpty
+            ? 'Akunmu sedang dibatasi. Hubungi admin untuk bantuan.'
+            : 'Akunmu sedang dibatasi: $reason';
+      }
+
+      final dest = AuthResolver.resolve(
+        serverRole: profile.role,
+        chosenRole: chosenRole,
+      );
+      if (dest == AuthDestination.roleMismatch) {
+        await AuthService.signOut();
+        return _mismatchMessage(profile.role);
+      }
+
+      if (!context.mounted) return null;
+      _replaceAll(context, openSession(profile, dest));
+      return null;
+    } catch (e) {
+      return AuthService.messageFor(e);
+    }
+  }
+
+  /// Daftar akun baru. Peran akun ('customer' / 'mitra') ditentukan dari
+  /// [role]; admin tidak bisa dibuat dari sini. Jika [openApp] false, sesi
+  /// disiapkan tetapi layar tidak berpindah (dipakai alur pendaftaran Mitra).
+  static Future<RegisterResult> register(
+    BuildContext context, {
+    required UserRole role,
+    required String fullName,
+    required String email,
+    required String password,
+    String? whatsapp,
+    bool openApp = true,
+  }) async {
+    try {
+      final (outcome, profile) = await AuthService.signUp(
+        email: email,
+        password: password,
+        fullName: fullName,
+        role: role == UserRole.provider ? 'mitra' : 'customer',
+        whatsapp: whatsapp,
+      );
+      if (outcome == SignUpOutcome.needsEmailConfirmation || profile == null) {
+        return const RegisterResult.confirm();
+      }
+
+      final dest = AuthResolver.destinationFor(profile.role);
+      final home = openSession(profile, dest);
+      if (openApp && context.mounted) _replaceAll(context, home);
+      return const RegisterResult.ok();
+    } catch (e) {
+      return RegisterResult.failed(AuthService.messageFor(e));
+    }
+  }
+
+  /// Masuk ke aplikasi utama (dipakai setelah Mitra mengajukan lapak pertama).
+  static void enterApp(BuildContext context, UserRole role) {
+    SessionStore.instance.signIn();
+    _replaceAll(
+      context,
+      role == UserRole.provider ? const MitraShell() : const CustomerShell(),
+    );
+  }
+
+  /// Pelanggan masuk tanpa akun (mode tamu, fitur dibatasi).
+  static void enterAsGuest(BuildContext context) {
+    SessionStore.instance.signOut();
+    _resetUserData();
+    _replaceAll(context, const CustomerShell());
+  }
+
+  /// Keluar: tutup sesi di server, kembali ke Pilih Peran.
+  static Future<void> signOut(BuildContext context) async {
+    // Status lokal lebih dulu agar pendengar sesi tidak menavigasi dua kali.
+    SessionStore.instance.signOut();
+    _resetUserData();
+    try {
+      if (AppConfig.isConfigured) await AuthService.signOut();
+    } catch (_) {
+      // Tetap keluar secara lokal walau jaringan bermasalah.
+    }
+    if (!context.mounted) return;
+    _replaceAll(context, const RoleSelectionScreen());
+  }
+
+  /// Sesi berakhir dari sisi server (token kedaluwarsa / keluar di tempat
+  /// lain): kembalikan ke Pilih Peran.
+  static void handleRemoteSignOut() {
+    if (!SessionStore.instance.isLoggedIn) return;
+    SessionStore.instance.signOut();
+    _resetUserData();
+    navigatorKey.currentState?.pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const RoleSelectionScreen()),
+      (route) => false,
+    );
+  }
+
+  /// Dari mode tamu: buka layar Masuk (tumpuk, bisa kembali ke mode tamu).
+  static void openLogin(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const LoginScreen(role: UserRole.customer),
+      ),
+    );
+  }
+
+  /// Dari mode tamu: buka layar Daftar.
+  static void openRegister(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const RegisterScreen(role: UserRole.customer),
+      ),
+    );
+  }
+}
