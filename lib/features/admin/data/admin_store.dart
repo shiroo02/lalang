@@ -296,7 +296,7 @@ class AdminStore extends ChangeNotifier {
         type: 'Pengumuman',
         audience: 'Semua',
         body: 'Lalang akan menjalani pemeliharaan singkat pada hari Minggu '
-            'pukul 01.00–03.00 WIB.',
+            'pukul 01.00–03.00 WITA.',
       ),
       InfoItem(
         id: 'i4',

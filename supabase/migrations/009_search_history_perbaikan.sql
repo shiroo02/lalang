@@ -1,7 +1,7 @@
 -- Lalang — 009: perbaikan 008 (riwayat pencarian). Aman dijalankan ulang.
 -- Masalah di 008: ON CONFLICT (user_id, query) tidak punya constraint pasangannya
--- (record_search akan error), tabel tanpa RLS (riwayat semua orang bisa terbaca),
--- dan "as$$" tanpa spasi di get_search_history.
+-- (record_search akan error) dan tabel tanpa RLS (riwayat semua orang bisa
+-- terbaca).
 
 -- 1. Satu baris per (user, kata kunci); buang duplikat lama.
 delete from public.search_history a using public.search_history b

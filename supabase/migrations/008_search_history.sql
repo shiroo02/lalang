@@ -25,7 +25,7 @@ end $$;
 
 -- RPC: Ambil riwayat pencarian
 create or replace function public.get_search_history()
-returns table (query text, created_at timestamptz) language sql stable security invoker set search_path = public as$$
+returns table (query text, created_at timestamptz) language sql stable security invoker set search_path = public as $$
   select query, created_at
   from public.search_history
   where user_id = auth.uid()

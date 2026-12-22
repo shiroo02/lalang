@@ -610,7 +610,7 @@ class _AddLapakScreenState extends State<AddLapakScreen> {
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: const Text(
-                            'WIB',
+                            'WITA',
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
