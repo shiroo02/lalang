@@ -9,9 +9,8 @@ import '../../../../core/widgets/primary_button.dart';
 import '../../../../app/app_navigator.dart';
 import '../widgets/auth_link_row.dart';
 import '../widgets/forgot_password_sheet.dart';
+import '../widgets/legal_link.dart';
 import '../widgets/register_role_sheet.dart';
-import '../../../support/presentation/screens/privacy_policy_screen.dart';
-import '../../../support/presentation/screens/terms_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -57,26 +56,6 @@ class _LoginScreenState extends State<LoginScreen> {
   void _onForgotPassword() => ForgotPasswordSheet.show(context);
 
   void _onRegister() => showRegisterRoleSheet(context, replace: true);
-
-  InlineSpan _link(String text, Widget screen) => WidgetSpan(
-        alignment: PlaceholderAlignment.baseline,
-        baseline: TextBaseline.alphabetic,
-        child: InkWell(
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => screen),
-          ),
-          child: Text(
-            text,
-            style: const TextStyle(
-              fontSize: 12,
-              height: 1.6,
-              fontWeight: FontWeight.w700,
-              color: AppColors.primary,
-            ),
-          ),
-        ),
-      );
 
   @override
   Widget build(BuildContext context) {
@@ -161,9 +140,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   TextSpan(
                     text: 'Dengan melanjutkan, kamu menyetujui ',
                     children: [
-                      _link('Ketentuan Layanan', const TermsScreen()),
-                      const TextSpan(text: ' dan '),
-                      _link('Kebijakan Privasi', const PrivacyPolicyScreen()),
+                      ...legalLinks(context),
                       const TextSpan(text: ' kami.'),
                     ],
                   ),

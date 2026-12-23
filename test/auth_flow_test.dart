@@ -6,6 +6,8 @@ import '../lib/features/auth/presentation/screens/register_screen.dart';
 import '../lib/features/auth/presentation/screens/reset_password_screen.dart';
 import '../lib/features/auth/presentation/screens/welcome_screen.dart';
 import '../lib/features/mitra/presentation/screens/mitra_register_screen.dart';
+import '../lib/features/support/presentation/screens/privacy_policy_screen.dart';
+import '../lib/features/support/presentation/screens/terms_screen.dart';
 
 Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder);
@@ -59,6 +61,54 @@ void main() {
     await _tap(tester, find.text('Kirim Tautan Reset'));
     expect(find.text('Lupa Kata Sandi?'), findsOneWidget);
     expect(find.text('Email wajib diisi'), findsOneWidget);
+  });
+
+  // Tanpa Supabase, panggilan server selalu gagal dan memunculkan SnackBar:
+  // ada SnackBar = form lolos dan server dipanggil.
+  for (final (screen, button, values) in const [
+    (
+      RegisterScreen(),
+      'Daftar Sekarang',
+      ['Budi', 'budi@contoh.com', 'rahasia123', 'rahasia123'],
+    ),
+    (
+      MitraRegisterScreen(),
+      'Lanjutkan Pendaftaran',
+      ['Budi', 'budi@contoh.com', '081234567890', 'rahasia123'],
+    ),
+  ]) {
+    testWidgets('${screen.runtimeType} wajib mencentang persetujuan',
+        (tester) async {
+      const error =
+          'Setujui Ketentuan Layanan dan Kebijakan Privasi untuk mendaftar';
+      await tester.pumpWidget(MaterialApp(home: screen));
+      for (final (i, value) in values.indexed) {
+        await tester.enterText(find.byType(TextFormField).at(i), value);
+      }
+
+      await _tap(tester, find.text(button));
+      expect(find.text(error), findsOneWidget);
+      expect(find.byType(SnackBar), findsNothing);
+
+      await _tap(tester, find.byType(Checkbox));
+      expect(find.text(error), findsNothing);
+      await _tap(tester, find.text(button));
+      expect(find.byType(SnackBar), findsOneWidget);
+    });
+  }
+
+  testWidgets('tautan di centang membuka Ketentuan dan Privasi',
+      (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: RegisterScreen()));
+    await _tap(tester, find.text('Ketentuan Layanan'));
+    expect(find.byType(TermsScreen), findsOneWidget);
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    await tester.pumpAndSettle();
+    await _tap(tester, find.text('Kebijakan Privasi'));
+    expect(find.byType(PrivacyPolicyScreen), findsOneWidget);
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    await tester.pumpAndSettle();
+    expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isFalse);
   });
 
   // Galat overflow otomatis menggagalkan tes.

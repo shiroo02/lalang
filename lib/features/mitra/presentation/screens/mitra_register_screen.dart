@@ -14,6 +14,7 @@ import '../../models/business_type.dart';
 import 'add_lapak_screen.dart';
 import '../../../../app/app_navigator.dart';
 import '../../../auth/presentation/widgets/email_confirmation_dialog.dart';
+import '../../../auth/presentation/widgets/terms_consent_field.dart';
 
 /// Pendaftaran Mitra (Penyedia UMKM/Jasa).
 class MitraRegisterScreen extends StatefulWidget {
@@ -185,7 +186,8 @@ class _MitraRegisterScreenState extends State<MitraRegisterScreen> {
                         ),
                         const SizedBox(height: 12),
                       ],
-                      const SizedBox(height: 8),
+                      const TermsConsentField(),
+                      const SizedBox(height: 16),
                       PrimaryButton(
                         label: 'Lanjutkan Pendaftaran',
                         trailingIcon: Icons.arrow_forward,

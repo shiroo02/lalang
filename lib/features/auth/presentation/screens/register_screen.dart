@@ -10,6 +10,7 @@ import '../../../../app/app_navigator.dart';
 import '../widgets/auth_link_row.dart';
 import 'login_screen.dart';
 import '../widgets/email_confirmation_dialog.dart';
+import '../widgets/terms_consent_field.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key, this.role = UserRole.customer});
@@ -138,7 +139,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             Validators.confirmPassword(v, _passwordController.text),
                         onFieldSubmitted: (_) => _onRegister(),
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 12),
+                      const TermsConsentField(),
+                      const SizedBox(height: 16),
                       PrimaryButton(
                         label: 'Daftar Sekarang',
                         trailingIcon: Icons.arrow_forward,
