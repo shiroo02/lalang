@@ -29,7 +29,7 @@ class _MitraShellState extends State<MitraShell> {
         index: _index,
         children: [
           MitraHomeScreen(onSwitchTab: _go),
-          const MitraDashboardScreen(embedded: true),
+          const MitraDashboardScreen(),
           const StatisticsScreen(),
           const MitraAccountScreen(),
         ],

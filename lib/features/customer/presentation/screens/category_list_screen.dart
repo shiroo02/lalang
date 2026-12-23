@@ -208,7 +208,7 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
                       const SizedBox(height: 4),
                       const Center(
                         child: Text(
-                          'Jarak dari titik contoh · data ilustrasi',
+                          'Jarak garis lurus dari lokasimu',
                           style: TextStyle(
                             fontSize: 12,
                             color: AppColors.textSecondary,

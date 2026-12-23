@@ -4,11 +4,10 @@ import '../../../../core/theme/app_colors.dart';
 import '../../models/business_category.dart';
 import 'category_icon.dart';
 
-/// Foto UMKM dari asset; jika tidak ada / gagal dimuat tampil ikon kategori.
+/// Foto UMKM dari jaringan; jika tidak ada / gagal dimuat tampil ikon kategori.
 class UmkmImage extends StatelessWidget {
   const UmkmImage({
     super.key,
-    required this.asset,
     this.url,
     required this.category,
     this.width,
@@ -16,9 +15,7 @@ class UmkmImage extends StatelessWidget {
     this.radius = 16,
   });
 
-  final String? asset;
-
-  /// Foto dari jaringan (diutamakan dibanding [asset]).
+  /// Foto dari jaringan.
   final String? url;
   final BusinessCategory category;
   final double? width;
@@ -47,15 +44,7 @@ class UmkmImage extends StatelessWidget {
                   progress == null ? child : placeholder(),
               errorBuilder: (_, __, ___) => placeholder(),
             )
-          : asset == null
-          ? placeholder()
-          : Image.asset(
-              asset!,
-              width: width,
-              height: height,
-              fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => placeholder(),
-            ),
+          : placeholder(),
     );
   }
 }

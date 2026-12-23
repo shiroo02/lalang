@@ -40,7 +40,6 @@ class FavoriteLapakCard extends StatelessWidget {
               Stack(
                 children: [
                   UmkmImage(
-                    asset: umkm.photoAsset,
                     url: umkm.coverUrl,
                     category: umkm.category,
                     width: 112,

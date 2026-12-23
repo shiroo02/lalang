@@ -39,8 +39,6 @@ class LapakUmkmLink {
       distanceMeters: 0,
       rating: 0,
       statusLabel: lapak.isOpen ? 'Buka' : 'Tutup',
-      photoAsset: lapak.photoAsset,
-      photoAssets: const <String>[],
       photoBytes: lapak.photos,
       photoUrls: lapak.photoUrls,
       description: lapak.description.isNotEmpty ? lapak.description : null,

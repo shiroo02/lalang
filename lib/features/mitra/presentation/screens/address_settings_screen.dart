@@ -14,7 +14,6 @@ import 'pick_location_screen.dart';
 
 /// Alamat & titik lokasi bawaan Mitra: dipakai sebagai titik awal saat
 /// menambah lapak baru.
-/// TODO: implement backend — simpan di profil Mitra (Supabase).
 class AddressSettingsScreen extends StatefulWidget {
   const AddressSettingsScreen({super.key});
 

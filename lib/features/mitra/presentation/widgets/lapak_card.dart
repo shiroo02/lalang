@@ -7,7 +7,7 @@ import '../../../../core/widgets/app_switch.dart';
 import '../../../../core/widgets/status_chip.dart';
 import '../../models/lapak.dart';
 
-enum _LapakAction { edit, delete, approve }
+enum _LapakAction { edit, delete }
 
 /// Card ringkasan satu lapak UMKM (foto, status, toggle Buka/Tutup, statistik).
 class LapakCard extends StatelessWidget {
@@ -19,7 +19,6 @@ class LapakCard extends StatelessWidget {
     this.onFixRejection,
     this.onEdit,
     this.onDelete,
-    this.onApproveDemo,
   });
 
   final Lapak lapak;
@@ -36,8 +35,6 @@ class LapakCard extends StatelessWidget {
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
 
-  /// DEMO: menyetujui lapak berstatus menunggu (menu hanya muncul jika diisi).
-  final VoidCallback? onApproveDemo;
 
   Widget _statusChip() {
     switch (lapak.status) {
@@ -91,7 +88,6 @@ class LapakCard extends StatelessWidget {
               _Photo(
                 bytes: lapak.photos.isNotEmpty ? lapak.photos.first : null,
                 url: lapak.coverUrl,
-                asset: lapak.photoAsset,
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -131,8 +127,6 @@ class LapakCard extends StatelessWidget {
                       onEdit?.call();
                     case _LapakAction.delete:
                       onDelete?.call();
-                    case _LapakAction.approve:
-                      onApproveDemo?.call();
                   }
                 },
                 itemBuilder: (_) => [
@@ -144,12 +138,6 @@ class LapakCard extends StatelessWidget {
                     value: _LapakAction.delete,
                     child: Text('Hapus lapak'),
                   ),
-                  if (onApproveDemo != null &&
-                      lapak.status == LapakStatus.pending)
-                    const PopupMenuItem(
-                      value: _LapakAction.approve,
-                      child: Text('Simulasikan disetujui (demo)'),
-                    ),
                 ],
               ),
             ],
@@ -295,11 +283,10 @@ class LapakCard extends StatelessWidget {
 }
 
 class _Photo extends StatelessWidget {
-  const _Photo({this.bytes, this.url, this.asset});
+  const _Photo({this.bytes, this.url});
 
   final Uint8List? bytes;
   final String? url;
-  final String? asset;
 
   @override
   Widget build(BuildContext context) {
@@ -327,12 +314,6 @@ class _Photo extends StatelessWidget {
         fit: BoxFit.cover,
         loadingBuilder: (context, child, progress) =>
             progress == null ? child : placeholder(),
-        errorBuilder: (_, __, ___) => placeholder(),
-      );
-    } else if (asset != null) {
-      image = Image.asset(
-        asset!,
-        fit: BoxFit.cover,
         errorBuilder: (_, __, ___) => placeholder(),
       );
     } else {

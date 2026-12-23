@@ -10,7 +10,6 @@ class LapakNews {
     required this.body,
     required this.publishedAt,
     this.photos = const [],
-    this.photoAssets = const [],
     this.photoPaths = const [],
   });
 
@@ -47,15 +46,10 @@ class LapakNews {
   /// Foto hasil unggah Mitra.
   final List<Uint8List> photos;
 
-  /// Foto bawaan (data contoh).
-  final List<String> photoAssets;
-
   /// Path foto di Supabase Storage (kabar yang sudah diterbitkan).
   final List<String> photoPaths;
 
   int get photoCount {
-    if (photos.isNotEmpty) return photos.length;
-    if (photoPaths.isNotEmpty) return photoPaths.length;
-    return photoAssets.length;
+    return photos.isNotEmpty ? photos.length : photoPaths.length;
   }
 }

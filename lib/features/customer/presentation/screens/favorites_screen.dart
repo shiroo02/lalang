@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/lbs/location_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/lalang_logo_mark.dart';
 import '../../../../core/widgets/screen_header.dart';
@@ -74,22 +75,24 @@ class FavoritesScreen extends StatelessWidget {
                                 const Icon(Icons.my_location,
                                     color: AppColors.primary, size: 24),
                                 const SizedBox(width: 12),
-                                const Expanded(
+                                Expanded(
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Text(
-                                        'Coblong, Bandung',
+                                      const Text(
+                                        'Lapak tersimpan',
                                         style: TextStyle(
                                           fontSize: 14,
                                           fontWeight: FontWeight.w800,
                                           color: AppColors.navy,
                                         ),
                                       ),
-                                      SizedBox(height: 2),
+                                      const SizedBox(height: 2),
                                       Text(
-                                        'Contoh jarak · bukan GPS langsung',
-                                        style: TextStyle(
+                                        LocationStore.instance.last == null
+                                            ? 'Aktifkan lokasi untuk melihat jarak'
+                                            : 'Jarak garis lurus dari lokasimu',
+                                        style: const TextStyle(
                                           fontSize: 12,
                                           color: AppColors.textSecondary,
                                         ),
@@ -120,17 +123,6 @@ class FavoritesScreen extends StatelessWidget {
                                     FavoritesStore.instance.toggle(u.id),
                               ),
                             ),
-                          const SizedBox(height: 4),
-                          const Center(
-                            child: Text(
-                              'Jarak langsung dari titik contoh · data ilustrasi',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: AppColors.textSecondary,
-                              ),
-                            ),
-                          ),
                         ],
                       ),
               ),

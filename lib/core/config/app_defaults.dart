@@ -1,5 +1,4 @@
-/// Titik pusat cadangan (dipakai jika GPS/lokasi pengguna belum tersedia dan
-/// untuk tombol "Pakai titik contoh"). Atur lewat env.json agar sesuai
+/// Titik awal peta sebelum GPS/lokasi pengguna tersedia. Atur lewat env.json agar sesuai
 /// wilayah layananmu, mis. pusat Kecamatan Tapalang Barat:
 ///   "DEFAULT_LAT": "-2.xxxx", "DEFAULT_LON": "118.xxxx", "DEFAULT_PLACE": "Tapalang Barat"
 ///

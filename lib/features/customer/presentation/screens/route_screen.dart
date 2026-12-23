@@ -26,7 +26,7 @@ class RouteScreen extends StatefulWidget {
 }
 
 class _RouteScreenState extends State<RouteScreen> {
-  static final LatLng _sample =
+  static final LatLng _initialCenter =
       LatLng(AppDefaults.fallbackLat, AppDefaults.fallbackLon);
   static const RoutingService _service = RoutingService();
 
@@ -36,7 +36,6 @@ class _RouteScreenState extends State<RouteScreen> {
   TravelMode _mode = TravelMode.walk;
   LatLng? _origin;
   LatLng? _dest;
-  String? _originNote;
   String? _error;
   RouteResult? _result;
   bool _loading = true;
@@ -75,10 +74,13 @@ class _RouteScreenState extends State<RouteScreen> {
       });
       return;
     }
-    _dest = dest;
+    setState(() {
+      _dest = dest;
+      _error = null;
+      _loading = true;
+    });
 
-    LatLng? origin;
-    String? note;
+    final LatLng origin;
 
     final last = LocationStore.instance.last;
     if (last != null) {
@@ -89,16 +91,16 @@ class _RouteScreenState extends State<RouteScreen> {
       if (result is LocationSuccess) {
         origin = LatLng(result.location.latitude, result.location.longitude);
       } else {
-        origin = _sample;
-        note = 'Lokasi belum aktif, jadi rute dihitung dari titik pusat '
-            '(${AppDefaults.fallbackPlace}).';
+        setState(() {
+          _loading = false;
+          _error = 'Lokasimu belum aktif. Aktifkan lokasi untuk menghitung '
+              'rute.';
+        });
+        return;
       }
     }
 
-    setState(() {
-      _origin = origin;
-      _originNote = note;
-    });
+    setState(() => _origin = origin);
     await _load(_mode);
   }
 
@@ -186,7 +188,7 @@ class _RouteScreenState extends State<RouteScreen> {
             flex: 9,
             child: UmkmMap(
               controller: _map,
-              initialCenter: _origin ?? dest ?? _sample,
+              initialCenter: _origin ?? dest ?? _initialCenter,
               initialZoom: 15,
               userPosition: _origin,
               markers: [
@@ -238,7 +240,7 @@ class _RouteScreenState extends State<RouteScreen> {
                       ),
                     ),
                     const SizedBox(height: 18),
-                    if (_error != null)
+                    if (_error != null) ...[
                       Text(
                         _error!,
                         style: const TextStyle(
@@ -246,8 +248,13 @@ class _RouteScreenState extends State<RouteScreen> {
                           height: 1.5,
                           color: AppColors.error,
                         ),
-                      )
-                    else
+                      ),
+                      if (_dest != null)
+                        TextButton(
+                          onPressed: _init,
+                          child: const Text('Coba Lagi'),
+                        ),
+                    ] else
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -304,25 +311,6 @@ class _RouteScreenState extends State<RouteScreen> {
                           ),
                         ],
                       ),
-                    if (_originNote != null) ...[
-                      const SizedBox(height: 12),
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: AppColors.warningLight,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: Text(
-                          _originNote!,
-                          style: const TextStyle(
-                            fontSize: 12.5,
-                            height: 1.4,
-                            color: AppColors.warning,
-                          ),
-                        ),
-                      ),
-                    ],
                     const SizedBox(height: 16),
 
                     // Asal & tujuan
@@ -360,11 +348,11 @@ class _RouteScreenState extends State<RouteScreen> {
                                     ),
                                     const SizedBox(height: 2),
                                     Text(
-                                      _originNote != null
-                                          ? 'Titik contoh · Coblong, Bandung'
-                                          : _origin == null
+                                      _origin == null
+                                          ? (_loading
                                               ? 'Mencari lokasi…'
-                                              : '${_origin!.latitude.toStringAsFixed(4)}, '
+                                              : 'Belum tersedia')
+                                          : '${_origin!.latitude.toStringAsFixed(4)}, '
                                                   '${_origin!.longitude.toStringAsFixed(4)} · titik awal pelanggan',
                                       style: const TextStyle(
                                         fontSize: 12.5,

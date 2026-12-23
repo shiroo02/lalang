@@ -29,7 +29,6 @@ class WhatsAppLauncher {
   }
 
   /// Membuka WhatsApp langsung ke chat [number] dengan teks [message] terisi.
-  /// TODO: implement backend — catat "Klik WA" untuk statistik Mitra.
   static Future<void> open(
     BuildContext context, {
     required String? number,

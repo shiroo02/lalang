@@ -135,7 +135,6 @@ class _ReviewSheetState extends State<ReviewSheet> {
                 child: Row(
                   children: [
                     UmkmImage(
-                      asset: umkm.photoAsset,
                       url: umkm.coverUrl,
                       category: umkm.category,
                       width: 60,

@@ -20,13 +20,11 @@ class Umkm {
     required this.rating,
     this.statusLabel = 'Buka',
     this.priceFrom,
-    this.photoAsset,
     this.address,
     this.description,
     this.priceMin,
     this.priceMax,
     this.waNumber,
-    this.photoAssets = const [],
     this.hours = const [],
     this.reviewCount = 0,
     this.photoBytes = const [],
@@ -48,7 +46,6 @@ class Umkm {
 
   /// Contoh: "Mulai 10rb".
   final String? priceFrom;
-  final String? photoAsset;
 
   // ---- Detail lapak ----
   final String? address;
@@ -58,11 +55,10 @@ class Umkm {
 
   /// Format internasional tanpa "+", contoh: 6281234567890.
   final String? waNumber;
-  final List<String> photoAssets;
   final List<DayHours> hours;
   final int reviewCount;
 
-  /// Foto hasil unggah (mis. pratinjau lapak Mitra); diutamakan dari asset.
+  /// Foto hasil unggah (mis. pratinjau lapak Mitra).
   final List<Uint8List> photoBytes;
 
   /// Alamat foto di jaringan (Supabase Storage).
@@ -89,13 +85,11 @@ class Umkm {
       rating: rating,
       statusLabel: statusLabel,
       priceFrom: priceFrom,
-      photoAsset: photoAsset,
       address: address,
       description: description,
       priceMin: priceMin,
       priceMax: priceMax,
       waNumber: waNumber,
-      photoAssets: photoAssets,
       hours: hours,
       reviewCount: reviewCount,
       photoBytes: photoBytes,

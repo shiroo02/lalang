@@ -8,13 +8,9 @@ import '../../data/lapak_store.dart';
 import '../../models/lapak.dart';
 import '../lapak_actions.dart';
 import '../widgets/lapak_card.dart';
-import '../widgets/mitra_bottom_nav.dart';
 
 class MitraDashboardScreen extends StatefulWidget {
-  const MitraDashboardScreen({super.key, this.embedded = false});
-
-  /// `true` jika dipakai di dalam MitraShell (bottom nav milik shell).
-  final bool embedded;
+  const MitraDashboardScreen({super.key});
 
   @override
   State<MitraDashboardScreen> createState() => _MitraDashboardScreenState();
@@ -23,18 +19,10 @@ class MitraDashboardScreen extends StatefulWidget {
 class _MitraDashboardScreenState extends State<MitraDashboardScreen> {
   LapakStore get _store => LapakStore.instance;
 
-  void _onNavTap(int index) {
-    if (index == 1) return; // sudah di Lapak Saya
-    // TODO: navigasi ke Home (0), Statistik (2), Akun (3) — hanya di mode mandiri
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.pageBg,
-      bottomNavigationBar: widget.embedded
-          ? null
-          : MitraBottomNav(currentIndex: 1, onTap: _onNavTap),
       body: Column(
         children: [
           const ScreenHeader(

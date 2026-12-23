@@ -136,7 +136,6 @@ class _MyReviewCard extends StatelessWidget {
                 children: [
                   if (u != null)
                     UmkmImage(
-                      asset: u.photoAsset,
                       url: u.coverUrl,
                       category: u.category,
                       width: 52,

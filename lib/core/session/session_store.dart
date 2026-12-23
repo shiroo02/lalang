@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-/// Status sesi pengguna (sementara di memori).
-/// TODO: implement backend — ganti dengan sesi Supabase Auth.
+/// Status sesi pengguna di memori; sesi aslinya dipegang Supabase Auth.
 class SessionStore extends ChangeNotifier {
   SessionStore._();
 

@@ -11,7 +11,6 @@ import 'change_password_screen.dart';
 
 /// Edit profil: nama (semua), nomor WhatsApp (khusus Mitra). Email hanya
 /// ditampilkan karena dipakai untuk masuk.
-/// TODO: implement backend — simpan perubahan ke Supabase.
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key, required this.role});
 

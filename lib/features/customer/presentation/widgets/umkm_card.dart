@@ -394,7 +394,6 @@ class _UmkmImage extends StatelessWidget {
           ),
         );
 
-    final asset = umkm.photoAsset;
     final url = umkm.coverUrl;
     final child = url != null
         ? Image.network(
@@ -406,15 +405,7 @@ class _UmkmImage extends StatelessWidget {
                 progress == null ? child : iconTile(),
             errorBuilder: (_, __, ___) => iconTile(),
           )
-        : asset == null
-        ? iconTile()
-        : Image.asset(
-            asset,
-            width: width,
-            height: height,
-            fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => iconTile(),
-          );
+        : iconTile();
 
     return ClipRRect(borderRadius: BorderRadius.circular(radius), child: child);
   }

@@ -21,7 +21,6 @@ enum StatsRange {
 }
 
 /// Tab "Statistik" untuk Mitra.
-/// TODO: implement backend — ambil data statistik dari Supabase.
 class StatisticsScreen extends StatefulWidget {
   const StatisticsScreen({super.key});
 
@@ -302,13 +301,6 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                         ),
                       ),
                     ),
-                    const Text(
-                      'Data contoh',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
                   ],
                 ),
                 const SizedBox(height: 14),
@@ -341,7 +333,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 const SizedBox(height: 16),
                 Center(
                   child: Text(
-                    'Total interaksi untuk ${_range.footerLabel} · Data contoh',
+                    'Total interaksi untuk ${_range.footerLabel}',
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       fontSize: 12,

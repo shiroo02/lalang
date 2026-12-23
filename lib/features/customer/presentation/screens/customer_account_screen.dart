@@ -44,7 +44,6 @@ class CustomerAccountScreen extends StatelessWidget {
     );
     if (!confirmed || !context.mounted) return;
 
-    // TODO: implement backend (sign out Supabase)
     AppNavigator.signOut(context);
   }
 
@@ -67,7 +66,6 @@ class CustomerAccountScreen extends StatelessWidget {
                     child: Column(
                       children: [
                         if (loggedIn)
-                          // TODO: implement backend (data profil dari server)
                           ListenableBuilder(
                             listenable: ProfileStore.instance,
                             builder: (context, _) => ProfileCard(

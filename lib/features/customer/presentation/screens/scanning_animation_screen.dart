@@ -125,7 +125,7 @@ class _ScanningAnimationScreenState extends State<ScanningAnimationScreen>
           const ScreenHeader(
             showBack: true,
             title: 'Sedang memindai',
-            subtitle: 'Coblong, Bandung',
+            subtitle: 'Di sekitar lokasimu',
             trailing: _PinTile(),
           ),
           Expanded(
@@ -248,7 +248,7 @@ class _ScanningAnimationScreenState extends State<ScanningAnimationScreen>
                           ScanFilterChips(categories: params.categories),
                           const SizedBox(height: 12),
                           const Text(
-                            'Berpusat di lokasi kamu · Coblong, Bandung',
+                            'Berpusat di titik pencarianmu',
                             style: TextStyle(
                               fontSize: 12,
                               color: AppColors.textSecondary,

@@ -8,7 +8,6 @@ import '../../../../core/backend/auth_service.dart';
 import '../../../../core/session/profile_store.dart';
 
 /// Ubah kata sandi: sandi lama, sandi baru (min. 8 karakter), konfirmasi.
-/// TODO: implement backend — verifikasi sandi lama & ganti sandi di server.
 class ChangePasswordScreen extends StatefulWidget {
   const ChangePasswordScreen({super.key});
 

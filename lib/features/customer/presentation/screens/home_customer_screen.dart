@@ -1,10 +1,8 @@
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_bottom_nav.dart';
 import '../../../../core/widgets/lalang_logo_mark.dart';
-import '../../../../core/config/app_defaults.dart';
 import '../../../../core/lbs/location_service.dart';
 import '../../data/discovery_store.dart';
 import '../../data/favorites_store.dart';
@@ -93,20 +91,6 @@ class _HomeCustomerScreenState extends State<HomeCustomerScreen> {
       setState(() => _locationName = name);
       DiscoveryStore.instance.refresh(); // muat ulang lapak di sekitar lokasi
     }
-  }
-
-  /// Hanya untuk pengembangan/uji: memakai titik pusat cadangan (env.json).
-  void _useSamplePoint() {
-    LocationStore.instance.update(
-      UserLocation(
-        latitude: AppDefaults.fallbackLat,
-        longitude: AppDefaults.fallbackLon,
-        accuracyMeters: 0,
-        timestamp: DateTime.now(),
-      ),
-    );
-    setState(() => _locationName = AppDefaults.fallbackPlace);
-    DiscoveryStore.instance.refresh();
   }
 
   Widget _section({
@@ -199,8 +183,6 @@ class _HomeCustomerScreenState extends State<HomeCustomerScreen> {
               'dan jasa terdekat.',
           actionLabel: 'Atur lokasi',
           onAction: _changeLocation,
-          secondaryLabel: kDebugMode ? 'Pakai titik contoh (uji)' : null,
-          onSecondary: kDebugMode ? _useSamplePoint : null,
         );
       case FeedStatus.error:
         return _FeedNotice(
@@ -724,8 +706,6 @@ class _FeedNotice extends StatelessWidget {
     required this.message,
     required this.actionLabel,
     required this.onAction,
-    this.secondaryLabel,
-    this.onSecondary,
   });
 
   final IconData icon;
@@ -733,8 +713,6 @@ class _FeedNotice extends StatelessWidget {
   final String message;
   final String actionLabel;
   final VoidCallback onAction;
-  final String? secondaryLabel;
-  final VoidCallback? onSecondary;
 
   @override
   Widget build(BuildContext context) {
@@ -772,11 +750,6 @@ class _FeedNotice extends StatelessWidget {
             ),
             const SizedBox(height: 14),
             PrimaryButton(label: actionLabel, onPressed: onAction),
-            if (secondaryLabel != null)
-              TextButton(
-                onPressed: onSecondary,
-                child: Text(secondaryLabel!),
-              ),
           ],
         ),
       ),

@@ -151,7 +151,7 @@ class _AddLapakScreenState extends State<AddLapakScreen> {
         i < existing.length ? existing[i] : null,
     ];
 
-    // Titik awal: titik lapak → lokasi bawaan Mitra → lokasi terakhir → contoh.
+    // Titik awal: titik lapak → lokasi bawaan Mitra → lokasi terakhir → pusat wilayah.
     final loc = LocationStore.instance.last;
     final profile = ProfileStore.instance;
     _point = LatLng(

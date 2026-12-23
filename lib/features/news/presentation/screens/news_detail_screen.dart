@@ -57,12 +57,7 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
   Widget _photo(int i, {double? size, double radius = 16}) {
     return PhotoThumb(
       bytes: _hasBytes ? _news.photos[i] : null,
-      url: !_hasBytes && _news.photoPaths.isNotEmpty
-          ? StorageUrls.newsPhoto(_news.photoPaths[i])
-          : null,
-      asset: !_hasBytes && _news.photoPaths.isEmpty
-          ? _news.photoAssets[i]
-          : null,
+      url: _hasBytes ? null : StorageUrls.newsPhoto(_news.photoPaths[i]),
       size: size ?? 64,
       width: size == null ? double.infinity : null,
       height: size == null ? double.infinity : null,
@@ -154,14 +149,17 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
                       height: 54,
                       child: OutlinedButton(
                         onPressed: actionsEnabled
-                            ? () => WhatsAppLauncher.open(
-                                context,
-                                number: umkm.waNumber,
-                                message: WhatsAppTemplates.news(
-                                  news.lapakName,
-                                  news.title,
-                                ),
-                              )
+                            ? () {
+                                UmkmRepository.track(_news.umkmId, 'wa');
+                                WhatsAppLauncher.open(
+                                  context,
+                                  number: umkm.waNumber,
+                                  message: WhatsAppTemplates.news(
+                                    news.lapakName,
+                                    news.title,
+                                  ),
+                                );
+                              }
                             : null,
                         style: OutlinedButton.styleFrom(
                           foregroundColor: AppColors.primary,

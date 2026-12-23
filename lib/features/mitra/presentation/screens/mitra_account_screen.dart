@@ -31,7 +31,6 @@ class MitraAccountScreen extends StatelessWidget {
     );
     if (!confirmed || !context.mounted) return;
 
-    // TODO: implement backend (sign out Supabase)
     AppNavigator.signOut(context);
   }
 

@@ -7,7 +7,6 @@ import '../../../../core/utils/photo_picker.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/centered_header.dart';
-import '../../../../core/widgets/demo_label.dart';
 import '../../../../core/widgets/photo_thumb.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../news/data/news_store.dart';
@@ -21,7 +20,6 @@ import '../../../news/data/news_repository.dart';
 /// "Buat Kabar Lapak": Mitra menulis judul, isi, dan foto barang, lalu
 /// menerbitkannya. Pelanggan yang menyimpan lapak (dan tidak membisukannya)
 /// akan menerima notifikasi.
-/// TODO: implement backend — simpan kabar & foto, kirim notifikasi push.
 class CreateNewsScreen extends StatefulWidget {
   const CreateNewsScreen({super.key, required this.lapak});
 
@@ -212,7 +210,6 @@ class _CreateNewsScreenState extends State<CreateNewsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const DemoLabel('Mitra · Contoh kabar'),
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.all(18),

@@ -1,5 +1,5 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:latlong2/latlong.dart';
 
 import '../../../../core/lbs/location_service.dart';
 import '../../../../core/session/session_store.dart';
@@ -8,6 +8,7 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/screen_header.dart';
 import '../../../../core/config/app_defaults.dart';
+import '../../../mitra/presentation/screens/pick_location_screen.dart';
 import '../../data/category_store.dart';
 import '../../models/business_category.dart';
 import '../../models/scan_params.dart';
@@ -35,7 +36,7 @@ class _ScanAreaScreenState extends State<ScanAreaScreen> {
   final _locationService = const LocationService();
 
   UserLocation? _userLocation;
-  bool _isSampleLocation = false;
+  bool _isManualPoint = false;
   late bool _locating = widget.locationActive;
   String? _locationError;
 
@@ -65,8 +66,7 @@ class _ScanAreaScreenState extends State<ScanAreaScreen> {
 
   String get _locationLabel {
     final loc = _userLocation!;
-    if (_isSampleLocation) return 'Titik contoh · Coblong, Bandung';
-    return 'Lokasi kamu · ${loc.latitude.toStringAsFixed(4)}, '
+    return '${_isManualPoint ? 'Titik pilihanmu' : 'Lokasi kamu'} · ${loc.latitude.toStringAsFixed(4)}, '
         '${loc.longitude.toStringAsFixed(4)}';
   }
 
@@ -100,7 +100,7 @@ class _ScanAreaScreenState extends State<ScanAreaScreen> {
       case LocationSuccess(:final location):
         setState(() {
           _userLocation = location;
-          _isSampleLocation = false;
+          _isManualPoint = false;
           _locating = false;
         });
       case LocationError(:final failure, :final message):
@@ -135,17 +135,30 @@ class _ScanAreaScreenState extends State<ScanAreaScreen> {
     setState(_applyDefaults);
   }
 
-  /// Memakai titik pusat cadangan (AppDefaults, diatur lewat env.json).
-  /// TODO: ganti dengan layar pilih titik manual di peta.
-  void _useSampleLocation() {
+  /// Tanpa GPS: pengguna memilih sendiri titik pencarian di peta.
+  Future<void> _pickManualPoint() async {
+    final last = LocationStore.instance.last;
+    final point = await Navigator.push<LatLng>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => PickLocationScreen(
+          subject: 'pencarian',
+          initial: LatLng(
+            last?.latitude ?? AppDefaults.fallbackLat,
+            last?.longitude ?? AppDefaults.fallbackLon,
+          ),
+        ),
+      ),
+    );
+    if (point == null || !mounted) return;
     setState(() {
       _userLocation = UserLocation(
-        latitude: AppDefaults.fallbackLat,
-        longitude: AppDefaults.fallbackLon,
+        latitude: point.latitude,
+        longitude: point.longitude,
         accuracyMeters: 0,
         timestamp: DateTime.now(),
       );
-      _isSampleLocation = true;
+      _isManualPoint = true;
       _locationError = null;
       _locating = false;
     });
@@ -219,7 +232,7 @@ class _ScanAreaScreenState extends State<ScanAreaScreen> {
                 errorMessage: _locationError,
                 onActivateGps: () =>
                     _resolveLocation(openSettingsOnFailure: true),
-                onManualPoint: _useSampleLocation,
+                onManualPoint: _pickManualPoint,
               ),
             ),
           ],
@@ -288,24 +301,6 @@ class _ScanAreaScreenState extends State<ScanAreaScreen> {
                         ],
                       ),
                     ),
-                    if (kDebugMode && !_isSampleLocation)
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: TextButton(
-                          onPressed: _useSampleLocation,
-                          style: TextButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(horizontal: 4),
-                            minimumSize: const Size(0, 36),
-                          ),
-                          child: const Text(
-                            'Pakai titik contoh Coblong (demo)',
-                            style: TextStyle(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ),
                     const SizedBox(height: 22),
 
                     const Text(

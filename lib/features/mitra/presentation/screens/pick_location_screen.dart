@@ -13,9 +13,16 @@ import '../../../../core/config/map_config.dart';
 /// (di tengah) tepat di lokasi usaha, lalu tekan "Pilih Titik Ini".
 /// Mengembalikan [LatLng] yang dipilih, atau null jika dibatalkan.
 class PickLocationScreen extends StatefulWidget {
-  const PickLocationScreen({super.key, required this.initial});
+  const PickLocationScreen({
+    super.key,
+    required this.initial,
+    this.subject = 'usaha',
+  });
 
   final LatLng initial;
+
+  /// Titik untuk apa: 'usaha' (Mitra) atau 'pencarian' (Scan Area).
+  final String subject;
 
   @override
   State<PickLocationScreen> createState() => _PickLocationScreenState();
@@ -128,9 +135,9 @@ class _PickLocationScreenState extends State<PickLocationScreen> {
                           ),
                         ],
                       ),
-                      child: const Text(
-                        'Geser peta untuk menentukan titik usaha',
-                        style: TextStyle(
+                      child: Text(
+                        'Geser peta untuk menentukan titik ${widget.subject}',
+                        style: const TextStyle(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w600,
                           color: AppColors.navy,
@@ -185,9 +192,9 @@ class _PickLocationScreenState extends State<PickLocationScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Titik lokasi usaha',
-                      style: TextStyle(
+                    Text(
+                      'Titik lokasi ${widget.subject}',
+                      style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
                         color: AppColors.navy,

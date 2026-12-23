@@ -117,7 +117,6 @@ class _MitraHomeScreenState extends State<MitraHomeScreen> {
                   leading: PhotoThumb(
                     bytes: l.photos.isNotEmpty ? l.photos.first : null,
                     url: l.coverUrl,
-                    asset: l.photoAsset,
                     size: 44,
                     radius: 12,
                   ),
@@ -375,7 +374,6 @@ class _MitraHomeScreenState extends State<MitraHomeScreen> {
                 PhotoThumb(
                   bytes: lapak.photos.isNotEmpty ? lapak.photos.first : null,
                   url: lapak.coverUrl,
-                  asset: lapak.photoAsset,
                   size: 64,
                   radius: 16,
                 ),

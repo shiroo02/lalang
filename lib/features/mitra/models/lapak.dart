@@ -20,7 +20,6 @@ class Lapak {
     this.routeClicks = 0,
     this.waClicks = 0,
     this.rejectionReason,
-    this.photoAsset,
     this.description = '',
     this.whatsapp = '',
     this.priceMin,
@@ -47,7 +46,6 @@ class Lapak {
   final int routeClicks;
   final int waClicks;
   final String? rejectionReason;
-  final String? photoAsset;
 
   // Detail yang diisi di form Tambah/Edit Lapak
   final String description;
@@ -81,7 +79,6 @@ class Lapak {
     bool? isOpen,
     String? rejectionReason,
     bool clearRejection = false,
-    String? photoAsset,
     String? description,
     String? whatsapp,
     int? priceMin,
@@ -105,7 +102,6 @@ class Lapak {
       waClicks: waClicks,
       rejectionReason:
           clearRejection ? null : (rejectionReason ?? this.rejectionReason),
-      photoAsset: photoAsset ?? this.photoAsset,
       description: description ?? this.description,
       whatsapp: whatsapp ?? this.whatsapp,
       priceMin: priceMin ?? this.priceMin,

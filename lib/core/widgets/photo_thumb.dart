@@ -4,13 +4,12 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 
-/// Foto kotak/persegi panjang dari bytes (hasil unggah) atau asset; jika
+/// Foto kotak/persegi panjang dari bytes (hasil unggah) atau jaringan; jika
 /// tidak ada / gagal dimuat tampil ikon pengganti.
 class PhotoThumb extends StatelessWidget {
   const PhotoThumb({
     super.key,
     this.bytes,
-    this.asset,
     this.url,
     this.size = 64,
     this.width,
@@ -20,7 +19,6 @@ class PhotoThumb extends StatelessWidget {
   });
 
   final Uint8List? bytes;
-  final String? asset;
 
   /// Alamat foto di jaringan (mis. Supabase Storage).
   final String? url;
@@ -52,12 +50,6 @@ class PhotoThumb extends StatelessWidget {
         fit: BoxFit.cover,
         loadingBuilder: (context, child, progress) =>
             progress == null ? child : placeholder(),
-        errorBuilder: (_, __, ___) => placeholder(),
-      );
-    } else if (asset != null) {
-      image = Image.asset(
-        asset!,
-        fit: BoxFit.cover,
         errorBuilder: (_, __, ___) => placeholder(),
       );
     } else {

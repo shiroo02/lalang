@@ -94,8 +94,6 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
     final u = _umkm;
     if (u.photoBytes.isNotEmpty) return u.photoBytes;
     if (u.photoUrls.isNotEmpty) return u.photoUrls;
-    if (u.photoAssets.isNotEmpty) return u.photoAssets;
-    if (u.photoAsset != null) return [u.photoAsset];
     return [null];
   }
 
@@ -706,7 +704,7 @@ class _GalleryPhoto extends StatelessWidget {
     required this.indexLabel,
   });
 
-  /// Uint8List (hasil unggah), String (path asset), atau null.
+  /// Uint8List (hasil unggah), String (URL), atau null.
   final Object? source;
   final Umkm umkm;
   final String indexLabel;
@@ -728,18 +726,12 @@ class _GalleryPhoto extends StatelessWidget {
         gaplessPlayback: true,
         errorBuilder: (_, __, ___) => placeholder(),
       );
-    } else if (s is String && s.startsWith('http')) {
+    } else if (s is String) {
       image = Image.network(
         s,
         fit: BoxFit.cover,
         loadingBuilder: (context, child, progress) =>
             progress == null ? child : placeholder(),
-        errorBuilder: (_, __, ___) => placeholder(),
-      );
-    } else if (s is String) {
-      image = Image.asset(
-        s,
-        fit: BoxFit.cover,
         errorBuilder: (_, __, ___) => placeholder(),
       );
     } else {

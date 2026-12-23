@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -30,7 +29,8 @@ class JelajahiScreen extends StatefulWidget {
 }
 
 class _JelajahiScreenState extends State<JelajahiScreen> {
-  static final LatLng _sampleCenter =
+  /// Tampilan awal peta sebelum lokasi pengguna diketahui.
+  static final LatLng _initialCenter =
       LatLng(AppDefaults.fallbackLat, AppDefaults.fallbackLon);
 
   /// Legenda mengikuti kategori aktif dari database.
@@ -44,7 +44,6 @@ class _JelajahiScreenState extends State<JelajahiScreen> {
   String? _dataError;
 
   UserLocation? _user;
-  bool _isSample = false;
   bool _locating = true;
   bool _mapReady = false;
   LatLng? _pendingCenter;
@@ -101,7 +100,6 @@ class _JelajahiScreenState extends State<JelajahiScreen> {
       case LocationSuccess(:final location):
         setState(() {
           _user = location;
-          _isSample = false;
           _locating = false;
           _locationName = 'Lokasi saat ini';
         });
@@ -118,25 +116,6 @@ class _JelajahiScreenState extends State<JelajahiScreen> {
           }
         }
     }
-  }
-
-  /// Hanya untuk pengembangan/uji (tombol hanya muncul di mode debug):
-  /// memakai titik pusat cadangan dari env.json.
-  void _useSampleLocation() {
-    setState(() {
-      _user = UserLocation(
-        latitude: AppDefaults.fallbackLat,
-        longitude: AppDefaults.fallbackLon,
-        accuracyMeters: 0,
-        timestamp: DateTime.now(),
-      );
-      _isSample = true;
-      _locating = false;
-      _locationName = AppDefaults.fallbackPlace;
-    });
-    LocationStore.instance.update(_user!);
-    _moveTo(_sampleCenter);
-    _loadNearby();
   }
 
   void _onLocate() {
@@ -223,12 +202,6 @@ class _JelajahiScreenState extends State<JelajahiScreen> {
   }
 
   Widget? _buildOverlay() {
-    final showEnable = !_locating && _user == null;
-    final showDemo = kDebugMode &&
-        !_isSample &&
-        !_locating &&
-        (_user == null || (_umkms.isEmpty && !_loadingData));
-
     if (_locating) {
       return const _MapChip(
         icon: Icons.my_location,
@@ -236,26 +209,12 @@ class _JelajahiScreenState extends State<JelajahiScreen> {
         loading: true,
       );
     }
-    if (!showEnable && !showDemo) return null;
+    if (_user != null) return null;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (showEnable)
-          _MapChip(
-            icon: Icons.location_disabled_outlined,
-            label: 'Lokasi belum aktif · Aktifkan',
-            onTap: () => _resolveLocation(openSettingsOnFailure: true),
-          ),
-        if (showEnable && showDemo) const SizedBox(height: 8),
-        if (showDemo)
-          _MapChip(
-            icon: Icons.place_outlined,
-            label: 'Pakai titik contoh Coblong (demo)',
-            onTap: _useSampleLocation,
-          ),
-      ],
+    return _MapChip(
+      icon: Icons.location_disabled_outlined,
+      label: 'Lokasi belum aktif · Aktifkan',
+      onTap: () => _resolveLocation(openSettingsOnFailure: true),
     );
   }
 
@@ -294,7 +253,7 @@ class _JelajahiScreenState extends State<JelajahiScreen> {
           Expanded(
             child: UmkmMap(
               controller: _map,
-              initialCenter: _sampleCenter,
+              initialCenter: _initialCenter,
               userPosition:
                   user == null ? null : LatLng(user.latitude, user.longitude),
               markers: _markers,

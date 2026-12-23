@@ -92,8 +92,8 @@ class _ScanResultsScreenState extends State<ScanResultsScreen> {
             showBack: true,
             title: 'Hasil Scan',
             subtitle: isEmpty
-                ? 'Lalang · Coblong, Bandung'
-                : 'Selesai · Coblong, Bandung',
+                ? 'Lalang · Di sekitar lokasimu'
+                : 'Selesai · Di sekitar lokasimu',
             trailing: Container(
               width: 44,
               height: 44,
