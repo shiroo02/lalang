@@ -143,6 +143,23 @@ void main() {
       expect(stats.waClicks30, 3);
     });
 
+    test('dilihat, klik rute, dan klik WA memakai rentang hari yang sama', () {
+      // Satu dari tiap jenis per hari selama 31 hari: tepat 7 dan 30 yang dihitung.
+      final stats = LapakMapper.statsFrom([
+        for (var i = 0; i < 31; i++)
+          {
+            'day': LapakMapper.dayKey(DateTime(2026, 11, 24 - i)),
+            'views': 1,
+            'route_clicks': 1,
+            'wa_clicks': 1,
+          },
+      ], today: DateTime(2026, 11, 24));
+
+      expect([stats.views7, stats.routeClicks7, stats.waClicks7], [7, 7, 7]);
+      expect([stats.views30, stats.routeClicks30, stats.waClicks30], [30, 30, 30]);
+      expect(stats.weekly, [7, 7, 7, 7]); // grafik tetap 4 minggu penuh
+    });
+
     test('tanpa data → semua nol', () {
       final stats = LapakMapper.statsFrom(const [], today: DateTime(2026, 11, 24));
       expect(stats.daily, everyElement(0));

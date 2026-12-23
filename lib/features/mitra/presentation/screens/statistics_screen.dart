@@ -187,8 +187,9 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 ],
               ),
             BarChart(
-              title:
-                  is7 ? 'Profil dilihat per hari' : 'Profil dilihat per minggu',
+              title: is7
+                  ? 'Profil dilihat per hari'
+                  : 'Profil dilihat per minggu (4 minggu terakhir)',
               unit: 'Kunjungan',
               labels: is7 ? stats.dailyLabels : stats.weeklyLabels,
               values: series,
@@ -201,7 +202,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         child: Column(
           children: [
             StatTiles(
-              views: series.fold(0, (a, b) => a + b),
+              views: is7 ? stats.views7 : stats.views30,
               routeClicks: is7 ? stats.routeClicks7 : stats.routeClicks30,
               waClicks: is7 ? stats.waClicks7 : stats.waClicks30,
               labels: const [

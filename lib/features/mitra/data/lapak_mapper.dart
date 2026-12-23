@@ -179,8 +179,10 @@ class LapakMapper {
       daily: [for (final d in days) value(d, 'views')],
       dailyLabels: [for (final d in days) dayShort[d.weekday - 1]],
       weekly: weekly,
+      views7: sum(7, 'views'),
       routeClicks7: sum(7, 'route_clicks'),
       waClicks7: sum(7, 'wa_clicks'),
+      views30: sum(30, 'views'),
       routeClicks30: sum(30, 'route_clicks'),
       waClicks30: sum(30, 'wa_clicks'),
     );
