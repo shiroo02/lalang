@@ -109,10 +109,12 @@ class MenuItemData {
     required this.icon,
     required this.title,
     required this.onTap,
+    this.subtitle,
   });
 
   final IconData icon;
   final String title;
+  final String? subtitle;
   final VoidCallback onTap;
 }
 
@@ -144,13 +146,26 @@ class MenuListCard extends StatelessWidget {
                     Icon(items[i].icon, size: 24, color: AppColors.primary),
                     const SizedBox(width: 16),
                     Expanded(
-                      child: Text(
-                        items[i].title,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.navy,
-                        ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            items[i].title,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w500,
+                              color: AppColors.navy,
+                            ),
+                          ),
+                          if (items[i].subtitle != null)
+                            Text(
+                              items[i].subtitle!,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                        ],
                       ),
                     ),
                     const Icon(Icons.chevron_right,

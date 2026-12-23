@@ -1,9 +1,130 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/circle_icon_button.dart';
+import '../../../../core/widgets/confirm_dialog.dart';
+import '../../../../core/widgets/elevated_form_card.dart';
+import '../../../../core/widgets/info_banner.dart';
+import '../../../../core/widgets/lalang_hero.dart';
+import '../../../../core/widgets/status_chip.dart';
+import '../../data/admin_models.dart';
+import '../../data/admin_store.dart';
 
 /// Daftar yang melebihi jumlah ini diringkas, dengan tombol "Lihat semua".
-const int kAdminCollapsedCount = 3;
+const int kAdminCollapsedCount = 10;
+
+/// Kerangka semua layar admin: hero, [card] yang menimpa hero, lalu
+/// [children]. Garis memuat dan pesan gagal memuat ikut ditampilkan.
+class AdminPage extends StatelessWidget {
+  const AdminPage({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.showBack = false,
+    this.cardPadding = const EdgeInsets.all(20),
+    required this.card,
+    this.children = const [],
+  });
+
+  final String title;
+  final String? subtitle;
+
+  /// `false` untuk tab: kiri atas berisi "Lalang Admin", kanan muat ulang.
+  final bool showBack;
+  final EdgeInsets cardPadding;
+  final Widget card;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final store = AdminStore.instance;
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        top: false, // hero mengisi area status bar
+        child: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    LalangHero(
+                      height: 0,
+                      showBack: showBack,
+                      leading: showBack ? null : const HeroChip('Lalang Admin'),
+                      trailing: showBack
+                          ? null
+                          : CircleIconButton(
+                              icon: Icons.refresh,
+                              tooltip: 'Muat ulang data',
+                              onPressed: store.load,
+                            ),
+                      title: Text(title),
+                      subtitle: subtitle,
+                    ),
+                    ElevatedFormCard(padding: cardPadding, child: card),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          ListenableBuilder(
+                            listenable: store,
+                            builder: (_, __) =>
+                                store.loaded && store.error != null
+                                ? const Padding(
+                                    padding: EdgeInsets.only(bottom: 16),
+                                    child: AdminLoadError(),
+                                  )
+                                : const SizedBox.shrink(),
+                          ),
+                          for (final child in children) ...[
+                            child,
+                            const SizedBox(height: 16),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            ListenableBuilder(
+              listenable: store,
+              builder: (_, __) => SizedBox(
+                height: 3,
+                child: store.working ? const LinearProgressIndicator() : null,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Pesan gagal memuat + "Coba Lagi".
+class AdminLoadError extends StatelessWidget {
+  const AdminLoadError({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final store = AdminStore.instance;
+    return Row(
+      children: [
+        const Icon(Icons.cloud_off_outlined, color: AppColors.error),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            store.error ?? '',
+            style: const TextStyle(fontSize: 14, color: AppColors.navy),
+          ),
+        ),
+        TextButton(onPressed: store.load, child: const Text('Coba Lagi')),
+      ],
+    );
+  }
+}
 
 /// Tombol "Lihat semua (N)" / "Tampilkan lebih sedikit" di bawah daftar.
 class ShowAllButton extends StatelessWidget {
@@ -20,183 +141,185 @@ class ShowAllButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      height: 46,
-      child: TextButton(
-        onPressed: onTap,
-        style: TextButton.styleFrom(
-          backgroundColor: AppColors.primaryLight,
-          foregroundColor: AppColors.primary,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
-          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(expanded ? 'Tampilkan lebih sedikit' : 'Lihat semua ($total)'),
-            const SizedBox(width: 4),
-            Icon(expanded ? Icons.expand_less : Icons.expand_more, size: 20),
-          ],
-        ),
+    return TextButton.icon(
+      onPressed: onTap,
+      iconAlignment: IconAlignment.end,
+      style: TextButton.styleFrom(
+        backgroundColor: AppColors.primaryLight,
+        foregroundColor: AppColors.primary,
+        minimumSize: const Size.fromHeight(48),
+        shape: const StadiumBorder(),
+      ),
+      icon: Icon(expanded ? Icons.expand_less : Icons.expand_more, size: 20),
+      label: Text(
+        expanded ? 'Tampilkan lebih sedikit' : 'Lihat semua ($total)',
       ),
     );
   }
 }
 
-/// Kartu putih membulat yang dipakai di semua layar admin.
-class AdminCard extends StatelessWidget {
-  const AdminCard({
+/// Judul daftar di antara kartu: judul dan jumlah.
+class AdminListTitle extends StatelessWidget {
+  const AdminListTitle({
     super.key,
-    required this.child,
-    this.padding = const EdgeInsets.all(20),
+    required this.title,
+    required this.subtitle,
   });
-
-  final Widget child;
-  final EdgeInsetsGeometry padding;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: padding,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: child,
-    );
-  }
-}
-
-/// Judul halaman + keterangan.
-class AdminPageHeader extends StatelessWidget {
-  const AdminPageHeader({super.key, required this.title, required this.subtitle});
 
   final String title;
   final String subtitle;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: const TextStyle(
-            fontSize: 30,
-            height: 1.15,
-            fontWeight: FontWeight.w800,
-            color: AppColors.navy,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 12,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+              color: AppColors.navy,
+            ),
           ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          subtitle,
-          style: const TextStyle(
-            fontSize: 14.5,
-            height: 1.45,
-            color: AppColors.textSecondary,
-          ),
-        ),
-      ],
+          AdminNote(subtitle),
+        ],
+      ),
     );
   }
 }
 
-/// Judul bagian dalam kartu (+ tautan aksi di kanan).
-class AdminSectionHeader extends StatelessWidget {
-  const AdminSectionHeader({
+/// Teks keterangan abu-abu.
+class AdminNote extends StatelessWidget {
+  const AdminNote(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    style: const TextStyle(
+      fontSize: 13,
+      height: 1.45,
+      color: AppColors.textSecondary,
+    ),
+  );
+}
+
+/// Satu baris daftar yang membuka halaman detail.
+class AdminListCard extends StatelessWidget {
+  const AdminListCard({super.key, required this.onTap, required this.child});
+
+  final VoidCallback? onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.white,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: const BorderSide(color: AppColors.border),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(padding: const EdgeInsets.all(18), child: child),
+      ),
+    );
+  }
+}
+
+/// Judul (+ keterangan) di kiri, chip status di kanan.
+class AdminTitleRow extends StatelessWidget {
+  const AdminTitleRow({
     super.key,
+    this.leading,
     required this.title,
     this.subtitle,
-    this.action,
-    this.onAction,
+    required this.chip,
+    this.large = false,
   });
 
+  final Widget? leading;
   final String title;
   final String? subtitle;
-  final String? action;
-  final VoidCallback? onAction;
+  final Widget chip;
+  final bool large;
 
   @override
   Widget build(BuildContext context) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (leading != null) ...[leading!, const SizedBox(width: 14)],
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 title,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
+                style: TextStyle(
+                  fontSize: large ? 22 : 16,
+                  height: 1.25,
+                  fontWeight: large ? FontWeight.w800 : FontWeight.w700,
                   color: AppColors.navy,
                 ),
               ),
               if (subtitle != null) ...[
-                const SizedBox(height: 4),
-                Text(
-                  subtitle!,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
+                const SizedBox(height: 2),
+                AdminNote(subtitle!),
               ],
             ],
           ),
         ),
-        if (action != null)
-          TextLink(label: action!, onTap: onAction, padding: 6),
+        const SizedBox(width: 12),
+        // Chip panjang (mis. alasan laporan) turun baris.
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 130),
+          child: chip,
+        ),
       ],
     );
   }
 }
 
-/// Tautan teks biru tebal.
-class TextLink extends StatelessWidget {
-  const TextLink({
-    super.key,
-    required this.label,
-    required this.onTap,
-    this.color = AppColors.primary,
-    this.padding = 4,
-    this.fontSize = 13.5,
-  });
+/// Kaki kartu daftar: garis, keterangan di kiri, tautan di kanan.
+class AdminCardFooter extends StatelessWidget {
+  const AdminCardFooter({super.key, required this.note, required this.action});
 
-  final String label;
-  final VoidCallback? onTap;
-  final Color color;
-  final double padding;
-  final double fontSize;
+  final String note;
+  final String action;
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: padding, vertical: padding),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: fontSize,
-            fontWeight: FontWeight.w700,
-            color: color,
-          ),
+    return Column(
+      children: [
+        const Divider(height: 25, color: AppColors.border),
+        Row(
+          children: [
+            Expanded(child: AdminNote(note)),
+            const SizedBox(width: 12),
+            Text(
+              action,
+              style: const TextStyle(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w700,
+                color: AppColors.primary,
+              ),
+            ),
+          ],
         ),
-      ),
+      ],
     );
   }
 }
 
-/// Tab berbentuk pil (Semua / Pelanggan / Mitra, dst.).
+/// Pilihan tunggal berupa segmen dalam satu pil.
 class SegmentTabs extends StatelessWidget {
   const SegmentTabs({
     super.key,
@@ -211,112 +334,49 @@ class SegmentTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        for (var i = 0; i < labels.length; i++) ...[
-          if (i > 0) const SizedBox(width: 8),
-          Expanded(
-            child: GestureDetector(
-              onTap: () => onChanged(i),
-              behavior: HitTestBehavior.opaque,
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 160),
-                height: 46,
-                alignment: Alignment.center,
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                decoration: BoxDecoration(
-                  color: i == selected ? AppColors.primary : Colors.white,
-                  borderRadius: BorderRadius.circular(23),
-                  border: Border.all(
-                    color: i == selected ? AppColors.primary : AppColors.border,
-                  ),
-                ),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    labels[i],
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: i == selected ? Colors.white : AppColors.navy,
+    return Material(
+      color: AppColors.fieldFill,
+      shape: const StadiumBorder(side: BorderSide(color: AppColors.border)),
+      child: Padding(
+        padding: const EdgeInsets.all(4),
+        child: Row(
+          children: [
+            for (final (i, label) in labels.indexed)
+              Expanded(
+                child: Semantics(
+                  button: true,
+                  selected: i == selected,
+                  child: Material(
+                    color: i == selected
+                        ? AppColors.primary
+                        : Colors.transparent,
+                    shape: const StadiumBorder(),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: () => onChanged(i),
+                      child: Container(
+                        height: 44,
+                        alignment: Alignment.center,
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            label,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: i == selected
+                                  ? Colors.white
+                                  : AppColors.navy,
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-/// Lencana status kecil (Menunggu, Draf, Terbit, ...).
-class StatusPill extends StatelessWidget {
-  const StatusPill({
-    super.key,
-    required this.text,
-    required this.color,
-    required this.background,
-  });
-
-  final String text;
-  final Color color;
-  final Color background;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w700,
-          color: color,
-        ),
-      ),
-    );
-  }
-}
-
-/// Baris yang bisa dipilih (terpilih: latar & garis biru).
-class SelectableTile extends StatelessWidget {
-  const SelectableTile({
-    super.key,
-    required this.selected,
-    required this.onTap,
-    required this.child,
-  });
-
-  final bool selected;
-  final VoidCallback onTap;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Material(
-        color: selected ? AppColors.primaryLight : AppColors.fieldFill,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: BorderSide(
-            color: selected ? AppColors.primary : AppColors.border,
-            width: selected ? 1.4 : 1,
-          ),
-        ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(18),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: SizedBox(width: double.infinity, child: child),
-          ),
+          ],
         ),
       ),
     );
@@ -349,9 +409,71 @@ class NotePrivacyHint extends StatelessWidget {
   }
 }
 
-enum AdminTone { info, warning, danger }
+/// Teks merah di bawah isian; tebal bila baru saja dilanggar.
+class AdminFieldError extends StatelessWidget {
+  const AdminFieldError(this.text, {super.key, this.strong = true});
 
-/// Kotak informasi berwarna (biru / kuning / merah muda).
+  final String text;
+  final bool strong;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 12.5,
+          fontWeight: strong ? FontWeight.w800 : FontWeight.w500,
+          color: AppColors.error,
+        ),
+      ),
+    );
+  }
+}
+
+enum AdminTone {
+  info(AppColors.primary, AppColors.primaryLight),
+  success(AppColors.success, AppColors.successLight),
+  warning(AppColors.warning, AppColors.warningLight),
+  danger(AppColors.error, AppColors.errorLight),
+  neutral(AppColors.textSecondary, AppColors.fieldFill);
+
+  const AdminTone(this.foreground, this.background);
+
+  final Color foreground;
+  final Color background;
+}
+
+/// Chip status berwarna sesuai [tone].
+class ToneChip extends StatelessWidget {
+  const ToneChip(this.label, this.tone, {super.key});
+
+  /// Status pengajuan: Menunggu, Disetujui, Ditolak.
+  ToneChip.submission(SubmissionStatus status, {super.key})
+    : label = switch (status) {
+        SubmissionStatus.pending => 'Menunggu',
+        SubmissionStatus.approved => 'Disetujui',
+        SubmissionStatus.rejected => 'Ditolak',
+      },
+      tone = switch (status) {
+        SubmissionStatus.pending => AdminTone.warning,
+        SubmissionStatus.approved => AdminTone.success,
+        SubmissionStatus.rejected => AdminTone.danger,
+      };
+
+  final String label;
+  final AdminTone tone;
+
+  @override
+  Widget build(BuildContext context) => StatusChip(
+    label: label,
+    foreground: tone.foreground,
+    background: tone.background,
+  );
+}
+
+/// Kotak informasi berwarna; nada info memakai `InfoBanner`.
 class AdminInfoBox extends StatelessWidget {
   const AdminInfoBox({
     super.key,
@@ -366,26 +488,14 @@ class AdminInfoBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color bg;
-    final Color fg;
-    switch (tone) {
-      case AdminTone.info:
-        bg = AppColors.primaryLight;
-        fg = AppColors.primary;
-      case AdminTone.warning:
-        bg = AppColors.warningLight;
-        fg = AppColors.warning;
-      case AdminTone.danger:
-        bg = AppColors.errorLight;
-        fg = AppColors.error;
-    }
-
+    if (tone == AdminTone.info) return InfoBanner(title: title, text: body);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(18),
+        color: tone.background,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: tone.foreground.withValues(alpha: 0.2)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -393,9 +503,9 @@ class AdminInfoBox extends StatelessWidget {
           Text(
             title,
             style: TextStyle(
-              fontSize: 14.5,
+              fontSize: 15,
               fontWeight: FontWeight.w700,
-              color: fg,
+              color: tone.foreground,
             ),
           ),
           const SizedBox(height: 4),
@@ -413,9 +523,34 @@ class AdminInfoBox extends StatelessWidget {
   }
 }
 
+/// Kotak abu-abu di dalam kartu (kutipan laporan, lapak milik akun).
+class AdminQuoteBox extends StatelessWidget {
+  const AdminQuoteBox({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.fieldFill,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: child,
+    );
+  }
+}
+
 /// Tombol garis merah (aksi berisiko: tolak, sembunyikan, batasi).
 class DangerOutlineButton extends StatelessWidget {
-  const DangerOutlineButton({super.key, required this.label, required this.onPressed});
+  const DangerOutlineButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+  });
 
   final String label;
   final VoidCallback? onPressed;
@@ -424,75 +559,21 @@ class DangerOutlineButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: double.infinity,
-      height: 54,
+      height: 56,
       child: OutlinedButton(
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.error,
           side: const BorderSide(color: AppColors.error),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
+          shape: const StadiumBorder(),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          // Dari tema, agar tetap memakai Inter.
+          textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
           ),
-          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
         ),
-        child: Text(label),
-      ),
-    );
-  }
-}
-
-/// Tombol merah terisi untuk tindakan yang tidak bisa dibatalkan.
-class DangerButton extends StatelessWidget {
-  const DangerButton({super.key, required this.label, required this.onPressed});
-
-  final String label;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      height: 54,
-      child: ElevatedButton(
-        onPressed: onPressed,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.error,
-          foregroundColor: Colors.white,
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-          ),
-          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-        ),
-        child: Text(label),
-      ),
-    );
-  }
-}
-
-/// Tombol garis biru (Simpan draf, dst.).
-class PrimaryOutlineButton extends StatelessWidget {
-  const PrimaryOutlineButton({super.key, required this.label, required this.onPressed});
-
-  final String label;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      height: 54,
-      child: OutlinedButton(
-        onPressed: onPressed,
-        style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.primary,
-          side: const BorderSide(color: AppColors.primary),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-          ),
-          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-        ),
-        child: Text(label),
+        child: FittedBox(fit: BoxFit.scaleDown, child: Text(label)),
       ),
     );
   }
@@ -512,18 +593,12 @@ class LabeledValue extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 12.5,
-              color: AppColors.textSecondary,
-            ),
-          ),
+          AdminNote(label),
           const SizedBox(height: 2),
           Text(
             value,
             style: const TextStyle(
-              fontSize: 16,
+              fontSize: 15,
               fontWeight: FontWeight.w700,
               color: AppColors.navy,
             ),
@@ -532,4 +607,47 @@ class LabeledValue extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Konfirmasi lalu menghapus satu baris; snackbar berhasil punya "Urungkan".
+Future<void> confirmDeleteRow(
+  BuildContext context, {
+  required String table,
+  required String id,
+  required String title,
+  required String message,
+  required String done,
+}) async {
+  final messenger = ScaffoldMessenger.of(context);
+  void snack(String text) =>
+      messenger.showSnackBar(SnackBar(content: Text(text)));
+
+  final ok = await showConfirmDialog(
+    context,
+    icon: Icons.delete_outline,
+    title: title,
+    message: message,
+    confirmLabel: 'Ya, Hapus',
+    danger: true,
+  );
+  if (!ok) return;
+
+  final store = AdminStore.instance;
+  final (error, row) = await store.deleteRow(table, id);
+  if (row == null) return snack(error ?? 'Gagal menghapus. Coba lagi.');
+
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(done),
+        action: SnackBarAction(
+          label: 'Urungkan',
+          onPressed: () async {
+            final error = await store.restoreRow(table, row);
+            if (error != null) snack(error);
+          },
+        ),
+      ),
+    );
 }

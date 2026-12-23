@@ -19,6 +19,7 @@ class AdminStore extends ChangeNotifier {
     Map<String, int> stats = const {},
     Map<TrendMetric, List<int>> trends = const {},
     DateTime? today,
+    bool loaded = false,
   })  : _submissions = submissions,
         _reports = reports,
         _users = users,
@@ -27,7 +28,8 @@ class AdminStore extends ChangeNotifier {
         _activity = activity,
         _stats = stats,
         _trends = trends,
-        _today = today ?? _witaToday();
+        _today = today ?? _witaToday(),
+        _loaded = loaded;
 
   /// Bisa diganti agar tes dapat mengisi layar dengan datanya sendiri.
   static AdminStore instance = AdminStore();
@@ -48,11 +50,9 @@ class AdminStore extends ChangeNotifier {
   Map<TrendMetric, List<int>> _trends;
   DateTime _today;
 
-  String? _focusSubmissionId;
-
   // ------------------------------------------------------------- muat & kirim
 
-  bool _loaded = false;
+  bool _loaded;
   bool _loading = false;
   bool _busy = false;
   String? _error;
@@ -142,7 +142,6 @@ class AdminStore extends ChangeNotifier {
     _loaded = false;
     _loading = false;
     _error = null;
-    _focusSubmissionId = null;
     notifyListeners();
   }
 
@@ -214,18 +213,6 @@ class AdminStore extends ChangeNotifier {
 
   Future<String?> decide(String id, {required bool approve, String note = ''}) =>
       _run(() => AdminRepository.decideLapak(id, approve, note.trim()));
-
-  /// Minta layar Verifikasi memilih pengajuan tertentu (dari Beranda).
-  void focusSubmission(String id) {
-    _focusSubmissionId = id;
-    notifyListeners();
-  }
-
-  String? takeFocus() {
-    final id = _focusSubmissionId;
-    _focusSubmissionId = null;
-    return id;
-  }
 
   // ----------------------------------------------------------------- moderasi
 

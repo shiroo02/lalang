@@ -9,7 +9,7 @@ class AppNavItem {
   final String label;
 }
 
-/// Navigasi bawah (Pelanggan dan Mitra). Tab aktif berupa pil biru.
+/// Navigasi bawah semua peran. Tab aktif berupa pil biru.
 class AppBottomNav extends StatelessWidget {
   const AppBottomNav({
     super.key,

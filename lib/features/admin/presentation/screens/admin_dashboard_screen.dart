@@ -1,20 +1,40 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/primary_button.dart';
+import '../../../mitra/presentation/widgets/choice_pill.dart';
+import '../../../mitra/presentation/widgets/section_card.dart';
 import '../../data/admin_format.dart';
 import '../../data/admin_models.dart';
 import '../../data/admin_store.dart';
 import '../widgets/admin_widgets.dart';
 import 'admin_export_screen.dart';
+import 'admin_info_screen.dart';
+import 'admin_verification_screen.dart';
 
-/// Beranda admin: ringkasan angka, hal yang perlu ditangani, grafik
-/// persetujuan, antrean verifikasi, dan aktivitas terakhir.
+/// Beranda admin: ringkasan angka, hal yang perlu ditangani, antrean
+/// verifikasi, grafik tren, dan aktivitas terakhir.
 class AdminDashboardScreen extends StatelessWidget {
   const AdminDashboardScreen({super.key, required this.onSwitchTab});
 
-  /// 1 = Verifikasi, 3 = Moderasi, 4 = Lainnya.
+  /// 1 = Verifikasi, 3 = Moderasi.
   final ValueChanged<int> onSwitchTab;
+
+  void _open(BuildContext context, Widget screen) {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+  }
+
+  Widget _statRow(List<Widget> cards) => IntrinsicHeight(
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(child: cards[0]),
+        const SizedBox(width: 12),
+        Expanded(child: cards[1]),
+      ],
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -25,178 +45,135 @@ class AdminDashboardScreen extends StatelessWidget {
       builder: (context, _) {
         final pending = store.submissionsBy(SubmissionStatus.pending);
 
-        return ListView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+        return AdminPage(
+          title: 'Dashboard',
+          subtitle: 'Pantau layanan dan pekerjaan admin yang perlu ditangani.',
+          cardPadding: const EdgeInsets.all(12),
+          card: Column(
+            children: [
+              _statRow([
+                _StatCard(
+                  icon: Icons.people_outline,
+                  label: 'Total pengguna',
+                  value: AdminFormat.number(store.totalUsers),
+                  note:
+                      '${AdminFormat.number(store.totalCustomers)} pelanggan '
+                      '· ${store.totalMitra} mitra',
+                ),
+                _StatCard(
+                  icon: Icons.storefront_outlined,
+                  label: 'Mitra terdaftar',
+                  value: '${store.totalMitra}',
+                  note: 'Penyedia UMKM / jasa',
+                ),
+              ]),
+              const SizedBox(height: 12),
+              _statRow([
+                _StatCard(
+                  icon: Icons.location_on_outlined,
+                  tone: AdminTone.success,
+                  label: 'Total lapak',
+                  value: AdminFormat.number(store.totalLapak),
+                  note:
+                      '${store.approvedCount} disetujui · '
+                      '${store.rejectedCount} ditolak',
+                ),
+                _StatCard(
+                  icon: Icons.pending_actions_outlined,
+                  tone: AdminTone.warning,
+                  label: 'Perlu verifikasi',
+                  value: '${store.pendingCount}',
+                  note: 'Pengajuan menunggu tinjauan',
+                ),
+              ]),
+            ],
+          ),
           children: [
-            const AdminPageHeader(
-              title: 'Dashboard',
-              subtitle: 'Pantau layanan dan pekerjaan admin yang perlu ditangani.',
-            ),
-            const SizedBox(height: 18),
-            Row(
-              children: [
-                Expanded(
-                  child: _StatCard(
-                    label: 'Total pengguna',
-                    value: AdminFormat.number(store.totalUsers),
-                    note:
-                        '${AdminFormat.number(store.totalCustomers)} pelanggan · ${store.totalMitra} mitra',
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _StatCard(
-                    label: 'Mitra terdaftar',
-                    value: '${store.totalMitra}',
-                    note: 'Penyedia UMKM / jasa',
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: _StatCard(
-                    label: 'Total lapak',
-                    value: AdminFormat.number(store.totalLapak),
-                    note:
-                        '${store.approvedCount} disetujui · ${store.rejectedCount} ditolak',
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _StatCard(
-                    label: 'Perlu verifikasi',
-                    value: '${store.pendingCount}',
-                    valueColor: AppColors.primary,
-                    note: 'Pengajuan menunggu tinjauan',
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-
-            // ---- Perlu ditangani ----
-            AdminCard(
+            SectionCard(
+              title: 'Perlu ditangani',
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const AdminSectionHeader(title: 'Perlu ditangani'),
-                  const SizedBox(height: 14),
                   _TodoRow(
+                    icon: Icons.verified_outlined,
+                    tone: AdminTone.warning,
                     count: store.pendingCount,
                     label: 'Verifikasi lapak baru',
                     action: 'Periksa ›',
                     onTap: () => onSwitchTab(1),
                   ),
+                  const SizedBox(height: 10),
                   _TodoRow(
+                    icon: Icons.flag_outlined,
+                    tone: AdminTone.danger,
                     count: store.openCount(),
                     label: 'Laporan konten',
                     action: 'Tinjau ›',
                     onTap: () => onSwitchTab(3),
                   ),
+                  const SizedBox(height: 10),
                   _TodoRow(
+                    icon: Icons.article_outlined,
+                    tone: AdminTone.info,
                     count: store.draftCount,
                     label: 'Draf informasi aplikasi',
                     action: 'Kelola ›',
-                    onTap: () => onSwitchTab(4),
+                    onTap: () => _open(context, const AdminInfoScreen()),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 16),
-
-            // ---- Tren mingguan (dengan riwayat) ----
-            const _TrendCard(),
-            const SizedBox(height: 16),
-
-            // ---- Antrean verifikasi ----
-            AdminCard(
+            SectionCard(
+              title: 'Antrean verifikasi',
+              subtitle:
+                  '${pending.length.clamp(0, 3)} pengajuan terbaru dari '
+                  '${store.pendingCount} yang menunggu.',
+              action: 'Lihat ${store.pendingCount} antrean ›',
+              onAction: () => onSwitchTab(1),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  AdminSectionHeader(
-                    title: 'Antrean verifikasi',
-                    action: 'Lihat ${store.pendingCount} antrean ›',
-                    onAction: () => onSwitchTab(1),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    '${pending.length.clamp(0, 3)} pengajuan terbaru dari '
-                    '${store.pendingCount} yang menunggu.',
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: 14),
                   if (pending.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 8),
-                      child: Text(
-                        'Tidak ada pengajuan yang menunggu.',
-                        style: TextStyle(color: AppColors.textSecondary),
+                    const AdminNote('Tidak ada pengajuan yang menunggu.'),
+                  for (final (i, s) in pending.take(3).indexed) ...[
+                    if (i > 0)
+                      const Divider(height: 1, color: AppColors.border),
+                    InkWell(
+                      onTap: () =>
+                          _open(context, SubmissionDetailScreen(submission: s)),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        child: AdminTitleRow(
+                          title: s.name,
+                          subtitle:
+                              '${s.detailLine}\n'
+                              '${AdminFormat.short(s.submittedAt)}',
+                          chip: ToneChip.submission(s.status),
+                        ),
                       ),
-                    )
-                  else
-                    for (final s in pending.take(3))
-                      _QueueRow(
-                        submission: s,
-                        onReview: () {
-                          store.focusSubmission(s.id);
-                          onSwitchTab(1);
-                        },
-                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
-            const SizedBox(height: 16),
-
-            // ---- Ekspor ----
-            AdminCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const AdminSectionHeader(title: 'Ekspor & rekap data'),
-                  const SizedBox(height: 6),
-                  const Text(
-                    'Unduh rekap pengajuan, tren mingguan, laporan, dan data '
-                    'penting lain sebagai PDF atau Excel.',
-                    style: TextStyle(
-                      fontSize: 13,
-                      height: 1.45,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  PrimaryButton(
-                    label: 'Ekspor data',
-                    leadingIcon: Icons.download_outlined,
-                    onPressed: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const AdminExportScreen(),
-                      ),
-                    ),
-                  ),
-                ],
+            const _TrendCard(),
+            SectionCard(
+              title: 'Ekspor & rekap data',
+              subtitle:
+                  'Unduh rekap pengajuan, tren mingguan, laporan, dan '
+                  'data penting lain sebagai PDF atau Excel.',
+              child: PrimaryButton(
+                label: 'Ekspor data',
+                leadingIcon: Icons.download_outlined,
+                onPressed: () => _open(context, const AdminExportScreen()),
               ),
             ),
-            const SizedBox(height: 16),
-
-            // ---- Aktivitas terakhir ----
-            AdminCard(
+            SectionCard(
+              title: 'Aktivitas terakhir',
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const AdminSectionHeader(title: 'Aktivitas terakhir'),
-                  const SizedBox(height: 14),
                   if (store.activity.isEmpty)
-                    const Text(
-                      'Belum ada aktivitas.',
-                      style: TextStyle(color: AppColors.textSecondary),
-                    ),
+                    const AdminNote('Belum ada aktivitas.'),
                   for (final a in store.activity.take(3))
                     Padding(
                       padding: const EdgeInsets.only(bottom: 10),
@@ -221,55 +198,59 @@ class AdminDashboardScreen extends StatelessWidget {
 
 class _StatCard extends StatelessWidget {
   const _StatCard({
+    required this.icon,
+    this.tone = AdminTone.info,
     required this.label,
     required this.value,
     required this.note,
-    this.valueColor = AppColors.navy,
   });
 
+  final IconData icon;
+  final AdminTone tone;
   final String label;
   final String value;
   final String note;
-  final Color valueColor;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 13,
-              color: AppColors.textSecondary,
-            ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: AdminNote(label)),
+              CircleAvatar(
+                radius: 16,
+                backgroundColor: tone.background,
+                child: Icon(icon, size: 18, color: tone.foreground),
+              ),
+            ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 4),
           FittedBox(
             fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
             child: Text(
               value,
-              style: TextStyle(
-                fontSize: 34,
-                height: 1.1,
+              style: const TextStyle(
+                fontSize: 28,
                 fontWeight: FontWeight.w800,
-                color: valueColor,
+                color: AppColors.navy,
               ),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 4),
           Text(
             note,
             style: const TextStyle(
-              fontSize: 11.5,
+              fontSize: 12,
               height: 1.35,
               color: AppColors.textSecondary,
             ),
@@ -282,12 +263,16 @@ class _StatCard extends StatelessWidget {
 
 class _TodoRow extends StatelessWidget {
   const _TodoRow({
+    required this.icon,
+    required this.tone,
     required this.count,
     required this.label,
     required this.action,
     required this.onTap,
   });
 
+  final IconData icon;
+  final AdminTone tone;
   final int count;
   final String label;
   final String action;
@@ -295,49 +280,48 @@ class _TodoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Row(
-          children: [
-            Container(
-              width: 46,
-              height: 46,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: AppColors.primaryLight,
-                borderRadius: BorderRadius.circular(14),
+    return Material(
+      color: AppColors.fieldFill,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: const BorderSide(color: AppColors.border),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              CircleAvatar(
+                radius: 16,
+                backgroundColor: tone.background,
+                child: Icon(icon, size: 18, color: tone.foreground),
               ),
-              child: Text(
-                '$count',
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.navy,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              ToneChip('$count', tone),
+              const SizedBox(width: 8),
+              Text(
+                action,
                 style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
                   color: AppColors.primary,
                 ),
               ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 15,
-                  color: AppColors.navy,
-                ),
-              ),
-            ),
-            Text(
-              action,
-              style: const TextStyle(
-                fontSize: 13.5,
-                fontWeight: FontWeight.w700,
-                color: AppColors.primary,
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -389,134 +373,32 @@ class _TrendCardState extends State<_TrendCard> {
     return good ? AppColors.success : AppColors.error;
   }
 
-  void _openHistory() {
+  Future<void> _openHistory() async {
     final store = AdminStore.instance;
-
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: Colors.white,
-      barrierColor: AppColors.navy.withValues(alpha: 0.45),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      builder: (ctx) => SizedBox(
-        height: MediaQuery.of(ctx).size.height * 0.75,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: AppColors.border,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
+    final picked = await AppSheet.show<int>(
+      context,
+      AppSheet(
+        title: 'Riwayat ${_metric.label.toLowerCase()}',
+        subtitle:
+            '${AdminStore.historyWeeks} minggu terakhir · ketuk minggu '
+            'untuk melihat grafiknya',
+        child: Column(
+          children: [
+            for (var i = 0; i < AdminStore.historyWeeks; i++)
+              _HistoryRow(
+                range: AdminFormat.weekRange(store.weekStart(i)),
+                label: _weekLabel(i),
+                total: store.weekTotal(_metric, i),
+                delta: _delta(store, i),
+                deltaColor: _deltaColor,
+                selected: i == _offset,
+                index: i,
               ),
-              const SizedBox(height: 16),
-              Text(
-                'Riwayat ${_metric.label.toLowerCase()}',
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.navy,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                '${AdminStore.historyWeeks} minggu terakhir · ketuk minggu untuk melihat grafiknya',
-                style: const TextStyle(
-                  fontSize: 12.5,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Expanded(
-                child: ListView.builder(
-                  itemCount: AdminStore.historyWeeks,
-                  itemBuilder: (_, i) {
-                    final total = store.weekTotal(_metric, i);
-                    final pct = _delta(store, i);
-                    return InkWell(
-                      onTap: () {
-                        setState(() => _offset = i);
-                        Navigator.pop(ctx);
-                      },
-                      borderRadius: BorderRadius.circular(14),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 12,
-                        ),
-                        decoration: BoxDecoration(
-                          color: i == _offset
-                              ? AppColors.primaryLight
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    AdminFormat.weekRange(store.weekStart(i)),
-                                    style: const TextStyle(
-                                      fontSize: 14.5,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.navy,
-                                    ),
-                                  ),
-                                  Text(
-                                    _weekLabel(i),
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      color: AppColors.textSecondary,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Text(
-                                  '$total',
-                                  style: const TextStyle(
-                                    fontSize: 17,
-                                    fontWeight: FontWeight.w800,
-                                    color: AppColors.navy,
-                                  ),
-                                ),
-                                if (pct != null)
-                                  Text(
-                                    '${pct > 0 ? '+' : ''}$pct%',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w700,
-                                      color: _deltaColor(pct),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
+          ],
         ),
       ),
     );
+    if (picked != null && mounted) setState(() => _offset = picked);
   }
 
   @override
@@ -531,94 +413,73 @@ class _TrendCardState extends State<_TrendCard> {
         final pct = _delta(store, _offset);
         final highlight = _offset == 0 ? store.todayIndex : _peak(values);
 
-        return AdminCard(
+        return SectionCard(
+          title: _metric.label,
+          subtitle:
+              '$total ${_metric.unit} · '
+              '${AdminFormat.weekRange(store.weekStart(_offset))}',
+          action: 'Riwayat ›',
+          onAction: _openHistory,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              AdminSectionHeader(
-                title: _metric.label,
-                action: 'Riwayat ›',
-                onAction: _openHistory,
-              ),
-              const SizedBox(height: 6),
-              Text(
-                '$total ${_metric.unit} · '
-                '${AdminFormat.weekRange(store.weekStart(_offset))}',
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 14),
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
-                    for (final m in _order) ...[
-                      GestureDetector(
-                        onTap: () => setState(() => _metric = m),
-                        behavior: HitTestBehavior.opaque,
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 160),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 9,
-                          ),
-                          decoration: BoxDecoration(
-                            color: m == _metric
-                                ? AppColors.primary
-                                : AppColors.fieldFill,
-                            borderRadius: BorderRadius.circular(18),
-                          ),
-                          child: Text(
-                            m.chip,
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              color: m == _metric
-                                  ? Colors.white
-                                  : AppColors.navy,
-                            ),
-                          ),
+                    for (final m in _order)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: ChoicePill(
+                          label: m.chip,
+                          selected: m == _metric,
+                          onTap: () => setState(() => _metric = m),
                         ),
                       ),
-                      const SizedBox(width: 8),
-                    ],
                   ],
                 ),
               ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  IconButton(
-                    tooltip: 'Minggu sebelumnya',
-                    onPressed: _offset >= AdminStore.historyWeeks - 1
-                        ? null
-                        : () => setState(() => _offset++),
-                    icon: const Icon(Icons.chevron_left),
-                    color: AppColors.primary,
+              const SizedBox(height: 12),
+              DecoratedBox(
+                decoration: const ShapeDecoration(
+                  color: AppColors.fieldFill,
+                  shape: StadiumBorder(
+                    side: BorderSide(color: AppColors.border),
                   ),
-                  Expanded(
-                    child: Text(
-                      _weekLabel(_offset),
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.navy,
+                ),
+                child: Row(
+                  children: [
+                    IconButton(
+                      tooltip: 'Minggu sebelumnya',
+                      onPressed: _offset >= AdminStore.historyWeeks - 1
+                          ? null
+                          : () => setState(() => _offset++),
+                      icon: const Icon(Icons.chevron_left),
+                      color: AppColors.navy,
+                    ),
+                    Expanded(
+                      child: Text(
+                        _weekLabel(_offset),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.navy,
+                        ),
                       ),
                     ),
-                  ),
-                  IconButton(
-                    tooltip: 'Minggu berikutnya',
-                    onPressed:
-                        _offset == 0 ? null : () => setState(() => _offset--),
-                    icon: const Icon(Icons.chevron_right),
-                    color: AppColors.primary,
-                  ),
-                ],
+                    IconButton(
+                      tooltip: 'Minggu berikutnya',
+                      onPressed: _offset == 0
+                          ? null
+                          : () => setState(() => _offset--),
+                      icon: const Icon(Icons.chevron_right),
+                      color: AppColors.navy,
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 16),
               _WeeklyBars(values: values, highlight: highlight),
               if (pct != null) ...[
                 const SizedBox(height: 14),
@@ -649,6 +510,86 @@ class _TrendCardState extends State<_TrendCard> {
           ),
         );
       },
+    );
+  }
+}
+
+/// Satu minggu di riwayat; diketuk → sheet tertutup dengan nomor minggunya.
+class _HistoryRow extends StatelessWidget {
+  const _HistoryRow({
+    required this.index,
+    required this.range,
+    required this.label,
+    required this.total,
+    required this.delta,
+    required this.deltaColor,
+    required this.selected,
+  });
+
+  final int index;
+  final String range;
+  final String label;
+  final int total;
+  final int? delta;
+  final Color Function(int) deltaColor;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final pct = delta;
+    return Material(
+      color: selected ? AppColors.primaryLight : Colors.transparent,
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => Navigator.pop(context, index),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      range,
+                      style: const TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.navy,
+                      ),
+                    ),
+                    AdminNote(label),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    '$total',
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.navy,
+                    ),
+                  ),
+                  if (pct != null)
+                    Text(
+                      '${pct > 0 ? '+' : ''}$pct%',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: deltaColor(pct),
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -685,13 +626,15 @@ class _WeeklyBars extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Container(
-                  width: 30,
+                  width: 26,
                   height: values[i] == 0 ? 3 : chartHeight * values[i] / max,
                   decoration: BoxDecoration(
                     color: i == highlight
                         ? AppColors.primary
                         : const Color(0xFFBFD7FF),
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(13),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -706,80 +649,6 @@ class _WeeklyBars extends StatelessWidget {
             ),
           ),
       ],
-    );
-  }
-}
-
-class _QueueRow extends StatelessWidget {
-  const _QueueRow({required this.submission, required this.onReview});
-
-  final LapakSubmission submission;
-  final VoidCallback onReview;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 18),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            submission.name,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
-              color: AppColors.navy,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            submission.detailLine,
-            style: const TextStyle(
-              fontSize: 13,
-              color: AppColors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  AdminFormat.short(submission.submittedAt),
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ),
-              const StatusPill(
-                text: 'Menunggu',
-                color: AppColors.warning,
-                background: AppColors.warningLight,
-              ),
-              const SizedBox(width: 8),
-              SizedBox(
-                height: 40,
-                child: TextButton(
-                  onPressed: onReview,
-                  style: TextButton.styleFrom(
-                    backgroundColor: AppColors.primaryLight,
-                    foregroundColor: AppColors.primary,
-                    padding: const EdgeInsets.symmetric(horizontal: 18),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    textStyle: const TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  child: const Text('Tinjau'),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
     );
   }
 }
