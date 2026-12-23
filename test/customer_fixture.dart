@@ -115,7 +115,14 @@ http.Response _reply(http.Request request) {
   if (path.endsWith('/categories')) {
     body = [
       for (final (id, name, grp) in _categories)
-        {'id': id, 'name': name, 'grp': grp, 'icon_path': null},
+        {
+          'id': id,
+          'name': name,
+          'grp': grp,
+          'icon_path': null,
+          'active': true,
+          'sort_order': 0,
+        },
     ];
   } else if (path.endsWith('/nearby_lapak')) {
     body = _lapaks;
@@ -172,6 +179,10 @@ http.Response _reply(http.Request request) {
         'photos': <Object>[],
       },
     ];
+  } else if (path.endsWith('/admin_dashboard')) {
+    body = const <String, int>{};
+  } else if (path.endsWith('/admin_trend')) {
+    body = [for (var i = 0; i < 84; i++) {'value': i}];
   } else if (path.endsWith('/token')) {
     body = {
       'access_token': 'token-tes',

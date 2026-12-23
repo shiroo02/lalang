@@ -18,9 +18,9 @@ import '../../export/pdf_exporter.dart';
 import '../../export/xlsx_exporter.dart';
 import '../widgets/admin_widgets.dart';
 
-/// Ekspor Data: admin memilih data penting, lalu mengunduh rekap sebagai
-/// PDF atau Excel. Di web berkas langsung diunduh; di Android muncul lembar
-/// bagikan (simpan ke Drive/File, kirim lewat WhatsApp, dll.).
+/// Ekspor Data: admin memilih data penting, membuat rekap PDF atau Excel,
+/// lalu menyimpannya (Android: dialog simpan sistem; web: unduhan browser)
+/// atau membagikannya.
 /// Server hanya memberi datanya kepada admin (RLS).
 class AdminExportScreen extends StatefulWidget {
   const AdminExportScreen({super.key});
@@ -65,6 +65,8 @@ class _AdminExportScreenState extends State<AdminExportScreen> {
   int _weeksIndex = 1; // 8 minggu
   int _filterIndex = 0; // semua status
   bool _busy = false;
+  bool _delivering = false;
+  final _resultKey = GlobalKey();
   _ExportResult? _result;
 
   void _snack(String text) {
@@ -111,7 +113,11 @@ class _AdminExportScreenState extends State<AdminExportScreen> {
 
       if (!mounted) return;
       setState(() => _result = result);
-      await _deliver(result);
+      // Kartu hasil ada di bawah tombol, sering di luar layar HP.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final card = _resultKey.currentContext;
+        if (card != null) Scrollable.ensureVisible(card, alignment: 1);
+      });
     } catch (_) {
       if (mounted) _snack('Gagal membuat file. Coba lagi.');
     } finally {
@@ -119,20 +125,30 @@ class _AdminExportScreenState extends State<AdminExportScreen> {
     }
   }
 
-  Future<void> _deliver(_ExportResult r) async {
+  Future<void> _deliver(Future<void> Function() action, String failure) async {
+    setState(() => _delivering = true);
     try {
-      if (kIsWeb) {
-        await FileSaver.instance.saveFile(
+      await action();
+    } catch (_) {
+      if (mounted) _snack(failure);
+    } finally {
+      if (mounted) setState(() => _delivering = false);
+    }
+  }
+
+  void _save(_ExportResult r) => _deliver(() async {
+        final path = await FileSaver.instance.saveAs(
           name: r.baseName,
           bytes: r.bytes,
           fileExtension: r.format.ext,
-          mimeType: r.format == ExportFormat.pdf
-              ? MimeType.pdf
-              : MimeType.custom,
-          customMimeType: r.format == ExportFormat.pdf ? null : r.format.mime,
+          mimeType: MimeType.custom,
+          customMimeType: r.format.mime,
         );
-        if (mounted) _snack('${r.fileName} diunduh');
-      } else {
+        // Android: null berarti pengguna membatalkan dialog.
+        if (path != null && mounted) _snack('Berkas tersimpan');
+      }, 'Berkas tidak bisa disimpan. Coba lagi.');
+
+  void _share(_ExportResult r) => _deliver(() async {
         await SharePlus.instance.share(
           ShareParams(
             files: [
@@ -146,13 +162,7 @@ class _AdminExportScreenState extends State<AdminExportScreen> {
             subject: r.fileName,
           ),
         );
-      }
-    } catch (_) {
-      if (mounted) {
-        _snack('File dibuat, tetapi tidak bisa disimpan atau dibagikan.');
-      }
-    }
-  }
+      }, 'Berkas tidak bisa dibagikan. Coba lagi.');
 
   @override
   Widget build(BuildContext context) {
@@ -189,7 +199,10 @@ class _AdminExportScreenState extends State<AdminExportScreen> {
                 child: SegmentTabs(
                   labels: [for (final w in _weekChoices) '$w minggu'],
                   selected: _weeksIndex,
-                  onChanged: (i) => setState(() => _weeksIndex = i),
+                  onChanged: (i) => setState(() {
+                    _weeksIndex = i;
+                    _result = null;
+                  }),
                 ),
               ),
             if (s == ExportSection.submissions && _sections.contains(s))
@@ -198,7 +211,10 @@ class _AdminExportScreenState extends State<AdminExportScreen> {
                 child: SegmentTabs(
                   labels: const ['Semua', 'Menunggu', 'Disetujui', 'Ditolak'],
                   selected: _filterIndex,
-                  onChanged: (i) => setState(() => _filterIndex = i),
+                  onChanged: (i) => setState(() {
+                    _filterIndex = i;
+                    _result = null;
+                  }),
                 ),
               ),
           ],
@@ -232,7 +248,7 @@ class _AdminExportScreenState extends State<AdminExportScreen> {
             label: _busy
                 ? 'Membuat file...'
                 : 'Ekspor ${_format.label} (${_sections.length} data)',
-            trailingIcon: Icons.download_outlined,
+            trailingIcon: Icons.description_outlined,
             isLoading: _busy,
             onPressed: _sections.isEmpty ? null : _export,
           ),
@@ -246,6 +262,7 @@ class _AdminExportScreenState extends State<AdminExportScreen> {
       children: [
         if (r != null)
           SectionCard(
+            key: _resultKey,
             title: 'File siap',
             trailing: const Icon(Icons.check_circle, color: AppColors.success),
             child: Column(
@@ -265,9 +282,16 @@ class _AdminExportScreenState extends State<AdminExportScreen> {
                   '${r.tableCount} ${r.format == ExportFormat.xlsx ? 'lembar' : 'tabel'}',
                 ),
                 const SizedBox(height: 14),
+                PrimaryButton(
+                  label: kIsWeb ? 'Unduh berkas' : 'Simpan ke HP',
+                  leadingIcon: Icons.download_outlined,
+                  onPressed: _delivering ? null : () => _save(r),
+                ),
+                const SizedBox(height: 10),
                 SecondaryButton(
-                  label: kIsWeb ? 'Unduh lagi' : 'Bagikan / simpan lagi',
-                  onPressed: () => _deliver(r),
+                  label: 'Bagikan',
+                  leadingIcon: Icons.share_outlined,
+                  onPressed: _delivering ? null : () => _share(r),
                 ),
               ],
             ),

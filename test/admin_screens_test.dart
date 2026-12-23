@@ -1,3 +1,5 @@
+import 'package:file_saver/src/messages.g.dart';
+import 'package:file_saver/src/platform_handler/platform_handler_all.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -14,6 +16,18 @@ import '../lib/features/admin/presentation/screens/admin_users_screen.dart';
 import '../lib/features/admin/presentation/screens/admin_verification_screen.dart';
 import 'admin_fixture.dart';
 import 'customer_fixture.dart';
+
+/// Dialog simpan tiruan; [path] null = pengguna membatalkan.
+class _FakeSaver extends FileSaverHostApi {
+  final requests = <SaveRequest>[];
+  String? path;
+
+  @override
+  Future<String?> saveAs(SaveRequest request) async {
+    requests.add(request);
+    return path;
+  }
+}
 
 void main() {
   setUpAll(() async {
@@ -205,6 +219,43 @@ void main() {
     await tap(tester, '3 minggu lalu');
     expect(find.text('3 minggu lalu'), findsOneWidget);
     expect(find.textContaining('Riwayat pengajuan'), findsNothing);
+    await close(tester);
+  });
+
+  testWidgets('Ekspor: berkas dibuat dulu, lalu disimpan atau dibagikan',
+      (tester) async {
+    final saver = _FakeSaver();
+    PlatformHandlerAll.hostApiOverride = saver;
+    addTearDown(() => PlatformHandlerAll.hostApiOverride = null);
+    fakeShare.shared.clear();
+
+    await open(tester, const AdminExportScreen());
+    expect(find.text('Simpan ke HP'), findsNothing);
+    await tap(tester, 'Excel (.xlsx)');
+    await tester.tap(find.textContaining('Ekspor Excel'));
+    await settle(tester);
+    expect(find.text('File siap'), findsOneWidget);
+    expect(saver.requests, isEmpty); // menunggu pilihan pengguna
+    expect(fakeShare.shared, isEmpty);
+
+    await tap(tester, 'Simpan ke HP'); // dibatalkan
+    expect(find.text('Berkas tersimpan'), findsNothing);
+
+    saver.path = 'content://unduhan/1';
+    await tap(tester, 'Simpan ke HP');
+    expect(find.text('Berkas tersimpan'), findsOneWidget);
+    final saved = saver.requests.last;
+    expect(saved.name, matches(r'^lalang_rekap_\d{8}_\d{4}$'));
+    expect(saved.fileExtension, '.xlsx');
+
+    await tap(tester, 'Bagikan');
+    final shared = fakeShare.shared.single;
+    expect(shared.fileNameOverrides, ['${saved.name}.xlsx']);
+    expect(await shared.files!.single.readAsBytes(), saved.bytes);
+
+    // Pilihan berubah: berkas lama tidak boleh ikut tersimpan.
+    await tap(tester, '4 minggu');
+    expect(find.text('File siap'), findsNothing);
     await close(tester);
   });
 }
