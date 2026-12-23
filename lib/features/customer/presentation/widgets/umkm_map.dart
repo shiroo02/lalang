@@ -4,11 +4,13 @@ import 'package:latlong2/latlong.dart';
 
 import '../../../../core/config/map_config.dart';
 import '../../../../core/theme/app_colors.dart';
+import 'category_icon.dart';
 
 class UmkmMapMarker {
   const UmkmMapMarker({
     required this.id,
     required this.icon,
+    this.iconUrl,
     required this.position,
     this.label,
     this.selected = false,
@@ -17,6 +19,9 @@ class UmkmMapMarker {
 
   final String id;
   final IconData icon;
+
+  /// Ikon kategori unggahan admin; null = pakai [icon].
+  final String? iconUrl;
   final LatLng position;
 
   /// Gelembung nama di atas marker (biasanya hanya untuk yang terpilih).
@@ -246,10 +251,13 @@ class _UmkmMarkerView extends StatelessWidget {
                 ),
               ],
             ),
-            child: Icon(
-              marker.icon,
-              size: 24,
-              color: selected ? Colors.white : AppColors.primary,
+            child: Center(
+              child: CategoryIcon.raw(
+                marker.icon,
+                marker.iconUrl,
+                size: 24,
+                color: selected ? Colors.white : AppColors.primary,
+              ),
             ),
           ),
         ),

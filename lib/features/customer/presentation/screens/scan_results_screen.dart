@@ -191,6 +191,7 @@ class _ScanResultsScreenState extends State<ScanResultsScreen> {
                       UmkmMapMarker(
                         id: u.id,
                         icon: u.category.icon,
+                        iconUrl: u.category.iconUrl,
                         position: LatLng(u.latitude!, u.longitude!),
                         selected: u.id == selected.id,
                         label: u.id == selected.id ? u.name : null,

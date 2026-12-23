@@ -194,6 +194,7 @@ class _RouteScreenState extends State<RouteScreen> {
                   UmkmMapMarker(
                     id: 'dest',
                     icon: umkm.category.icon,
+                    iconUrl: umkm.category.iconUrl,
                     position: dest,
                     label: umkm.name,
                     selected: true,

@@ -16,6 +16,7 @@ import '../../models/business_category.dart';
 import '../../models/umkm.dart';
 import '../widgets/atur_lokasi_sheet.dart';
 import '../widgets/umkm_card.dart';
+import '../widgets/category_icon.dart';
 import '../widgets/umkm_map.dart';
 import 'detail_lapak_screen.dart';
 import 'scan_area_screen.dart';
@@ -210,6 +211,7 @@ class _JelajahiScreenState extends State<JelajahiScreen> {
         UmkmMapMarker(
           id: u.id,
           icon: u.category.icon,
+          iconUrl: u.category.iconUrl,
           position: LatLng(lat, lon),
           selected: selected,
           label: selected ? u.name : null,
@@ -340,7 +342,7 @@ class _JelajahiScreenState extends State<JelajahiScreen> {
                           Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(c.icon, size: 18, color: AppColors.primary),
+                              CategoryIcon(c, size: 18, color: AppColors.primary),
                               const SizedBox(width: 5),
                               Text(
                                 c.label,

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../models/business_category.dart';
+import 'category_icon.dart';
 
 /// Radar memindai: cincin konsentris, sapuan berputar, gelombang denyut,
 /// titik "Kamu" di tengah, dan ikon usaha yang "ditemukan" seiring progress.
@@ -75,7 +76,7 @@ class RadarView extends StatelessWidget {
                       width: 48,
                       height: 48,
                       child: _RadarMarker(
-                        icon: categories[i].icon,
+                        category: categories[i],
                         progress: progress,
                         threshold: 0.05 + i * 0.14,
                       ),
@@ -175,12 +176,12 @@ class RadarView extends StatelessWidget {
 
 class _RadarMarker extends StatelessWidget {
   const _RadarMarker({
-    required this.icon,
+    required this.category,
     required this.progress,
     required this.threshold,
   });
 
-  final IconData icon;
+  final BusinessCategory category;
   final Animation<double> progress;
   final double threshold;
 
@@ -207,7 +208,9 @@ class _RadarMarker extends StatelessWidget {
             ),
           ],
         ),
-        child: Icon(icon, size: 24, color: AppColors.primary),
+        child: Center(
+          child: CategoryIcon(category, size: 24, color: AppColors.primary),
+        ),
       ),
     );
   }
