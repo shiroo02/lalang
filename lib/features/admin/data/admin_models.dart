@@ -1,9 +1,13 @@
+import '../../news/models/lapak_news.dart';
+
 enum SubmissionStatus { pending, approved, rejected }
 
 /// Pengajuan verifikasi lapak dari Mitra.
 class LapakSubmission {
   const LapakSubmission({
     required this.id,
+    required this.code,
+    required this.ownerId,
     required this.name,
     required this.ownerName,
     required this.categoryLabel,
@@ -12,14 +16,43 @@ class LapakSubmission {
     required this.whatsapp,
     required this.address,
     required this.submittedAt,
-    this.photoAsset,
+    this.photoPaths = const [],
     this.status = SubmissionStatus.pending,
     this.isOpen = false,
     this.note,
     this.decidedAt,
   });
 
-  final String id; // LP-0329
+  /// Baris `lapak` beserta relasi owner, category, dan photos.
+  factory LapakSubmission.fromRow(Map<String, dynamic> r) {
+    final category = r['category'] as Map?;
+    final address = (r['address'] as String? ?? '').trim();
+    final decidedAt = r['decided_at'] as String?;
+    return LapakSubmission(
+      id: r['id'] as String,
+      code: 'LP-${'${r['seq']}'.padLeft(4, '0')}',
+      ownerId: r['owner_id'] as String,
+      name: r['name'] as String,
+      ownerName: (r['owner'] as Map?)?['full_name'] as String? ?? '-',
+      categoryLabel: category?['name'] as String? ?? 'Tanpa kategori',
+      typeLabel: groupLabel(category?['grp'] as String?),
+      isRoaming: r['type'] == 'roaming',
+      whatsapp: r['whatsapp'] as String,
+      address: '${address.isEmpty ? 'Tanpa alamat' : address} '
+          '(${r['lat']}, ${r['lon']})',
+      submittedAt: DateTime.parse(r['created_at'] as String).toLocal(),
+      photoPaths: LapakNews.pathsFrom(r['photos']),
+      status: SubmissionStatus.values.byName(r['status'] as String),
+      isOpen: r['is_open'] as bool,
+      note: r['decision_note'] as String?,
+      decidedAt:
+          decidedAt == null ? null : DateTime.parse(decidedAt).toLocal(),
+    );
+  }
+
+  final String id;
+  final String code; // LP-0329
+  final String ownerId;
   final String name;
   final String ownerName;
   final String categoryLabel; // Toko kebutuhan harian
@@ -28,7 +61,7 @@ class LapakSubmission {
   final String whatsapp;
   final String address;
   final DateTime submittedAt;
-  final String? photoAsset;
+  final List<String> photoPaths;
   final SubmissionStatus status;
   final bool isOpen;
   final String? note;
@@ -44,30 +77,14 @@ class LapakSubmission {
 
   /// Urutan: yang sudah diputuskan menurut waktu keputusan.
   DateTime get sortKey => decidedAt ?? submittedAt;
-
-  LapakSubmission copyWith({
-    SubmissionStatus? status,
-    String? note,
-    DateTime? decidedAt,
-  }) {
-    return LapakSubmission(
-      id: id,
-      name: name,
-      ownerName: ownerName,
-      categoryLabel: categoryLabel,
-      typeLabel: typeLabel,
-      isRoaming: isRoaming,
-      whatsapp: whatsapp,
-      address: address,
-      submittedAt: submittedAt,
-      photoAsset: photoAsset,
-      status: status ?? this.status,
-      isOpen: isOpen,
-      note: note ?? this.note,
-      decidedAt: decidedAt ?? this.decidedAt,
-    );
-  }
 }
+
+/// Kelompok kategori di database → label tampilan.
+String groupLabel(String? grp) => switch (grp) {
+      'toko' => 'Toko',
+      'jasa' => 'Jasa',
+      _ => 'UMKM',
+    };
 
 enum ReportKind { news, review }
 

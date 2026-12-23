@@ -194,7 +194,7 @@ class AdminExportBuilder {
       rows: [
         for (final x in list)
           [
-            x.id,
+            x.code,
             x.name,
             x.ownerName,
             x.categoryLabel,

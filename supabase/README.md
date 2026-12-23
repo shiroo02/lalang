@@ -26,6 +26,7 @@ Buka **SQL Editor → New query**, tempel isi tiap berkas, lalu **Run**, urut:
 | `migrations/008_search_history.sql` | tabel & fungsi riwayat pencarian |
 | `migrations/009_search_history_perbaikan.sql` | perbaikan 008: RLS, tanpa duplikat, simpan 20 terbaru (**wajib setelah 008**) |
 | `migrations/010_hapus_riwayat_pencarian.sql` | hapus satu kata kunci dari riwayat (tahap 3B) |
+| `migrations/011_admin_audit_kategori.sql` | jejak audit admin & pengaman hapus kategori (tahap 4) |
 
 Jika ada yang gagal, hentikan di situ dan kirim pesan galatnya (jangan lanjut ke
 berkas berikutnya). Semua berkas dibuat untuk dijalankan sekali; jika perlu

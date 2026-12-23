@@ -34,7 +34,7 @@ Backend: Supabase (Auth, Postgres + PostGIS, RLS, Storage). Pengembang: Adit (ma
 
 ## Database (`supabase/`)
 Skrip dijalankan **manual berurutan** di SQL Editor Supabase (Claude Code hanya menulis filenya):
-`001_ekstensi` · `002_tabel` · `003_fungsi` · `004_rls` · `005_storage` · `006_data_awal` · `007_foto_urutan` · `008_search_history` · `009_search_history_perbaikan` · `010_hapus_riwayat_pencarian`.
+`001_ekstensi` · `002_tabel` · `003_fungsi` · `004_rls` · `005_storage` · `006_data_awal` · `007_foto_urutan` · `008_search_history` · `009_search_history_perbaikan` · `010_hapus_riwayat_pencarian` · `011_admin_audit_kategori`.
 Detail dan panduan setup: `supabase/README.md`. Semua tabel ber-RLS; hak akses minimal (revoke-all lalu grant seperlunya).
 Fungsi penting: `nearby_lapak` (PostGIS `ST_DWithin`), `set_lapak_open`, `update_live_location`, `resubmit_lapak`, `track_lapak_event`,
 `admin_decide_lapak`, `admin_resolve_report`, `admin_set_restricted`, `admin_delete_user`, `admin_dashboard`, `admin_trend`, `record_search`, `get_search_history`.
@@ -50,7 +50,7 @@ Tujuan: **ganti SEMUA data/kode dummy dengan data Supabase asli.**
 | 1+ | Layar atur ulang sandi dari tautan email (`reset_password_screen.dart`) | kode dikirim, belum diuji |
 | 2 | Mitra: lapak, foto, jam, status buka, GPS langsung, statistik, buat kabar | selesai, diuji (uji "kabar" no. 5 belum) |
 | 3A | Pelanggan: Beranda, Jelajahi, Scan Area, kategori, pencarian, Tersimpan, Detail Lapak, rute, statistik | selesai, diuji Adit (kekurangan diperbaiki bersama kalau ditemukan) |
-| 3B | Pelanggan: ulasan, laporan, notifikasi, kabar lapak, bisukan kabar, riwayat pencarian dari server | kode selesai, belum diuji Adit |
+| 3B | Pelanggan: ulasan, laporan, notifikasi, kabar lapak, bisukan kabar, riwayat pencarian dari server | selesai, diuji |
 | 4 | Admin: verifikasi, moderasi, pengguna (+hapus akun), informasi, kategori (+ikon), tren, ekspor | masih memakai `AdminStore` dummy |
 | 5 | Bersih-bersih dummy, penyedia peta/rute produksi, domain tautan bagikan, SMTP | belum |
 

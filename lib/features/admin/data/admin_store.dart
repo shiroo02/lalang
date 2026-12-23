@@ -2,23 +2,23 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 
+import '../../../core/backend/auth_service.dart';
 import '../../news/data/news_store.dart';
 import 'admin_models.dart';
+import 'admin_repository.dart';
 
-/// Data & tindakan admin (di memori, DATA CONTOH).
-/// TODO: implement backend — semua data & keputusan admin dari/ke Supabase,
-/// dengan hak akses khusus admin (Row Level Security) dan riwayat audit.
+/// Salinan data admin dari server untuk tampilan. Setiap tindakan dikirim ke
+/// server, lalu semua data dimuat ulang agar angka-angkanya selalu cocok.
 class AdminStore extends ChangeNotifier {
-  AdminStore._() {
+  /// Dipakai lewat [instance]; tes mengisi datanya sendiri.
+  AdminStore({List<LapakSubmission> submissions = const []})
+      : _submissions = submissions {
     _seed();
   }
 
-  static final AdminStore instance = AdminStore._();
+  static final AdminStore instance = AdminStore();
 
   // Jumlah yang tidak ditampilkan satu per satu (data contoh).
-  static const int otherPending = 0;
-  static const int otherApproved = 292;
-  static const int otherRejected = 0;
   static const int _baseCustomers = 1062;
   static const int _baseMitra = 186;
   static const int _baseRestricted = 8;
@@ -29,17 +29,15 @@ class AdminStore extends ChangeNotifier {
   static const List<String> audiences = ['Semua', 'Pelanggan', 'Mitra'];
   static const List<String> categoryGroups = ['Toko', 'UMKM', 'Jasa'];
 
-  final List<LapakSubmission> _submissions = [];
+  List<LapakSubmission> _submissions;
   final List<ContentReport> _reports = [];
   final List<AdminUser> _users = [];
   final List<InfoItem> _infos = [];
   final List<CategoryItem> _categories = [];
   final List<ActivityEntry> _activity = [];
 
-  int _approvedThisSession = 0;
   int _deletedCustomers = 0;
   int _deletedMitra = 0;
-  int _rejectedThisSession = 0;
   int _seedRestricted = 0;
   int _seq = 100;
   int _reportSeq = 71;
@@ -48,102 +46,6 @@ class AdminStore extends ChangeNotifier {
 
   void _seed() {
     DateTime d(int day, int h, int m) => DateTime(2026, 11, day, h, m);
-
-    LapakSubmission sub(
-      String id,
-      String name,
-      String owner,
-      String category,
-      String type,
-      bool roaming,
-      String wa,
-      String address,
-      DateTime submitted, {
-      SubmissionStatus status = SubmissionStatus.pending,
-      bool open = false,
-      String? note,
-      DateTime? decided,
-      String? photo,
-    }) =>
-        LapakSubmission(
-          id: id,
-          name: name,
-          ownerName: owner,
-          categoryLabel: category,
-          typeLabel: type,
-          isRoaming: roaming,
-          whatsapp: wa,
-          address: address,
-          submittedAt: submitted,
-          photoAsset: photo,
-          status: status,
-          isOpen: open,
-          note: note,
-          decidedAt: decided,
-        );
-
-    _submissions.addAll([
-      sub('LP-0329', 'Toko Kelontong Bu Rina', 'Rina Wati', 'Toko kebutuhan harian', 'Toko', false, '0812 3456 7810', 'Jl. Sekeloa No. 18, Coblong, Bandung', d(21, 8, 40), photo: 'assets/images/umkm/toko_kelontong.jpg'),
-      sub('LP-0328', 'Laundry Cerah', 'Dewi Utami', 'Laundry kiloan & satuan', 'Jasa', false, '0813 2211 4590', 'Jl. Cigadung Raya No. 7, Cibeunying Kaler, Bandung', d(21, 8, 10)),
-      sub('LP-0327', 'Servis Elektronik Dimas', 'Dimas Putra', 'Servis elektronik & peralatan rumah', 'Jasa', true, '0857 6612 3041', 'Berkeliling area Coblong dan Dago, Bandung', d(20, 16, 25)),
-      sub('LP-0326', 'Warung Nasi Bu Tini', 'Tini Marlina', 'Warung makan', 'UMKM', false, '0812 8890 1122', 'Jl. Cihampelas No. 21, Coblong, Bandung', d(20, 14, 5)),
-      sub('LP-0325', 'Bengkel Motor Pak Agus', 'Agus Hendra', 'Bengkel motor', 'Jasa', false, '0813 5567 2201', 'Jl. Cisitu Lama No. 9, Coblong, Bandung', d(20, 10, 30)),
-      sub('LP-0324', 'Bakso Keliling Pak Joko', 'Joko Susilo', 'Bakso & mie ayam', 'UMKM', true, '0857 4410 7788', 'Berkeliling area Dago, Bandung', d(19, 17, 45)),
-      sub('LP-0323', 'Salon Cantik Rani', 'Rani Oktaviani', 'Salon & kecantikan', 'Jasa', false, '0821 3344 5566', 'Jl. Tubagus Ismail No. 14, Coblong, Bandung', d(19, 13, 15)),
-      sub('LP-0321', 'Toko Roti Hangat', 'Sari Wulandari', 'Roti & kue', 'UMKM', false, '0819 1020 3040', 'Jl. Dipatiukur No. 33, Coblong, Bandung', d(18, 16, 20)),
-      sub('LP-0320', 'Tambal Ban & Servis Sepeda Dedi', 'Dedi Kurniawan', 'Tambal ban & servis sepeda', 'Jasa', true, '0852 7788 9900', 'Berkeliling area Cibeunying, Bandung', d(18, 9, 50)),
-      sub('LP-0318', 'Warung Jamu Herbal Sehat', 'Lina Marlina', 'Jamu & herbal', 'UMKM', false, '0878 2233 4455', 'Jl. Cimandiri No. 5, Bandung', d(17, 15, 30)),
-      sub('LP-0317', 'Fotokopi & ATK Cepat', 'Hendra Gunawan', 'Fotokopi & alat tulis', 'Toko', false, '0811 9988 7766', 'Jl. Ganesha No. 10, Coblong, Bandung', d(16, 11, 40)),
-      sub('LP-0315', 'Pangkas Rambut Keliling Ujang', 'Ujang Saepudin', 'Pangkas rambut', 'Jasa', true, '0856 6677 8899', 'Berkeliling area Lebak Gede, Bandung', d(15, 8, 20)),
-      sub('LP-0319', 'Toko Sembako Bu Sari', 'Ranif Selamat', 'Toko kebutuhan harian', 'Toko', false, '0812 3456 7890', 'Jl. Dago Asri No. 3, Coblong, Bandung', d(19, 10, 15),
-          status: SubmissionStatus.approved, open: true, decided: d(19, 14, 5)),
-      sub('LP-0316', 'Kopi Street', 'Mira Sari', 'Kedai kopi', 'UMKM', false, '0821 7788 1020', 'Jl. Ir. H. Juanda No. 40, Coblong, Bandung', d(18, 9, 30),
-          status: SubmissionStatus.approved, open: true, decided: d(18, 13, 20)),
-      sub('LP-0314', 'Warung Kopi Pagi', 'Lia Anggraini', 'Kedai kopi', 'UMKM', false, '0812 4455 6677', 'Jl. Cisitu Baru No. 12, Coblong, Bandung', d(16, 9, 0),
-          status: SubmissionStatus.approved, open: true, decided: d(17, 10, 30)),
-      sub('LP-0313', 'Laundry Express Dago', 'Budi Santoso', 'Laundry kiloan', 'Jasa', false, '0813 7788 9900', 'Jl. Dago No. 150, Coblong, Bandung', d(15, 13, 20),
-          status: SubmissionStatus.approved, open: true, decided: d(16, 9, 45)),
-      sub('LP-0312', 'Toko Sembako Barokah', 'Hj. Nurhayati', 'Toko kebutuhan harian', 'Toko', false, '0821 1122 3344', 'Jl. Sekeloa Tengah No. 4, Coblong, Bandung', d(15, 8, 10),
-          status: SubmissionStatus.approved, open: false, decided: d(15, 15, 0)),
-      sub('LP-0310', 'Servis HP Cepat', 'Rafi Maulana', 'Servis elektronik', 'Jasa', true, '0857 3322 1100', 'Berkeliling area Dipatiukur, Bandung', d(14, 14, 30),
-          status: SubmissionStatus.approved, open: true, decided: d(15, 9, 10)),
-      sub('LP-0309', 'Martabak Manis Bang Udin', 'Udin Sahrudin', 'Jajanan malam', 'UMKM', true, '0852 9988 7766', 'Berkeliling area Cihampelas, Bandung', d(13, 16, 0),
-          status: SubmissionStatus.approved, open: false, decided: d(14, 10, 20)),
-      sub('LP-0308', 'Sol Sepatu Pak Dadang', 'Dadang Suherman', 'Sol & servis sepatu', 'Jasa', false, '0813 6655 4433', 'Jl. Tamansari No. 27, Bandung', d(13, 9, 40),
-          status: SubmissionStatus.approved, open: true, decided: d(14, 8, 15)),
-      sub('LP-0307', 'Toko Buah Segar', 'Yuni Astuti', 'Buah & sayur', 'Toko', false, '0878 1234 5566', 'Jl. Cikutra No. 61, Bandung', d(12, 11, 10),
-          status: SubmissionStatus.approved, open: true, decided: d(13, 9, 30)),
-      sub('LP-0306', 'Es Teh Solo Coblong', 'Rendi Pratama', 'Minuman', 'UMKM', false, '0819 5544 3322', 'Jl. Cisitu Lama No. 30, Coblong, Bandung', d(11, 15, 45),
-          status: SubmissionStatus.approved, open: false, decided: d(12, 10, 0)),
-      sub('LP-0322', 'Jasa Servis AC Bu Sari', 'Ranif Selamat', 'Servis AC & pendingin', 'Jasa', true, '0812 3456 7890', 'Berkeliling area Coblong, Bandung', d(19, 11, 0),
-          status: SubmissionStatus.rejected, note: 'Foto tempat usaha kurang jelas atau tidak sesuai.', decided: d(19, 15, 40)),
-      sub('LP-0311', 'Toko Mebel Jaya', 'Agus Salim', 'Mebel & perabot', 'Toko', false, '0856 1234 9087', 'Jl. Setiabudi No. 112, Bandung', d(17, 13, 10),
-          status: SubmissionStatus.rejected, note: 'Alamat tidak sesuai dengan titik lokasi.', decided: d(17, 16, 0)),
-      sub('LP-0305', 'Toko Elektronik Sinar', 'Hadi Wijaya', 'Elektronik', 'Toko', false, '0811 2233 4455', 'Jl. Cikapundung Barat No. 8, Bandung', d(16, 10, 0),
-          status: SubmissionStatus.rejected, note: 'Foto tidak menampilkan tempat usaha.', decided: d(16, 14, 30)),
-      sub('LP-0304', 'Servis Kulkas Pak Amir', 'Amir Hamzah', 'Servis kulkas', 'Jasa', true, '0812 9900 1122', 'Berkeliling area Cicaheum, Bandung', d(15, 16, 20),
-          status: SubmissionStatus.rejected, note: 'Nomor WhatsApp tidak aktif.', decided: d(16, 9, 15)),
-      sub('LP-0303', 'Warung Gorengan Bu Iin', 'Iin Indrawati', 'Gorengan', 'UMKM', false, '0813 4400 5566', 'Jl. Cigadung No. 3, Bandung', d(14, 9, 30),
-          status: SubmissionStatus.rejected, note: 'Alamat tidak lengkap.', decided: d(15, 10, 40)),
-      sub('LP-0302', 'Les Privat Nadya', 'Nadya Putri', 'Les privat', 'Jasa', false, '0821 8877 6655', 'Jl. Dipatiukur No. 77, Bandung', d(13, 13, 0),
-          status: SubmissionStatus.rejected, note: 'Kategori tidak sesuai dengan kegiatan usaha.', decided: d(14, 9, 0)),
-      sub('LP-0301', 'Toko Kain Murah Meriah', 'Siti Nurjanah', 'Kain & tekstil', 'Toko', false, '0857 1100 2233', 'Jl. Otista No. 90, Bandung', d(13, 8, 40),
-          status: SubmissionStatus.rejected, note: 'Foto buram dan tidak jelas.', decided: d(13, 15, 10)),
-      sub('LP-0300', 'Ojek Antar Jemput Rudi', 'Rudi Hartono', 'Antar jemput', 'Jasa', true, '0852 3344 5566', 'Berkeliling area Dago, Bandung', d(12, 14, 10),
-          status: SubmissionStatus.rejected, note: 'Identitas pemilik tidak dapat diverifikasi.', decided: d(13, 9, 50)),
-      sub('LP-0299', 'Kios Pulsa Cepat', 'Ardi Nugraha', 'Pulsa & paket data', 'Toko', false, '0878 9900 1122', 'Jl. Sukajadi No. 15, Bandung', d(12, 9, 20),
-          status: SubmissionStatus.rejected, note: 'Alamat tidak sesuai dengan titik lokasi.', decided: d(12, 16, 30)),
-      sub('LP-0298', 'Warung Seblak Teh Neng', 'Neneng Rohaeni', 'Seblak & jajanan', 'UMKM', false, '0819 6677 8899', 'Jl. Cisitu Indah No. 6, Bandung', d(11, 11, 30),
-          status: SubmissionStatus.rejected, note: 'Foto tempat usaha tidak sesuai.', decided: d(12, 9, 0)),
-      sub('LP-0297', 'Cuci Motor Bersih', 'Yoga Permana', 'Cuci motor', 'Jasa', false, '0813 2200 3311', 'Jl. Pasteur No. 120, Bandung', d(11, 8, 0),
-          status: SubmissionStatus.rejected, note: 'Titik lokasi berada di luar wilayah layanan.', decided: d(11, 14, 20)),
-      sub('LP-0296', 'Toko Pakaian Anak Ceria', 'Ratna Dewi', 'Pakaian anak', 'Toko', false, '0821 5566 7788', 'Jl. Pasirkaliki No. 44, Bandung', d(10, 15, 10),
-          status: SubmissionStatus.rejected, note: 'Nomor WhatsApp tidak valid.', decided: d(11, 9, 40)),
-      sub('LP-0295', 'Servis Printer Kilat', 'Faisal Rahman', 'Servis printer', 'Jasa', true, '0857 7788 9911', 'Berkeliling area Antapani, Bandung', d(10, 10, 0),
-          status: SubmissionStatus.rejected, note: 'Data usaha duplikat dengan lapak lain.', decided: d(10, 16, 0)),
-      sub('LP-0294', 'Kedai Jus Bang Ujo', 'Ujo Sutarjo', 'Jus buah', 'UMKM', false, '0812 1357 2468', 'Jl. Kebon Jati No. 19, Bandung', d(10, 8, 30),
-          status: SubmissionStatus.rejected, note: 'Foto tempat usaha kurang jelas.', decided: d(10, 13, 45)),
-    ]);
 
     _reports.addAll([
       ContentReport(
@@ -339,6 +241,69 @@ class AdminStore extends ChangeNotifier {
     ]);
   }
 
+  // ------------------------------------------------------------- muat & kirim
+
+  bool _loaded = false;
+  bool _loading = false;
+  bool _busy = false;
+  String? _error;
+  int _epoch = 0;
+
+  /// `true` setelah data pertama kali berhasil dimuat.
+  bool get loaded => _loaded;
+  bool get working => _loading || _busy;
+  String? get error => _error;
+
+  Future<void> load() async {
+    final epoch = ++_epoch;
+    _loading = true;
+    _error = null;
+    notifyListeners();
+    try {
+      late List<LapakSubmission> submissions;
+      await Future.wait([
+        AdminRepository.submissions().then((v) => submissions = v),
+      ]);
+      if (epoch != _epoch) return; // akun berganti atau ada muatan lebih baru
+      _submissions = submissions;
+      _loaded = true;
+    } catch (e) {
+      if (epoch != _epoch) return;
+      _error = AuthService.messageFor(e);
+    }
+    _loading = false;
+    notifyListeners();
+  }
+
+  /// Menjalankan satu tindakan di server lalu memuat ulang. Mengembalikan
+  /// `null` jika berhasil, atau pesan kesalahan.
+  Future<String?> _run(Future<void> Function() action) async {
+    if (_busy) return 'Tunggu, perubahan sebelumnya masih disimpan.';
+    _busy = true;
+    notifyListeners();
+    try {
+      await action();
+      await load();
+      return null;
+    } catch (e) {
+      return AuthService.messageFor(e);
+    } finally {
+      _busy = false;
+      notifyListeners();
+    }
+  }
+
+  /// Dipanggil saat berganti akun: data admin tidak boleh tertinggal.
+  void reset() {
+    _epoch++;
+    _submissions = const [];
+    _loaded = false;
+    _loading = false;
+    _error = null;
+    _focusSubmissionId = null;
+    notifyListeners();
+  }
+
   // ---------------------------------------------------------------- aktivitas
 
   List<ActivityEntry> get activity => List.unmodifiable(_activity);
@@ -362,17 +327,7 @@ class AdminStore extends ChangeNotifier {
     return list;
   }
 
-  int count(SubmissionStatus status) {
-    final shown = _submissions.where((s) => s.status == status).length;
-    switch (status) {
-      case SubmissionStatus.pending:
-        return shown + otherPending;
-      case SubmissionStatus.approved:
-        return shown + otherApproved;
-      case SubmissionStatus.rejected:
-        return shown + otherRejected;
-    }
-  }
+  int count(SubmissionStatus status) => submissionsBy(status).length;
 
   int get pendingCount => count(SubmissionStatus.pending);
   int get approvedCount => count(SubmissionStatus.approved);
@@ -414,10 +369,7 @@ class AdminStore extends ChangeNotifier {
   List<int> weekValues(TrendMetric metric, int offset) {
     final base = _latestWeek[metric]!;
     if (offset <= 0) {
-      final values = [...base];
-      if (metric == TrendMetric.approved) values[6] += _approvedThisSession;
-      if (metric == TrendMetric.rejected) values[6] += _rejectedThisSession;
-      return values;
+      return [...base];
     }
     final rng = math.Random(metric.index * 1000 + offset * 17 + 3);
     final trend = (1 - 0.025 * offset).clamp(0.45, 1.0);
@@ -430,27 +382,8 @@ class AdminStore extends ChangeNotifier {
   int weekTotal(TrendMetric metric, int offset) =>
       weekValues(metric, offset).fold<int>(0, (sum, v) => sum + v);
 
-  void decide(String id, {required bool approve, String? note}) {
-    final i = _submissions.indexWhere((s) => s.id == id);
-    if (i == -1 || _submissions[i].status != SubmissionStatus.pending) return;
-
-    final s = _submissions[i];
-    final trimmed = note?.trim();
-    _submissions[i] = s.copyWith(
-      status: approve ? SubmissionStatus.approved : SubmissionStatus.rejected,
-      note: (trimmed == null || trimmed.isEmpty) ? null : trimmed,
-      decidedAt: DateTime.now(),
-    );
-    if (approve) {
-      _approvedThisSession++;
-    } else {
-      _rejectedThisSession++;
-    }
-    log(approve
-        ? 'Lapak ${s.name} disetujui.'
-        : 'Pengajuan ${s.name} ditolak.');
-    notifyListeners();
-  }
+  Future<String?> decide(String id, {required bool approve, String note = ''}) =>
+      _run(() => AdminRepository.decideLapak(id, approve, note.trim()));
 
   /// Minta layar Verifikasi memilih pengajuan tertentu (dari Beranda).
   void focusSubmission(String id) {

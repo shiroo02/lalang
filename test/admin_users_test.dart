@@ -4,7 +4,21 @@ import '../lib/features/admin/data/admin_models.dart';
 import '../lib/features/admin/data/admin_store.dart';
 
 void main() {
-  final store = AdminStore.instance;
+  final store = AdminStore(submissions: [
+    LapakSubmission(
+      id: 'l1',
+      code: 'LP-0001',
+      ownerId: 'u1',
+      name: 'Servis Dimas',
+      ownerName: 'Dimas Putra',
+      categoryLabel: 'Servis',
+      typeLabel: 'Jasa',
+      isRoaming: true,
+      whatsapp: '0812',
+      address: '-',
+      submittedAt: DateTime(2026, 11, 20),
+    ),
+  ]);
 
   test('hapus akun mitra: akun & lapaknya hilang, jumlah ikut berkurang', () {
     final target = store.users.firstWhere((u) => u.name == 'Dimas Putra');

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/backend/storage_urls.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/confirm_dialog.dart';
@@ -91,9 +92,8 @@ class _AdminVerificationScreenState extends State<AdminVerificationScreen> {
     );
     if (!ok || !mounted) return;
 
-    // TODO: implement backend — simpan keputusan & beri tahu mitra.
-    _store.decide(s.id, approve: true, note: _note.text);
-    _afterDecision('${s.name} disetujui');
+    final error = await _store.decide(s.id, approve: true, note: _note.text);
+    _afterDecision(error, '${s.name} disetujui');
   }
 
   Future<void> _reject(LapakSubmission s) async {
@@ -106,17 +106,18 @@ class _AdminVerificationScreenState extends State<AdminVerificationScreen> {
       context,
       icon: Icons.block,
       title: 'Tolak Pengajuan Ini?',
-      message: 'Alasan penolakan akan diberitahukan kepada mitra.',
+      message: 'Alasan penolakan akan terlihat oleh mitra di lapaknya.',
       confirmLabel: 'Ya, Tolak',
     );
     if (!ok || !mounted) return;
 
-    // TODO: implement backend
-    _store.decide(s.id, approve: false, note: _note.text);
-    _afterDecision('Pengajuan ${s.name} ditolak');
+    final error = await _store.decide(s.id, approve: false, note: _note.text);
+    _afterDecision(error, 'Pengajuan ${s.name} ditolak');
   }
 
-  void _afterDecision(String message) {
+  void _afterDecision(String? error, String message) {
+    if (!mounted) return;
+    if (error != null) return _snack(error); // catatan tetap ada
     _note.clear();
     setState(() {
       _noteError = false;
@@ -333,7 +334,7 @@ class _DetailCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'ID ${s.id} · Diajukan ${AdminFormat.long(s.submittedAt)}',
+            'ID ${s.code} · Diajukan ${AdminFormat.long(s.submittedAt)}',
             style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
           ),
           const SizedBox(height: 18),
@@ -353,18 +354,22 @@ class _DetailCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          PhotoThumb(
-            asset: s.photoAsset,
-            width: double.infinity,
-            height: 190,
-            radius: 18,
-          ),
+          if (s.photoPaths.isEmpty)
+            const Text(
+              'Belum ada foto.',
+              style: TextStyle(color: AppColors.textSecondary),
+            ),
+          for (final path in s.photoPaths)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: PhotoThumb(
+                url: StorageUrls.lapakPhoto(path),
+                width: double.infinity,
+                height: 190,
+                radius: 18,
+              ),
+            ),
           const SizedBox(height: 6),
-          const Text(
-            'Foto ilustrasi untuk tinjauan',
-            style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
-          ),
-          const SizedBox(height: 16),
           const AdminInfoBox(
             title: 'Sebelum memutuskan',
             body: 'Periksa foto usaha, kesesuaian kategori, alamat, dan kontak. '
@@ -418,7 +423,7 @@ class _DetailCard extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             const Text(
-              'Keputusan akan dicatat dan diberitahukan kepada mitra.',
+              'Keputusan dicatat dan terlihat oleh mitra di lapaknya.',
               style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
             ),
           ] else

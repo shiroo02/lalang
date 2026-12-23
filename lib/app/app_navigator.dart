@@ -5,6 +5,7 @@ import '../core/backend/remote_profile.dart';
 import '../core/config/app_config.dart';
 import '../core/session/profile_store.dart';
 import '../core/session/session_store.dart';
+import '../features/admin/data/admin_store.dart';
 import '../features/admin/presentation/admin_shell.dart';
 import '../features/auth/auth_resolver.dart';
 import '../features/auth/models/user_role.dart';
@@ -55,6 +56,7 @@ class AppNavigator {
     FavoritesStore.instance.reset();
     DiscoveryStore.instance.reset();
     LapakStore.instance.reset();
+    AdminStore.instance.reset();
     ProfileStore.instance.reset();
   }
 
@@ -67,6 +69,7 @@ class AppNavigator {
     switch (dest) {
       case AuthDestination.admin:
         SessionStore.instance.signIn(admin: true);
+        AdminStore.instance.load();
         return const AdminShell();
       case AuthDestination.provider:
         SessionStore.instance.signIn();

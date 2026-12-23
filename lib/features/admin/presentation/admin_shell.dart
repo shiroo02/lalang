@@ -5,6 +5,7 @@ import '../../../core/session/session_store.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../auth/presentation/screens/role_selection_screen.dart';
+import '../data/admin_store.dart';
 import 'screens/admin_dashboard_screen.dart';
 import 'screens/admin_export_screen.dart';
 import 'screens/admin_info_screen.dart';
@@ -46,7 +47,6 @@ class _AdminShellState extends State<AdminShell> {
       confirmLabel: 'Ya, Keluar',
     );
     if (!confirmed || !mounted) return;
-    // TODO: implement backend (sign out Supabase)
     AppNavigator.signOut(context);
   }
 
@@ -74,6 +74,12 @@ class _AdminShellState extends State<AdminShell> {
                     ),
                   ),
                   const Spacer(),
+                  IconButton(
+                    tooltip: 'Muat ulang data',
+                    onPressed: AdminStore.instance.load,
+                    icon: const Icon(Icons.refresh, size: 20),
+                    color: AppColors.primary,
+                  ),
                   PopupMenuButton<String>(
                     tooltip: 'Menu admin',
                     onSelected: (v) => v == 'export' ? _openExport() : _logout(),
@@ -121,15 +127,44 @@ class _AdminShellState extends State<AdminShell> {
               ),
             ),
             Expanded(
-              child: IndexedStack(
-                index: _index,
-                children: [
-                  AdminDashboardScreen(onSwitchTab: _go),
-                  const AdminVerificationScreen(),
-                  const AdminUsersScreen(),
-                  const AdminModerationScreen(),
-                  const AdminInfoScreen(),
-                ],
+              child: ListenableBuilder(
+                listenable: AdminStore.instance,
+                builder: (context, _) {
+                  final store = AdminStore.instance;
+                  return Column(
+                    children: [
+                      SizedBox(
+                        height: 3,
+                        child: store.working
+                            ? const LinearProgressIndicator()
+                            : null,
+                      ),
+                      if (store.error != null)
+                        ListTile(
+                          leading: const Icon(Icons.cloud_off_outlined,
+                              color: AppColors.error),
+                          title: Text(store.error!),
+                          trailing: TextButton(
+                            onPressed: store.load,
+                            child: const Text('Coba Lagi'),
+                          ),
+                        ),
+                      if (store.loaded)
+                        Expanded(
+                          child: IndexedStack(
+                            index: _index,
+                            children: [
+                              AdminDashboardScreen(onSwitchTab: _go),
+                              const AdminVerificationScreen(),
+                              const AdminUsersScreen(),
+                              const AdminModerationScreen(),
+                              const AdminInfoScreen(),
+                            ],
+                          ),
+                        ),
+                    ],
+                  );
+                },
               ),
             ),
           ],
