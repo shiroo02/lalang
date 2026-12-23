@@ -1,4 +1,4 @@
-package com.example.prk
+package com.lalang.app
 
 import io.flutter.embedding.android.FlutterActivity
 

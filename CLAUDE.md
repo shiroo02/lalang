@@ -3,7 +3,7 @@
 Aplikasi Flutter "Lalang": pencari UMKM/jasa terdekat (berbasis lokasi). Studi kasus Kecamatan Tapalang Barat.
 Backend: Supabase (Auth, Postgres + PostGIS, RLS, Storage). Pengembang: Adit (mahasiswa IT). **Bahasa komunikasi dan teks UI: Indonesia.**
 
-- Paket Dart: `lalang` · applicationId: `com.example.prk`
+- Paket Dart: `lalang` · applicationId: `com.lalang.app` (Android & iOS)
 - Dijalankan di Chrome (emulator Android: DNS peta rusak):
   `flutter run -d chrome --dart-define-from-file=env.json`
 - Cek setelah mengubah kode: `flutter analyze` dan `flutter test`. Jalankan sendiri dan perbaiki galatnya.

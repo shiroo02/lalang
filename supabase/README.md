@@ -149,3 +149,29 @@ Hapus lewat **Storage** di Dashboard atau Storage API.
 ## 10. Status
 Tahap 1–4 sudah diuji. Sejak tahap 5A tidak ada lagi data usaha contoh di
 aplikasi. Rincian tahap ada di `CLAUDE.md`.
+
+## 11. Rilis Android
+`applicationId` adalah `com.lalang.app` dan tidak bisa diganti lagi setelah
+terbit di Play Store.
+
+1. Buat keystore **di luar folder proyek**, sekali saja. `keytool` akan meminta
+   kata sandi; buat dan simpan sendiri (jangan dikirim ke siapa pun):
+   ```
+   keytool -genkeypair -v -keystore C:\Users\NAMA\lalang-upload.jks -storetype PKCS12 -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+   ```
+2. Buat berkas `android/key.properties` (sudah ada di `.gitignore`). Pakai garis
+   miring `/` pada jalur; untuk PKCS12 kedua kata sandi sama:
+   ```
+   storeFile=C:/Users/NAMA/lalang-upload.jks
+   storePassword=KATA_SANDIMU
+   keyAlias=upload
+   keyPassword=KATA_SANDIMU
+   ```
+3. Bangun: `flutter build appbundle --dart-define-from-file=env.json` (Play
+   Store) atau `flutter build apk --dart-define-from-file=env.json` (pasang
+   langsung).
+4. Cadangkan `.jks` dan kata sandinya di tempat aman. Tanpa keduanya aplikasi
+   tidak bisa diperbarui.
+
+Tanpa `key.properties`, versi rilis ditandatangani kunci debug dan ditolak Play
+Store.

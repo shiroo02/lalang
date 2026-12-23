@@ -9,9 +9,9 @@ import 'package:flutter_map/flutter_map.dart';
 class MapConfig {
   MapConfig._();
 
-  /// Harus sama dengan applicationId aplikasi (android/app/build.gradle).
+  /// Harus sama dengan applicationId aplikasi (android/app/build.gradle.kts).
   static const String userAgentPackage =
-      String.fromEnvironment('MAP_USER_AGENT', defaultValue: 'com.example.prk');
+      String.fromEnvironment('MAP_USER_AGENT', defaultValue: 'com.lalang.app');
 
   static const String tileUrl = String.fromEnvironment(
     'MAP_TILE_URL',
