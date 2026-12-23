@@ -28,6 +28,7 @@ Backend: Supabase (Auth, Postgres + PostGIS, RLS, Storage). Pengembang: Adit (ma
   `core/session` (`session_store`, `profile_store`), `core/utils`, `core/widgets`, `core/theme`
 - `app/` (`app_gate`, `app_navigator`), `main.dart`
 - `features/auth`, `features/account`, `features/customer`, `features/mitra`, `features/news`, `features/admin`, `features/support`
+- Gaya tampilan dan komponen bersama: `docs/DESAIN.md` (baca sebelum mengubah layar).
 - Pola: `data/*_repository.dart` (akses Supabase) + `*_store.dart` (state) + `*_mapper.dart` (baris DB → model) + `presentation/`.
 - Konfigurasi lewat `--dart-define`: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `MAP_USER_AGENT`, `MAP_TILE_URL`, `MAP_ATTRIBUTION`,
   `ROUTING_PROVIDER` (`osrm`/`ors`), `ROUTING_BASE_URL`, `ROUTING_API_KEY`, `APP_BASE_URL`, `DEFAULT_LAT`, `DEFAULT_LON`, `DEFAULT_PLACE`.
