@@ -4,8 +4,12 @@ class AppColors {
   AppColors._();
 
   static const Color primary = Color(0xFF0066FF);
+  /// Ujung gelap gradien biru (hero dan tombol utama).
+  static const Color primaryDark = Color(0xFF0A3ABF);
   static const Color primaryLight = Color(0xFFEAF2FF);
   static const Color accentOrange = Color(0xFFFF6A00);
+  /// Oranye muda untuk teks di atas hero biru.
+  static const Color accentOrangeLight = Color(0xFFFFB38A);
   static const Color navy = Color(0xFF0B1F4B);
   static const Color textSecondary = Color(0xFF7A869A);
   static const Color fieldFill = Color(0xFFF5F7FB);

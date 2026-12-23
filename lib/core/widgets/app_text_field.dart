@@ -22,7 +22,7 @@ class AppTextField extends StatefulWidget {
     this.minLines,
     this.maxLines = 1,
     this.fillColor = AppColors.fieldFill,
-    this.borderColor = Colors.transparent,
+    this.borderColor = AppColors.border,
   });
 
   final String? label;
@@ -98,7 +98,7 @@ class _AppTextFieldState extends State<AppTextField> {
                 : Icon(
                     widget.prefixIcon,
                     size: 22,
-                    color: AppColors.textSecondary,
+                    color: AppColors.primary,
                   ),
             suffixIcon: widget.isPassword
                 ? IconButton(
