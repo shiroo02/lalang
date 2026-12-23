@@ -230,7 +230,9 @@ class _JelajahiScreenState extends State<JelajahiScreen> {
         children: [
           ScreenHeader(
             title: 'Jelajahi',
-            subtitle: LocationStore.instance.label,
+            subtitle: _user == null
+                ? AppDefaults.fallbackPlace
+                : LocationStore.instance.label,
             leading: Material(
               color: Colors.white,
               shape: RoundedRectangleBorder(

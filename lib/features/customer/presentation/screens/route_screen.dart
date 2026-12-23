@@ -14,8 +14,7 @@ import '../../models/umkm.dart';
 import '../widgets/umkm_map.dart';
 
 /// Rute dari lokasi pengguna ke lapak di peta sungguhan. Jalur dihitung lewat
-/// layanan rute OpenStreetMap (jalan kaki / sepeda / mobil); jika gagal dimuat,
-/// yang tampil adalah garis lurus.
+/// [RoutingService]; jika gagal dimuat, yang tampil adalah garis lurus.
 class RouteScreen extends StatefulWidget {
   const RouteScreen({super.key, required this.umkm});
 

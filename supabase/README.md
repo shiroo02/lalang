@@ -72,13 +72,42 @@ Tanpa `env.json`, aplikasi menampilkan layar "Server belum dikonfigurasi".
 - Kunci `anon`/`publishable` aman ada di aplikasi (dilindungi RLS). **Jangan
   pernah** memakai `service_role` di aplikasi atau menaruhnya di Git.
 
-## 6. Peta & rute: pilih penyedia sebelum rilis
-Server tile publik OpenStreetMap dan server rute demo hanya cocok untuk
-pengembangan/pemakaian ringan. Pengaturannya ada di satu tempat
-(`lib/core/config/map_config.dart`, diatur lewat `env.json`):
-`MAP_TILE_URL`, `MAP_ATTRIBUTION`, `ROUTING_BASE_URL`, `MAP_USER_AGENT`.
-Ganti penyedia cukup mengubah nilai-nilai itu. Syarat & batas gratis tiap
-penyedia berubah-ubah — baca halaman resmi sebelum memutuskan.
+## 6. Peta & rute
+Semua diatur lewat `env.json`; kode tidak perlu diubah. Kunci yang tidak ditulis
+memakai nilai bawaan. Jangan mengisinya dengan teks kosong.
+
+### Gambar peta (tile)
+| Penyedia | Pengaturan |
+|---|---|
+| OpenStreetMap (bawaan) | Tidak perlu apa-apa. Hanya untuk pemakaian kecil: atribusi harus tampil dan `MAP_USER_AGENT` harus sama dengan applicationId. |
+| Lain (MapTiler, Stadia, Thunderforest, dll.) | `MAP_TILE_URL` = URL tile 256 px dari penyedia, memuat `{z}/{x}/{y}` dan kuncinya. `MAP_ATTRIBUTION` = teks atribusi yang diminta penyedia. |
+
+Contoh:
+```json
+"MAP_TILE_URL": "https://contoh-penyedia.com/{z}/{x}/{y}.png?key=KUNCI",
+"MAP_ATTRIBUTION": "Nama Penyedia, OpenStreetMap contributors"
+```
+Di versi web, browser yang menentukan User-Agent, jadi `MAP_USER_AGENT` hanya
+berlaku di HP.
+
+### Rute
+| Penyedia | Pengaturan |
+|---|---|
+| OSRM (bawaan) | Tidak perlu apa-apa: memakai server demo FOSSGIS, hanya untuk pemakaian ringan. Server sendiri: `ROUTING_BASE_URL`, dengan jalur `/routed-foot`, `/routed-bike`, `/routed-car`. |
+| OpenRouteService | `ROUTING_PROVIDER` = `ors` dan `ROUTING_API_KEY` = kuncimu. |
+
+Memasang OpenRouteService:
+1. Daftar di openrouteservice.org, lalu salin kunci API dari dasbor akun.
+2. Isi `ROUTING_PROVIDER` dan `ROUTING_API_KEY` di `env.json`.
+3. **Hapus `ROUTING_BASE_URL`** bila masih berisi alamat OSRM. Alamat bawaannya
+   `https://api.heigit.org/openrouteservice`; alamat lama
+   `api.openrouteservice.org` sudah dimatikan sejak 24 November 2026.
+
+Bila rute gagal atau kuota habis, aplikasi menampilkan garis lurus.
+
+> Kunci peta/rute ikut terbawa di aplikasi web dan APK, jadi bisa dilihat orang.
+> Simpan di `env.json` atau GitHub Secrets (tidak di Git), pakai kunci khusus
+> Lalang dengan kuota gratis, dan batasi domainnya bila penyedia mendukung.
 
 ## 7. Menyetujui lapak
 Lapak baru selalu berstatus *menunggu verifikasi*. Masuk sebagai admin, buka

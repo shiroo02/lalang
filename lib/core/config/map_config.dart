@@ -4,9 +4,8 @@ import 'package:flutter_map/flutter_map.dart';
 /// Pengaturan peta & rute di SATU tempat. Ganti penyedia cukup lewat
 /// `--dart-define` (atau env.json) tanpa mengubah kode.
 ///
-/// PENTING sebelum rilis: server tile publik OpenStreetMap dan server rute
-/// demo hanya untuk pengembangan/pemakaian ringan. Pilih penyedia sendiri
-/// (lihat catatan di supabase/README.md).
+/// PENTING: server tile publik OpenStreetMap dan server OSRM demo hanya untuk
+/// pemakaian ringan. Cara memasang penyedia lain: supabase/README.md bagian 6.
 class MapConfig {
   MapConfig._();
 
@@ -25,11 +24,23 @@ class MapConfig {
     defaultValue: 'OpenStreetMap contributors',
   );
 
-  /// Server rute (OSRM). Bentuk URL: {base}/{profil}/route/v1/driving/...
+  /// Penyedia rute: `osrm` (bawaan) atau `ors` (OpenRouteService).
+  static const bool useOpenRouteService =
+      String.fromEnvironment('ROUTING_PROVIDER') == 'ors';
+
+  /// OSRM: {base}/{profil}/route/v1/driving/...
+  /// OpenRouteService: {base}/v2/directions/{profil}/geojson
   static const String routingBaseUrl = String.fromEnvironment(
     'ROUTING_BASE_URL',
-    defaultValue: 'https://routing.openstreetmap.de',
+    defaultValue: useOpenRouteService
+        ? 'https://api.heigit.org/openrouteservice'
+        : 'https://routing.openstreetmap.de',
   );
+
+  /// Kunci OpenRouteService. Di versi web kunci ini bisa dilihat siapa pun
+  /// lewat browser, jadi pakai kunci khusus dengan kuota gratis saja.
+  static const String routingApiKey =
+      String.fromEnvironment('ROUTING_API_KEY');
 
   static TileLayer tileLayer() => TileLayer(
         urlTemplate: tileUrl,
@@ -41,6 +52,12 @@ class MapConfig {
   }) =>
       RichAttributionWidget(
         alignment: alignment,
-        attributions: [TextSourceAttribution(attributionText)],
+        // Tampil terbuka sebentar, lalu tetap bisa dibuka lewat tombolnya.
+        popupInitialDisplayDuration: const Duration(seconds: 5),
+        attributions: [
+          TextSourceAttribution(attributionText),
+          if (useOpenRouteService)
+            const TextSourceAttribution('openrouteservice.org by HeiGIT'),
+        ],
       );
 }

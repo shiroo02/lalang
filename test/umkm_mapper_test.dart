@@ -21,8 +21,8 @@ void main() {
       'price_min': 10000,
       'price_max': 25000,
       'address': ' Jl. Contoh No. 1 ',
-      'lat': -6.89,
-      'lon': 107.61,
+      'lat': -2.85,
+      'lon': 118.8,
       'is_open': true,
       'distance_m': 432.6,
       'review_count': 3,
@@ -45,7 +45,7 @@ void main() {
       expect(u.waNumber, '6281234567890');
       expect(u.address, 'Jl. Contoh No. 1');
       expect(u.priceMin, 10000);
-      expect(u.latitude, closeTo(-6.89, 1e-9));
+      expect(u.latitude, closeTo(-2.85, 1e-9));
       expect(u.approvedAt, isNotNull);
     });
 

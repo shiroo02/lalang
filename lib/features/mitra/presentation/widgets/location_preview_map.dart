@@ -38,6 +38,10 @@ class LocationPreviewMap extends StatelessWidget {
               ),
               children: [
                 MapConfig.tileLayer(),
+                const SimpleAttributionWidget(
+                  source: Text(MapConfig.attributionText),
+                  alignment: Alignment.topRight,
+                ),
                 MarkerLayer(
                   markers: [
                     Marker(
