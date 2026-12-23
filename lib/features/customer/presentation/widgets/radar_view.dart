@@ -199,7 +199,7 @@ class _RadarMarker extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          shape: BoxShape.circle,
           boxShadow: [
             BoxShadow(
               color: AppColors.navy.withValues(alpha: 0.12),

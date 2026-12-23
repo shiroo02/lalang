@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/screen_header.dart';
 import '../../../../core/backend/auth_service.dart';
 import '../../data/umkm_repository.dart';
 import '../../models/scan_params.dart';
@@ -108,200 +107,226 @@ class _ScanningAnimationScreenState extends State<ScanningAnimationScreen>
     super.dispose();
   }
 
-  String _stage(double p) {
-    if (p < 0.34) return 'Memeriksa area';
-    if (p < 0.78) return 'Mencocokkan jenis usaha';
-    return 'Menyiapkan hasil';
-  }
+  /// (nama tahap, batas akhir kemajuannya)
+  static const List<(String, double)> _stages = [
+    ('Memeriksa area', 0.34),
+    ('Mencocokkan jenis usaha', 0.78),
+    ('Menyiapkan hasil', 1),
+  ];
 
   @override
   Widget build(BuildContext context) {
     final params = widget.params;
 
     return Scaffold(
-      backgroundColor: AppColors.pageBg,
-      body: Column(
-        children: [
-          const ScreenHeader(
-            showBack: true,
-            title: 'Sedang memindai',
-            subtitle: 'Di sekitar lokasimu',
-            trailing: _PinTile(),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [AppColors.primaryLight, Colors.white],
           ),
-          Expanded(
-            child: SafeArea(
-              top: false,
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
-                child: Column(
-                  children: [
-                    const Text(
-                      'Mencari yang dekat...',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.navy,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    const Text(
-                      'Usaha lokal di sekitarmu sedang dipindai.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 340),
-                      child: RadarView(
-                        sweep: _sweep,
-                        pulse: _pulse,
-                        progress: _progressCurve,
-                        categories: params.categories,
-                        radiusLabel: params.radiusLabel,
-                      ),
-                    ),
-                    const SizedBox(height: 28),
-
-                    // Progres
-                    AnimatedBuilder(
-                      animation: _progressCurve,
-                      builder: (_, __) {
-                        final p = _progressCurve.value;
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  _stage(p),
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.navy,
-                                  ),
-                                ),
-                                Text(
-                                  '${(p * 100).round()}%',
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w800,
-                                    color: AppColors.primary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 10),
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(6),
-                              child: LinearProgressIndicator(
-                                value: p,
-                                minHeight: 8,
-                                backgroundColor: const Color(0xFFE6EDF7),
-                                valueColor: const AlwaysStoppedAnimation(
-                                  AppColors.primary,
-                                ),
-                              ),
-                            ),
-                          ],
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 10),
-                    const Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        'Area diperiksa → cocokkan filter → siapkan hasil',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-
-                    // Ringkasan pengaturan
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(18),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(22),
-                        border: Border.all(color: AppColors.border),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            params.summary,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.primary,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          ScanFilterChips(categories: params.categories),
-                          const SizedBox(height: 12),
-                          const Text(
-                            'Berpusat di titik pencarianmu',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 56,
-                      child: OutlinedButton(
-                        onPressed: () => Navigator.pop(context),
-                        style: OutlinedButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: AppColors.primary,
-                          side: const BorderSide(color: AppColors.border),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          textStyle: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        child: const Text('Batalkan scan'),
-                      ),
-                    ),
-                  ],
+        ),
+        width: double.infinity,
+        height: double.infinity,
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+            child: Column(
+              children: [
+                _SummaryPill(params.summary),
+                const SizedBox(height: 6),
+                const Text(
+                  'Berpusat di titik pencarianmu',
+                  style:
+                      TextStyle(fontSize: 12, color: AppColors.textSecondary),
                 ),
-              ),
+                const SizedBox(height: 24),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 300),
+                  child: RadarView(
+                    sweep: _sweep,
+                    pulse: _pulse,
+                    progress: _progressCurve,
+                    categories: params.categories,
+                    radiusLabel: params.radiusLabel,
+                  ),
+                ),
+                const SizedBox(height: 24),
+                const Text(
+                  'Mencari yang dekat...',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.navy,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'Usaha lokal di sekitarmu sedang dipindai.',
+                  textAlign: TextAlign.center,
+                  style:
+                      TextStyle(fontSize: 14, color: AppColors.textSecondary),
+                ),
+                const SizedBox(height: 14),
+                ScanFilterChips(categories: params.categories),
+                const SizedBox(height: 24),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 12,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(28),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: AnimatedBuilder(
+                    animation: _progressCurve,
+                    builder: (_, __) => Column(
+                      children: [
+                        for (var i = 0; i < _stages.length; i++)
+                          _StageRow(
+                            label: _stages[i].$1,
+                            start: i == 0 ? 0 : _stages[i - 1].$2,
+                            end: _stages[i].$2,
+                            progress: _progressCurve.value,
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text(
+                    'Batalkan scan',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.navy,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }
 }
 
-class _PinTile extends StatelessWidget {
-  const _PinTile();
+class _SummaryPill extends StatelessWidget {
+  const _SummaryPill(this.text);
+
+  final String text;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 44,
-      height: 44,
-      decoration: BoxDecoration(
-        color: AppColors.primaryLight,
-        borderRadius: BorderRadius.circular(14),
+    return Material(
+      color: Colors.white,
+      elevation: 1,
+      shadowColor: Colors.black26,
+      shape: const StadiumBorder(side: BorderSide(color: AppColors.border)),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.location_on_outlined,
+                size: 18, color: AppColors.accentOrange),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                text,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.navy,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
-      child: const Icon(Icons.pin_drop_outlined, color: AppColors.primary),
+    );
+  }
+}
+
+/// Satu tahap pemindaian: selesai, sedang berjalan (dengan persen), menunggu.
+class _StageRow extends StatelessWidget {
+  const _StageRow({
+    required this.label,
+    required this.start,
+    required this.end,
+    required this.progress,
+  });
+
+  final String label;
+  final double start;
+  final double end;
+  final double progress;
+
+  @override
+  Widget build(BuildContext context) {
+    final done = progress >= end;
+    final active = !done && progress >= start;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 7),
+      child: Row(
+        children: [
+          Container(
+            width: 28,
+            height: 28,
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: done
+                  ? AppColors.successLight
+                  : active
+                      ? AppColors.primaryLight
+                      : AppColors.fieldFill,
+            ),
+            child: active
+                ? CircularProgressIndicator(
+                    value: (progress - start) / (end - start),
+                    strokeWidth: 2,
+                  )
+                : Icon(
+                    done ? Icons.check : Icons.schedule,
+                    size: 16,
+                    color: done ? AppColors.success : AppColors.textSecondary,
+                  ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: done || active ? FontWeight.w600 : FontWeight.w400,
+                color: active
+                    ? AppColors.primary
+                    : done
+                        ? AppColors.navy
+                        : AppColors.textSecondary,
+              ),
+            ),
+          ),
+          if (active)
+            Text(
+              '${(progress * 100).round()}%',
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: AppColors.primary,
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

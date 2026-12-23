@@ -4,8 +4,9 @@ import '../../../../core/lbs/location_service.dart';
 import '../../../../core/session/session_store.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/elevated_form_card.dart';
+import '../../../../core/widgets/lalang_hero.dart';
 import '../../../../core/widgets/primary_button.dart';
-import '../../../../core/widgets/screen_header.dart';
 import '../../../mitra/presentation/screens/pick_location_screen.dart';
 import '../../data/category_store.dart';
 import '../../models/business_category.dart';
@@ -31,6 +32,7 @@ class _ScanAreaScreenState extends State<ScanAreaScreen> {
   static const double _minRadius = 100;
   static const double _maxRadius = 10000; // sama dengan batas server
   static const double _step = 100;
+  static const List<int> _radiusPresets = [500, 1000, 5000, 10000];
 
   final _locationService = const LocationService();
 
@@ -169,18 +171,18 @@ class _ScanAreaScreenState extends State<ScanAreaScreen> {
   Widget build(BuildContext context) {
     final hasLocation = _userLocation != null;
 
-    final header = ScreenHeader(
+    final header = LalangHero(
+      height: 0,
       showBack: true,
-      title: 'Scan Area',
+      title: const Text('Scan Area'),
       subtitle:
           hasLocation ? 'Atur pencarian di sekitarmu' : 'Lalang · Akses lokasi',
-      trailing: const _PinTile(),
     );
 
     // 1) Sedang mencari lokasi
     if (!hasLocation && _locating) {
       return Scaffold(
-        backgroundColor: AppColors.pageBg,
+        backgroundColor: Colors.white,
         body: Column(
           children: [
             header,
@@ -207,7 +209,7 @@ class _ScanAreaScreenState extends State<ScanAreaScreen> {
     // 2) Lokasi belum tersedia (GPS mati / izin ditolak)
     if (!hasLocation) {
       return Scaffold(
-        backgroundColor: AppColors.pageBg,
+        backgroundColor: Colors.white,
         body: Column(
           children: [
             header,
@@ -229,93 +231,43 @@ class _ScanAreaScreenState extends State<ScanAreaScreen> {
     final radiusLabel = Formatters.meters(_radius.round());
 
     return Scaffold(
-      backgroundColor: AppColors.pageBg,
-      body: Column(
-        children: [
-          header,
-          Expanded(
-            child: SafeArea(
-              top: false,
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        top: false, // hero mengisi area status bar
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              header,
+              ElevatedFormCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Pusat area scan
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: AppColors.border),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.location_on_outlined,
-                            color: AppColors.primary,
-                            size: 26,
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text(
-                                  'PUSAT AREA SCAN',
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    letterSpacing: 0.6,
-                                    color: AppColors.textSecondary,
-                                  ),
-                                ),
-                                const SizedBox(height: 3),
-                                Text(
-                                  _locationLabel,
-                                  style: const TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w800,
-                                    color: AppColors.navy,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          TextButton(
-                            onPressed: _changeLocation,
-                            child: const Text('Ubah'),
-                          ),
-                        ],
-                      ),
-                    ),
+                    _buildCenterRow(),
                     const SizedBox(height: 22),
-
                     const Text(
                       'Mau cari apa hari ini?',
                       style: TextStyle(
-                        fontSize: 26,
-                        fontWeight: FontWeight.w800,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
                         color: AppColors.navy,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 2),
                     const Text(
                       'Pilih satu atau beberapa jenis usaha.',
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: 13,
                         color: AppColors.textSecondary,
                       ),
                     ),
-                    const SizedBox(height: 16),
-
+                    const SizedBox(height: 14),
                     _CategoryGroup(
                       title: 'UMKM',
                       categories: CategoryStore.instance.umkmGroup,
                       selectedIds: _selected,
                       onToggle: _toggle,
                     ),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 16),
                     _CategoryGroup(
                       title: 'Jasa',
                       categories: CategoryStore.instance.jasaGroup,
@@ -323,134 +275,7 @@ class _ScanAreaScreenState extends State<ScanAreaScreen> {
                       onToggle: _toggle,
                     ),
                     const SizedBox(height: 24),
-
-                    // Slider radius
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(24),
-                        border: Border.all(color: AppColors.border),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              const Expanded(
-                                child: Text(
-                                  'Radius scan',
-                                  style: TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w800,
-                                    color: AppColors.navy,
-                                  ),
-                                ),
-                              ),
-                              // Nilai radius tampil real-time saat slider digeser
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 14,
-                                  vertical: 6,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AppColors.primaryLight,
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    if (_isGuest) ...[
-                                      const Icon(Icons.lock_outline,
-                                          size: 15, color: AppColors.primary),
-                                      const SizedBox(width: 5),
-                                    ],
-                                    Text(
-                                      radiusLabel,
-                                      style: const TextStyle(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w800,
-                                        color: AppColors.primary,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          SliderTheme(
-                            data: SliderTheme.of(context).copyWith(
-                              trackHeight: 6,
-                              activeTrackColor: AppColors.primary,
-                              inactiveTrackColor: const Color(0xFFE6EDF7),
-                              disabledActiveTrackColor:
-                                  AppColors.primary.withValues(alpha: 0.45),
-                              disabledInactiveTrackColor:
-                                  const Color(0xFFE6EDF7),
-                              trackShape: const RoundedRectSliderTrackShape(),
-                              thumbShape: const _RingThumbShape(radius: 12),
-                              overlayColor:
-                                  AppColors.primary.withValues(alpha: 0.12),
-                              overlayShape: const RoundSliderOverlayShape(
-                                overlayRadius: 22,
-                              ),
-                              showValueIndicator: ShowValueIndicator.never,
-                            ),
-                            child: GestureDetector(
-                              behavior: HitTestBehavior.opaque,
-                              onTap: _isGuest ? _showRadiusLocked : null,
-                              child: AbsorbPointer(
-                                absorbing: _isGuest,
-                                child: Slider(
-                                  value: _radius,
-                                  min: _minRadius,
-                                  max: _maxRadius,
-                                  divisions:
-                                      ((_maxRadius - _minRadius) / _step).round(),
-                                  label: radiusLabel,
-                                  onChanged: _isGuest
-                                      ? null
-                                      : (v) => setState(() => _radius = v),
-                                ),
-                              ),
-                            ),
-                          ),
-                          const Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                '100 m · minimum',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                              Text(
-                                '10 km · maksimum',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 14),
-                          Text(
-                            'Usaha dicari dalam radius $radiusLabel dari lokasimu.',
-                            style: const TextStyle(
-                              fontSize: 13,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                          if (_isGuest) ...[
-                            const SizedBox(height: 12),
-                            _GuestNotice(onTap: _showRadiusLocked),
-                          ],
-                        ],
-                      ),
-                    ),
+                    ..._buildRadius(radiusLabel),
                     const SizedBox(height: 18),
 
                     // Ringkasan pilihan
@@ -480,47 +305,229 @@ class _ScanAreaScreenState extends State<ScanAreaScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 16),
                     PrimaryButton(
                       label: 'Mulai scan',
-                      leadingIcon: Icons.radar,
+                      trailingIcon: Icons.radar,
                       onPressed: selected.isEmpty ? null : _startScan,
-                    ),
-                    const SizedBox(height: 14),
-                    const Center(
-                      child: Text(
-                        'Lebih dekat, lebih mudah mendukung usaha lokal.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
                     ),
                   ],
                 ),
               ),
+              const Padding(
+                padding: EdgeInsets.fromLTRB(24, 0, 24, 24),
+                child: Text(
+                  'Lebih dekat, lebih mudah mendukung usaha lokal.',
+                  textAlign: TextAlign.center,
+                  style:
+                      TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Pusat area scan.
+  Widget _buildCenterRow() {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
+      decoration: BoxDecoration(
+        color: AppColors.fieldFill,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.location_on_outlined,
+              color: AppColors.accentOrange, size: 24),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'PUSAT AREA SCAN',
+                  style: TextStyle(
+                    fontSize: 11,
+                    letterSpacing: 0.6,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  _locationLabel,
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.navy,
+                  ),
+                ),
+              ],
             ),
+          ),
+          const SizedBox(width: 8),
+          TextButton(
+            onPressed: _changeLocation,
+            style: TextButton.styleFrom(
+              backgroundColor: Colors.white,
+              shape: const StadiumBorder(
+                side: BorderSide(color: AppColors.border),
+              ),
+            ),
+            child: const Text('Ubah'),
           ),
         ],
       ),
     );
   }
+
+  List<Widget> _buildRadius(String radiusLabel) {
+    const small = TextStyle(fontSize: 12, color: AppColors.textSecondary);
+
+    return [
+      Row(
+        children: [
+          const Expanded(
+            child: Text(
+              'Radius scan',
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+                color: AppColors.navy,
+              ),
+            ),
+          ),
+          if (_isGuest) ...[
+            const Icon(Icons.lock_outline, size: 16, color: AppColors.primary),
+            const SizedBox(width: 5),
+          ],
+          // Nilai radius tampil real-time saat slider digeser
+          Text(
+            radiusLabel,
+            style: const TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+              color: AppColors.primary,
+            ),
+          ),
+        ],
+      ),
+      SliderTheme(
+        data: SliderTheme.of(context).copyWith(
+          trackHeight: 6,
+          activeTrackColor: AppColors.primary,
+          inactiveTrackColor: const Color(0xFFE6EDF7),
+          disabledActiveTrackColor:
+              AppColors.primary.withValues(alpha: 0.45),
+          disabledInactiveTrackColor:
+              const Color(0xFFE6EDF7),
+          trackShape: const RoundedRectSliderTrackShape(),
+          thumbShape: const _RingThumbShape(radius: 12),
+          overlayColor:
+              AppColors.primary.withValues(alpha: 0.12),
+          overlayShape: const RoundSliderOverlayShape(
+            overlayRadius: 22,
+          ),
+          showValueIndicator: ShowValueIndicator.never,
+        ),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: _isGuest ? _showRadiusLocked : null,
+          child: AbsorbPointer(
+            absorbing: _isGuest,
+            child: Slider(
+              value: _radius,
+              min: _minRadius,
+              max: _maxRadius,
+              divisions:
+                  ((_maxRadius - _minRadius) / _step).round(),
+              label: radiusLabel,
+              onChanged: _isGuest
+                  ? null
+                  : (v) => setState(() => _radius = v),
+            ),
+          ),
+        ),
+      ),
+      const Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Flexible(child: Text('100 m · minimum', style: small)),
+          SizedBox(width: 8),
+          Flexible(child: Text('10 km · maksimum', style: small)),
+        ],
+      ),
+      const SizedBox(height: 12),
+      Row(
+        children: [
+          for (final m in _radiusPresets) ...[
+            if (m != _radiusPresets.first) const SizedBox(width: 8),
+            Expanded(
+              child: _RadiusPreset(
+                label: Formatters.meters(m),
+                selected: _radius.round() == m,
+                onTap: _isGuest
+                    ? _showRadiusLocked
+                    : () => setState(() => _radius = m.toDouble()),
+              ),
+            ),
+          ],
+        ],
+      ),
+      const SizedBox(height: 14),
+      Text(
+        'Usaha dicari dalam radius $radiusLabel dari lokasimu.',
+        style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+      ),
+      if (_isGuest) ...[
+        const SizedBox(height: 12),
+        _GuestNotice(onTap: _showRadiusLocked),
+      ],
+    ];
+  }
 }
 
-class _PinTile extends StatelessWidget {
-  const _PinTile();
+class _RadiusPreset extends StatelessWidget {
+  const _RadiusPreset({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 44,
-      height: 44,
-      decoration: BoxDecoration(
-        color: AppColors.primaryLight,
-        borderRadius: BorderRadius.circular(14),
+    return Material(
+      color: selected ? AppColors.primaryLight : AppColors.fieldFill,
+      shape: StadiumBorder(
+        side: BorderSide(
+          color: selected ? AppColors.primary : AppColors.border,
+        ),
       ),
-      child: const Icon(Icons.pin_drop_outlined, color: AppColors.primary),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+                color: selected ? AppColors.primary : AppColors.navy,
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -554,10 +561,13 @@ class _CategoryGroup extends StatelessWidget {
         const SizedBox(height: 10),
         LayoutBuilder(
           builder: (context, c) {
-            final itemWidth = (c.maxWidth - 12) / 2;
+            // Dua kolom bila sempit atau teks diperbesar.
+            final unit = MediaQuery.textScalerOf(context).scale(90);
+            final columns = c.maxWidth >= 3 * unit + 20 ? 3 : 2;
+            final itemWidth = (c.maxWidth - 10 * (columns - 1)) / columns;
             return Wrap(
-              spacing: 12,
-              runSpacing: 12,
+              spacing: 10,
+              runSpacing: 10,
               children: [
                 for (final cat in categories)
                   SizedBox(

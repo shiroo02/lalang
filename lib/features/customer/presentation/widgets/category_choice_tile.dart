@@ -4,7 +4,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../models/business_category.dart';
 import 'category_icon.dart';
 
-/// Ubin pilihan kategori dengan Checkbox di kanan (multi-select).
+/// Ubin pilihan kategori dengan centang di pojok (multi-select).
 class CategoryChoiceTile extends StatelessWidget {
   const CategoryChoiceTile({
     super.key,
@@ -24,56 +24,52 @@ class CategoryChoiceTile extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
-        height: 58,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
+        constraints: const BoxConstraints(minHeight: 92),
+        padding: const EdgeInsets.fromLTRB(8, 8, 8, 10),
         decoration: BoxDecoration(
           color: selected ? AppColors.primaryLight : Colors.white,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: selected ? AppColors.primary : AppColors.border,
             width: selected ? 1.5 : 1,
           ),
         ),
-        child: Row(
+        child: Column(
           children: [
-            CategoryIcon(
-              category,
-              size: 21,
-              color: selected ? AppColors.primary : AppColors.textSecondary,
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  category.label,
-                  maxLines: 1,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                    color: selected ? AppColors.primary : AppColors.navy,
+            Align(
+              alignment: Alignment.centerRight,
+              // Ketukan ditangani oleh seluruh ubin, bukan checkbox-nya.
+              child: IgnorePointer(
+                child: SizedBox.square(
+                  dimension: 20,
+                  child: Checkbox(
+                    value: selected,
+                    onChanged: (_) {},
+                    activeColor: AppColors.primary,
+                    checkColor: Colors.white,
+                    side: const BorderSide(color: AppColors.border, width: 1.5),
+                    shape: const CircleBorder(),
+                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
                 ),
               ),
             ),
-            const SizedBox(width: 6),
-            // Ketukan ditangani oleh seluruh ubin, bukan checkbox-nya.
-            IgnorePointer(
-              child: Transform.scale(
-                scale: 1.15,
-                child: Checkbox(
-                  value: selected,
-                  onChanged: (_) {},
-                  activeColor: AppColors.primary,
-                  checkColor: Colors.white,
-                  side: const BorderSide(color: AppColors.border, width: 1.5),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  visualDensity: VisualDensity.compact,
-                ),
+            CategoryIcon(
+              category,
+              size: 24,
+              color: selected ? AppColors.primary : AppColors.textSecondary,
+            ),
+            const SizedBox(height: 6),
+            Text(
+              category.label,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 12.5,
+                height: 1.25,
+                fontWeight: FontWeight.w600,
+                color: AppColors.navy,
               ),
             ),
           ],
