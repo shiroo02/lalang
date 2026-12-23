@@ -1,8 +1,7 @@
 # Desain "Mood A"
 
-Status: tahap A (layar auth), B1, B2, dan C selesai. **Peran pelanggan dan mitra selesai**, termasuk layar bersama
-(profil, kata sandi, bantuan, panduan, privasi, ketentuan, detail kabar, pilih titik di peta). Admin menyusul; komponen
-yang dipakai bersama (tombol, isian, peta, dialog, snackbar, menu akun) di sana sudah ikut berubah.
+Status: tahap A (layar auth), B1, B2, C, dan D selesai. **Semua peran selesai: pelanggan, mitra, dan admin**, termasuk
+layar bersama (profil, kata sandi, bantuan, panduan, privasi, ketentuan, detail kabar, pilih titik di peta).
 
 ## Warna (`core/theme/app_colors.dart`)
 
@@ -37,7 +36,7 @@ Gaya snackbar (navy, melayang) dan bentuk dialog diatur sekali di `core/theme/ap
 | `EmptyState` | Keadaan kosong, terkunci, atau lokasi mati: ikon, judul, penjelasan, `actions`. |
 | `showConfirmDialog` | Dialog konfirmasi; `danger: true` untuk tindakan yang merugikan. |
 | `InfoBanner` | Kotak info biru, `title` opsional. |
-| `InitialsAvatar`, `ProfileSummary`, `MenuListCard` | Avatar inisial, ringkasan akun, dan daftar menu layar Akun. |
+| `InitialsAvatar`, `ProfileSummary`, `MenuListCard` | Avatar inisial, ringkasan akun, dan daftar menu layar Akun (`MenuItemData.subtitle` opsional). |
 | `LalangBrand` | Logo di kotak putih + nama putih, hanya di atas latar biru. |
 | `CircleIconButton` | Tombol ikon bulat di atas hero, foto, atau peta. `CircleIconButton.back(context)` untuk kembali; `flat: true` di latar putih. |
 | `AppBottomNav` | Navigasi bawah, tab aktif berupa pil biru. |
@@ -65,6 +64,19 @@ Khusus mitra (`features/mitra/presentation/widgets/`):
 | `ReviewTile`, `RatingStars`, `NewsRows` | Ulasan, bintang, dan daftar kabar ringkas. |
 | `PhotoUploadGrid` | Unggah foto lapak dan kabar; foto pertama bertanda "Sampul". |
 
+Khusus admin (`features/admin/presentation/widgets/admin_widgets.dart`); `SectionCard`, `ChoicePill`, dan
+`LocationPreviewMap` (tanpa `onTap` = hanya lihat) dipakai ulang dari mitra:
+
+| Komponen | Cara pakai |
+|---|---|
+| `AdminPage` | Kerangka semua layar admin: hero, `card` yang menimpa hero, lalu `children`. Garis memuat, pesan gagal, dan tombol muat ulang sudah termasuk. `showBack: true` untuk halaman detail. |
+| `SegmentTabs` | Tab atau pilihan tunggal dalam satu pil, mis. "Menunggu (3)". |
+| `AdminListCard` + `AdminTitleRow` + `AdminCardFooter` | Baris daftar yang membuka halaman detail. |
+| `ToneChip`, `AdminTone` | Chip status berwarna; `ToneChip.submission(status)` untuk pengajuan. |
+| `AdminInfoBox`, `AdminQuoteBox`, `AdminNote` | Kotak info berwarna, kotak abu-abu, dan teks keterangan. |
+| `NotePrivacyHint` | Wajib di bawah setiap kolom catatan admin. |
+| `confirmDeleteRow` | Hapus informasi/kategori: konfirmasi, lalu snackbar "Urungkan". |
+
 Kerangka layar:
 
 ```dart
@@ -87,7 +99,7 @@ Peta hias (`LalangHero(showMap: true)`) bergerak terus; matikan dengan `animate:
 
 Bagian yang naik menimpa hero harus satu `Column` dengan heronya; sebagai anak `ListView` tepi atasnya tidak bisa
 diketuk. Tes layar pelanggan dan mitra memakai server tiruan di `test/customer_fixture.dart`; layar baru cukup
-ditambahkan ke daftar di `test/customer_layout_test.dart`, `test/customer_account_layout_test.dart`, atau
-`test/mitra_layout_test.dart`.
+ditambahkan ke daftar di `test/customer_layout_test.dart`, `test/customer_account_layout_test.dart`,
+`test/mitra_layout_test.dart`, atau `test/admin_screens_test.dart` (data admin: `test/admin_fixture.dart`).
 
 "Daftar" selalu lewat `showRegisterRoleSheet(context)`; dari layar Masuk pakai `replace: true`.

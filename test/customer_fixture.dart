@@ -101,8 +101,14 @@ final _mitraLapaks = [
     },
 ];
 
+/// `true`: daftar berkas Storage gagal dibaca.
+bool fakeStorageFails = false;
+
 http.Response _reply(http.Request request) {
   final path = request.url.path;
+  if (fakeStorageFails && path.contains('/storage/')) {
+    return http.Response('{}', 500, request: request);
+  }
   Object body = const <Object>[];
   if (path.endsWith('/categories')) {
     body = [

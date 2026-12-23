@@ -6,8 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/centered_header.dart';
 import '../../../../core/widgets/primary_button.dart';
+import '../../../../core/widgets/secondary_button.dart';
+import '../../../mitra/presentation/widgets/section_card.dart';
 import '../../data/admin_format.dart';
 import '../../data/admin_models.dart';
 import '../../data/admin_store.dart';
@@ -96,17 +97,16 @@ class _AdminExportScreenState extends State<AdminExportScreen> {
       );
 
       final Uint8List bytes = _format == ExportFormat.pdf
-          ? await PdfExporter.build(
-              tables,
-              generatedAt: AdminFormat.long(now),
-            )
+          ? await PdfExporter.build(tables, generatedAt: AdminFormat.long(now))
           : XlsxExporter.build(tables);
 
       final result = _ExportResult(
         bytes: bytes,
         baseName: 'lalang_rekap_${_stamp(now)}',
         format: _format,
-        tableCount: tables.where((t) => _format == ExportFormat.pdf ? t.inPdf : t.inXlsx).length,
+        tableCount: tables
+            .where((t) => _format == ExportFormat.pdf ? t.inPdf : t.inXlsx)
+            .length,
       );
 
       if (!mounted) return;
@@ -136,7 +136,11 @@ class _AdminExportScreenState extends State<AdminExportScreen> {
         await SharePlus.instance.share(
           ShareParams(
             files: [
-              XFile.fromData(r.bytes, mimeType: r.format.mime, name: r.fileName),
+              XFile.fromData(
+                r.bytes,
+                mimeType: r.format.mime,
+                name: r.fileName,
+              ),
             ],
             fileNameOverrides: [r.fileName],
             subject: r.fileName,
@@ -144,7 +148,9 @@ class _AdminExportScreenState extends State<AdminExportScreen> {
         );
       }
     } catch (_) {
-      if (mounted) _snack('File dibuat, tetapi tidak bisa disimpan atau dibagikan.');
+      if (mounted) {
+        _snack('File dibuat, tetapi tidak bisa disimpan atau dibagikan.');
+      }
     }
   }
 
@@ -153,177 +159,129 @@ class _AdminExportScreenState extends State<AdminExportScreen> {
     final r = _result;
     final hasSensitive = _sections.any((s) => s.sensitive);
 
-    return Scaffold(
-      backgroundColor: AppColors.pageBg,
-      body: Column(
+    return AdminPage(
+      title: 'Ekspor Data',
+      subtitle:
+          'Unduh rekap data admin sebagai PDF atau Excel untuk laporan '
+          'dan pengumpulan data.',
+      showBack: true,
+      card: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const CenteredHeader(title: 'Ekspor Data'),
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
-              children: [
-                const Text(
-                  'Unduh rekap data admin sebagai PDF atau Excel untuk laporan '
-                  'dan pengumpulan data.',
-                  style: TextStyle(
-                    fontSize: 14.5,
-                    height: 1.45,
-                    color: AppColors.textSecondary,
-                  ),
+          const Text('Pilih data', style: _heading),
+          const SizedBox(height: 2),
+          const AdminNote(
+            'Yang bertanda "Disarankan" cocok untuk rekap rutin.',
+          ),
+          const SizedBox(height: 12),
+          for (final s in ExportSection.values) ...[
+            _SectionTile(
+              section: s,
+              selected: _sections.contains(s),
+              onChanged: (v) => setState(() {
+                v ? _sections.add(s) : _sections.remove(s);
+                _result = null;
+              }),
+            ),
+            if (s == ExportSection.trends && _sections.contains(s))
+              _Option(
+                label: 'Rentang tren',
+                child: SegmentTabs(
+                  labels: [for (final w in _weekChoices) '$w minggu'],
+                  selected: _weeksIndex,
+                  onChanged: (i) => setState(() => _weeksIndex = i),
                 ),
-                const SizedBox(height: 16),
-                const Text(
-                  'Format file',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w800,
+              ),
+            if (s == ExportSection.submissions && _sections.contains(s))
+              _Option(
+                label: 'Status pengajuan',
+                child: SegmentTabs(
+                  labels: const ['Semua', 'Menunggu', 'Disetujui', 'Ditolak'],
+                  selected: _filterIndex,
+                  onChanged: (i) => setState(() => _filterIndex = i),
+                ),
+              ),
+          ],
+          const SizedBox(height: 10),
+          const Text('Format file', style: _heading),
+          const SizedBox(height: 10),
+          SegmentTabs(
+            labels: [for (final f in ExportFormat.values) f.label],
+            selected: _format.index,
+            onChanged: (i) => setState(() {
+              _format = ExportFormat.values[i];
+              _result = null;
+            }),
+          ),
+          const SizedBox(height: 16),
+          AdminInfoBox(
+            title: hasSensitive
+                ? 'Berkas ini memuat data pribadi'
+                : 'Tentang isi berkas',
+            tone: hasSensitive ? AdminTone.warning : AdminTone.info,
+            body: hasSensitive
+                ? 'Data Pengguna & Mitra berisi nama dan email. Simpan '
+                      'berkas dengan aman dan jangan dibagikan ke pihak '
+                      'yang tidak berkepentingan.'
+                : 'Nomor WhatsApp, alamat lengkap, dan kata sandi tidak '
+                      'pernah disertakan. Setiap ekspor tercatat di '
+                      'aktivitas admin.',
+          ),
+          const SizedBox(height: 20),
+          PrimaryButton(
+            label: _busy
+                ? 'Membuat file...'
+                : 'Ekspor ${_format.label} (${_sections.length} data)',
+            trailingIcon: Icons.download_outlined,
+            isLoading: _busy,
+            onPressed: _sections.isEmpty ? null : _export,
+          ),
+          if (_sections.isEmpty)
+            const AdminFieldError(
+              'Pilih minimal satu data untuk diekspor.',
+              strong: false,
+            ),
+        ],
+      ),
+      children: [
+        if (r != null)
+          SectionCard(
+            title: 'File siap',
+            trailing: const Icon(Icons.check_circle, color: AppColors.success),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  r.fileName,
+                  style: const TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w700,
                     color: AppColors.navy,
                   ),
                 ),
-                const SizedBox(height: 10),
-                SegmentTabs(
-                  labels: [for (final f in ExportFormat.values) f.label],
-                  selected: _format.index,
-                  onChanged: (i) => setState(() {
-                    _format = ExportFormat.values[i];
-                    _result = null;
-                  }),
-                ),
-                const SizedBox(height: 18),
-                AdminCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const AdminSectionHeader(
-                        title: 'Pilih data',
-                        subtitle: 'Yang bertanda "Disarankan" cocok untuk rekap rutin.',
-                      ),
-                      const SizedBox(height: 12),
-                      for (final s in ExportSection.values) ...[
-                        _SectionTile(
-                          section: s,
-                          selected: _sections.contains(s),
-                          onChanged: (v) => setState(() {
-                            v ? _sections.add(s) : _sections.remove(s);
-                            _result = null;
-                          }),
-                        ),
-                        if (s == ExportSection.trends &&
-                            _sections.contains(s))
-                          _Option(
-                            label: 'Rentang tren',
-                            child: SegmentTabs(
-                              labels: [for (final w in _weekChoices) '$w minggu'],
-                              selected: _weeksIndex,
-                              onChanged: (i) => setState(() => _weeksIndex = i),
-                            ),
-                          ),
-                        if (s == ExportSection.submissions &&
-                            _sections.contains(s))
-                          _Option(
-                            label: 'Status pengajuan',
-                            child: SegmentTabs(
-                              labels: const [
-                                'Semua',
-                                'Menunggu',
-                                'Disetujui',
-                                'Ditolak',
-                              ],
-                              selected: _filterIndex,
-                              onChanged: (i) =>
-                                  setState(() => _filterIndex = i),
-                            ),
-                          ),
-                      ],
-                    ],
-                  ),
+                const SizedBox(height: 2),
+                AdminNote(
+                  '${r.format.label} · ${r.sizeLabel} · '
+                  '${r.tableCount} ${r.format == ExportFormat.xlsx ? 'lembar' : 'tabel'}',
                 ),
                 const SizedBox(height: 14),
-                AdminInfoBox(
-                  title: hasSensitive
-                      ? 'Berkas ini memuat data pribadi'
-                      : 'Tentang isi berkas',
-                  tone: hasSensitive ? AdminTone.warning : AdminTone.info,
-                  body: hasSensitive
-                      ? 'Data Pengguna & Mitra berisi nama dan email. Simpan '
-                          'berkas dengan aman dan jangan dibagikan ke pihak '
-                          'yang tidak berkepentingan.'
-                      : 'Nomor WhatsApp, alamat lengkap, dan kata sandi tidak '
-                          'pernah disertakan. Setiap ekspor tercatat di '
-                          'aktivitas admin.',
+                SecondaryButton(
+                  label: kIsWeb ? 'Unduh lagi' : 'Bagikan / simpan lagi',
+                  onPressed: () => _deliver(r),
                 ),
-                const SizedBox(height: 18),
-                PrimaryButton(
-                  label: _busy
-                      ? 'Membuat file...'
-                      : 'Ekspor ${_format.label} (${_sections.length} data)',
-                  leadingIcon: Icons.download_outlined,
-                  isLoading: _busy,
-                  onPressed: _sections.isEmpty ? null : _export,
-                ),
-                if (_sections.isEmpty) ...[
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Pilih minimal satu data untuk diekspor.',
-                    style: TextStyle(fontSize: 12.5, color: AppColors.error),
-                  ),
-                ],
-                if (r != null) ...[
-                  const SizedBox(height: 16),
-                  AdminCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Row(
-                          children: [
-                            Icon(Icons.check_circle,
-                                color: AppColors.success, size: 22),
-                            SizedBox(width: 8),
-                            Text(
-                              'File siap',
-                              style: TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.w800,
-                                color: AppColors.navy,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        Text(
-                          r.fileName,
-                          style: const TextStyle(
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.navy,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '${r.format.label} · ${r.sizeLabel} · '
-                          '${r.tableCount} ${r.format == ExportFormat.xlsx ? 'lembar' : 'tabel'}',
-                          style: const TextStyle(
-                            fontSize: 12.5,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                        PrimaryOutlineButton(
-                          label: kIsWeb ? 'Unduh lagi' : 'Bagikan / simpan lagi',
-                          onPressed: () => _deliver(r),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
               ],
             ),
           ),
-        ],
-      ),
+      ],
     );
   }
 }
+
+const _heading = TextStyle(
+  fontSize: 16,
+  fontWeight: FontWeight.w800,
+  color: AppColors.navy,
+);
 
 class _SectionTile extends StatelessWidget {
   const _SectionTile({
@@ -338,68 +296,72 @@ class _SectionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () => onChanged(!selected),
-      borderRadius: BorderRadius.circular(14),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Checkbox(
-              value: selected,
-              onChanged: (v) => onChanged(v ?? false),
-              activeColor: AppColors.primary,
-              visualDensity: VisualDensity.compact,
-            ),
-            const SizedBox(width: 4),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 4,
-                      crossAxisAlignment: WrapCrossAlignment.center,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: selected ? AppColors.primaryLight : AppColors.fieldFill,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(
+            color: selected ? AppColors.primary : AppColors.border,
+          ),
+        ),
+        child: InkWell(
+          onTap: () => onChanged(!selected),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(6, 10, 14, 12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Checkbox(
+                  value: selected,
+                  onChanged: (v) => onChanged(v ?? false),
+                  activeColor: AppColors.primary,
+                  visualDensity: VisualDensity.compact,
+                ),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text(
+                              section.label,
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.navy,
+                              ),
+                            ),
+                            if (section.recommended)
+                              const ToneChip('Disarankan', AdminTone.success),
+                            if (section.sensitive)
+                              const ToneChip('Data pribadi', AdminTone.warning),
+                          ],
+                        ),
+                        const SizedBox(height: 3),
                         Text(
-                          section.label,
+                          section.description,
                           style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.navy,
+                            fontSize: 12.5,
+                            height: 1.4,
+                            color: AppColors.textSecondary,
                           ),
                         ),
-                        if (section.recommended)
-                          const StatusPill(
-                            text: 'Disarankan',
-                            color: AppColors.success,
-                            background: AppColors.successLight,
-                          ),
-                        if (section.sensitive)
-                          const StatusPill(
-                            text: 'Data pribadi',
-                            color: AppColors.warning,
-                            background: AppColors.warningLight,
-                          ),
                       ],
                     ),
-                    const SizedBox(height: 3),
-                    Text(
-                      section.description,
-                      style: const TextStyle(
-                        fontSize: 12.5,
-                        height: 1.4,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

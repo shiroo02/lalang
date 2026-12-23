@@ -1,3 +1,5 @@
+import 'package:latlong2/latlong.dart';
+
 import '../lib/features/admin/data/admin_models.dart';
 import '../lib/features/admin/data/admin_store.dart';
 
@@ -16,6 +18,7 @@ AdminStore fixtureStore() {
         isRoaming: false,
         whatsapp: '081299998888',
         address: 'Jalan Rahasia No. 1',
+        point: const LatLng(-2.85, 118.8),
         submittedAt: t,
         status: status,
         note: status == SubmissionStatus.rejected ? 'Hubungi 0812-9999-8888' : null,
@@ -24,6 +27,7 @@ AdminStore fixtureStore() {
 
   return AdminStore(
     today: DateTime.utc(2026, 12, 23),
+    loaded: true,
     submissions: [
       lapak('1', SubmissionStatus.pending),
       lapak('2', SubmissionStatus.approved),
