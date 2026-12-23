@@ -40,21 +40,18 @@ class InitialsAvatar extends StatelessWidget {
   }
 }
 
-/// Avatar inisial, nama, dan email. [badge] = chip peran, [onEdit] = tautan
-/// "Edit Profil"; keduanya opsional.
+/// Avatar inisial, nama, dan email. [badge] = chip peran.
 class ProfileSummary extends StatelessWidget {
   const ProfileSummary({
     super.key,
     required this.name,
     required this.email,
     this.badge,
-    this.onEdit,
   });
 
   final String name;
   final String email;
   final String? badge;
-  final VoidCallback? onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -99,54 +96,10 @@ class ProfileSummary extends StatelessWidget {
                   color: AppColors.textSecondary,
                 ),
               ),
-              if (onEdit != null)
-                InkWell(
-                  onTap: onEdit,
-                  borderRadius: BorderRadius.circular(6),
-                  child: const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 6),
-                    child: Text(
-                      'Edit Profil',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                  ),
-                ),
             ],
           ),
         ),
       ],
-    );
-  }
-}
-
-/// [ProfileSummary] dalam kartu putih sendiri.
-class ProfileCard extends StatelessWidget {
-  const ProfileCard({
-    super.key,
-    required this.name,
-    required this.email,
-    this.onEdit,
-  });
-
-  final String name;
-  final String email;
-  final VoidCallback? onEdit;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: ProfileSummary(name: name, email: email, onEdit: onEdit),
     );
   }
 }

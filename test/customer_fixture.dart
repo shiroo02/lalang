@@ -18,8 +18,9 @@ import '../lib/features/customer/data/notifications_store.dart';
 import '../lib/features/customer/data/umkm_repository.dart';
 import '../lib/features/customer/models/scan_params.dart';
 import '../lib/features/customer/models/umkm.dart';
+import '../lib/features/mitra/data/lapak_store.dart';
 
-/// Server tiruan berisi beberapa lapak, untuk tes layar pelanggan.
+/// Server tiruan berisi beberapa lapak, untuk tes layar pelanggan dan mitra.
 const _email = 'adit.pratama@contoh.id';
 const _lat = -2.8528, _lon = 118.8032;
 
@@ -70,6 +71,36 @@ final _lapaks = [
   _lapak(5, 'Bengkel Motor Mandiri', 4, true, 2100),
 ];
 
+/// Lapak milik mitra: satu keliling yang buka, satu ditolak, satu menunggu.
+final _mitraLapaks = [
+  for (final (i, type, status) in [
+    (0, 'roaming', 'approved'),
+    (1, 'fixed', 'rejected'),
+    (2, 'fixed', 'pending'),
+  ])
+    {
+      ..._lapaks[i],
+      'type': type,
+      'status': status,
+      'is_open': status == 'approved',
+      'decision_note': 'Foto lapak kurang jelas.',
+      'whatsapp': '081234567890',
+      'category': {
+        'id': _lapaks[i]['category_id'],
+        'name': _lapaks[i]['category_name'],
+      },
+      'hours': [
+        for (var d = 1; d <= 7; d++)
+          {
+            'day': d,
+            'active': d != 7,
+            'open_time': '07:00:00',
+            'close_time': '21:30:00',
+          },
+      ],
+    },
+];
+
 http.Response _reply(http.Request request) {
   final path = request.url.path;
   Object body = const <Object>[];
@@ -80,6 +111,25 @@ http.Response _reply(http.Request request) {
     ];
   } else if (path.endsWith('/nearby_lapak')) {
     body = _lapaks;
+  } else if (path.endsWith('/lapak') &&
+      request.url.queryParameters.containsKey('owner_id')) {
+    body = _mitraLapaks;
+  } else if (path.endsWith('/lapak_daily_stats')) {
+    final today = DateTime.now().toUtc().add(const Duration(hours: 8));
+    body = [
+      for (final (i, id) in ['l1', 'l3'].indexed)
+        for (var d = 0; d < 7; d++)
+          {
+            'lapak_id': id,
+            'day': today
+                .subtract(Duration(days: d))
+                .toIso8601String()
+                .substring(0, 10),
+            'views': 120 + d * 15 + i * 10,
+            'route_clicks': 12,
+            'wa_clicks': 18,
+          },
+    ];
   } else if (path.endsWith('/lapak')) {
     // `id=eq.l1` atau `id=in.(l1,l3)`
     final id = request.url.queryParameters['id'] ?? '';
@@ -105,7 +155,8 @@ http.Response _reply(http.Request request) {
     body = [
       {
         'id': 'n1',
-        'lapak_id': 'l3',
+        'lapak_id': (request.url.queryParameters['lapak_id'] ?? 'eq.l3')
+            .replaceFirst('eq.', ''),
         'title': 'Kue cucur hangat dan jalangkote baru matang!',
         'body': 'isi',
         'created_at': '2026-12-01T00:00:00+00:00',
@@ -240,6 +291,21 @@ Future<void> signInFakeCustomer() async {
   SessionStore.instance.signIn();
   await FavoritesStore.instance.load();
   await NotificationsStore.instance.load();
+}
+
+/// Masuk sebagai mitra dengan tiga lapak (setelah [startFakeServer]).
+Future<void> signInFakeMitra() async {
+  await Supabase.instance.client.auth
+      .signInWithPassword(email: _email, password: 'kata-sandi-tes');
+  ProfileStore.instance.applyRemote(const RemoteProfile(
+    id: 'u1',
+    role: 'mitra',
+    status: 'active',
+    fullName: 'Budi Santoso',
+    email: _email,
+  ));
+  SessionStore.instance.signIn();
+  await LapakStore.instance.load();
 }
 
 /// Membuka sheet atau dialog begitu tampil.

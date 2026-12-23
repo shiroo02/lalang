@@ -1,7 +1,7 @@
 # Desain "Mood A"
 
-Status: tahap A (layar auth), B1, dan B2 selesai. **Peran pelanggan selesai**, termasuk layar bersama (profil, kata
-sandi, bantuan, panduan, privasi, ketentuan, detail kabar, pilih titik di peta). Mitra dan admin menyusul; komponen
+Status: tahap A (layar auth), B1, B2, dan C selesai. **Peran pelanggan dan mitra selesai**, termasuk layar bersama
+(profil, kata sandi, bantuan, panduan, privasi, ketentuan, detail kabar, pilih titik di peta). Admin menyusul; komponen
 yang dipakai bersama (tombol, isian, peta, dialog, snackbar, menu akun) di sana sudah ikut berubah.
 
 ## Warna (`core/theme/app_colors.dart`)
@@ -51,6 +51,20 @@ Khusus pelanggan (`features/customer/presentation/widgets/`):
 | `OpenStatusChip` | Chip "Buka"/"Tutup". |
 | `SearchPill` | Kolom cari palsu yang membuka halaman pencarian. |
 
+Khusus mitra (`features/mitra/presentation/widgets/`):
+
+| Komponen | Cara pakai |
+|---|---|
+| `SectionCard` | Kartu satu bagian di bawah `ElevatedFormCard`: `title`, `subtitle`, lalu `action` (tautan) atau `trailing`. |
+| `LinkText` | Tautan biru tebal, mis. "Ganti lapak ›". |
+| `ChoicePill` | Pil pilihan tunggal (periode, filter, lapak). |
+| `StatTiles` | Tiga kotak angka: dilihat, klik rute, klik WA. |
+| `BottomActionBar` | Tombol aksi form yang menempel di bawah; hilang saat keyboard terbuka. |
+| `showLapakPicker` | Sheet memilih lapak. |
+| `NoLapakCard` | Isi saat belum ada lapak: memuat, gagal, atau kosong. |
+| `ReviewTile`, `RatingStars`, `NewsRows` | Ulasan, bintang, dan daftar kabar ringkas. |
+| `PhotoUploadGrid` | Unggah foto lapak dan kabar; foto pertama bertanda "Sampul". |
+
 Kerangka layar:
 
 ```dart
@@ -72,7 +86,8 @@ Peta hias (`LalangHero(showMap: true)`) bergerak terus; matikan dengan `animate:
 `disableAnimations` (contoh: `test/auth_flow_test.dart`) agar `pumpAndSettle` bisa selesai.
 
 Bagian yang naik menimpa hero harus satu `Column` dengan heronya; sebagai anak `ListView` tepi atasnya tidak bisa
-diketuk. Tes layar pelanggan memakai server tiruan di `test/customer_fixture.dart`; layar baru cukup
-ditambahkan ke daftar di `test/customer_layout_test.dart` atau `test/customer_account_layout_test.dart`.
+diketuk. Tes layar pelanggan dan mitra memakai server tiruan di `test/customer_fixture.dart`; layar baru cukup
+ditambahkan ke daftar di `test/customer_layout_test.dart`, `test/customer_account_layout_test.dart`, atau
+`test/mitra_layout_test.dart`.
 
 "Daftar" selalu lewat `showRegisterRoleSheet(context)`; dari layar Masuk pakai `replace: true`.

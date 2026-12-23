@@ -6,14 +6,20 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/photo_picker.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/app_text_field.dart';
-import '../../../../core/widgets/centered_header.dart';
-import '../../../../core/widgets/photo_thumb.dart';
+import '../../../../core/widgets/elevated_form_card.dart';
+import '../../../../core/widgets/info_banner.dart';
+import '../../../../core/widgets/lalang_hero.dart';
 import '../../../../core/widgets/primary_button.dart';
+import '../../../../core/widgets/secondary_button.dart';
 import '../../../news/data/news_store.dart';
 import '../../../news/models/lapak_news.dart';
 import '../../../news/presentation/screens/news_detail_screen.dart';
 import '../../data/lapak_umkm_link.dart';
 import '../../models/lapak.dart';
+import '../widgets/bottom_action_bar.dart';
+import '../widgets/news_rows.dart';
+import '../widgets/photo_upload_grid.dart';
+import '../widgets/section_card.dart';
 import '../../../../core/backend/auth_service.dart';
 import '../../../news/data/news_repository.dart';
 
@@ -31,6 +37,7 @@ class CreateNewsScreen extends StatefulWidget {
 
 class _CreateNewsScreenState extends State<CreateNewsScreen> {
   static const int _maxPhotos = 5;
+  static const int _maxBody = 500;
 
   final _formKey = GlobalKey<FormState>();
   final _title = TextEditingController();
@@ -55,17 +62,12 @@ class _CreateNewsScreenState extends State<CreateNewsScreen> {
   }
 
   String get _lapakSubtitle {
-    final String state;
-    switch (_lapak.status) {
-      case LapakStatus.approved:
-        state = _lapak.isOpen ? 'Lapak aktif' : 'Lapak tutup';
-      case LapakStatus.pending:
-        state = 'Menunggu verifikasi';
-      case LapakStatus.rejected:
-        state = 'Verifikasi ditolak';
-    }
-    final type = _lapak.type == LapakType.fixed ? 'Lokasi tetap' : 'Mode keliling';
-    return '$state · $type';
+    final state = switch (_lapak.status) {
+      LapakStatus.approved => _lapak.isOpen ? 'Lapak aktif' : 'Lapak tutup',
+      LapakStatus.pending => 'Menunggu verifikasi',
+      LapakStatus.rejected => 'Verifikasi ditolak',
+    };
+    return '$state · ${_lapak.type.label}';
   }
 
   Future<void> _pickPhotos() async {
@@ -149,62 +151,37 @@ class _CreateNewsScreenState extends State<CreateNewsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final news = NewsStore.instance.forUmkm(LapakUmkmLink.umkmIdFor(_lapak));
 
     return Scaffold(
-      backgroundColor: AppColors.pageBg,
-      bottomNavigationBar: keyboardOpen
-          ? null
-          : Container(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                border: Border(top: BorderSide(color: AppColors.border)),
-              ),
-              child: SafeArea(
-                top: false,
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: SizedBox(
-                        height: 54,
-                        child: OutlinedButton(
-                          onPressed: _preview,
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColors.primary,
-                            side: const BorderSide(color: AppColors.primary),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(18),
-                            ),
-                            textStyle: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          child: const Text('Pratinjau'),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: PrimaryButton(
-                        label: 'Terbitkan Kabar',
-                        height: 54,
-                        isLoading: _busy,
-                        onPressed: _canPublish ? _publish : null,
-                      ),
-                    ),
-                  ],
-                ),
+      backgroundColor: Colors.white,
+      bottomNavigationBar: BottomActionBar(
+        child: Row(
+          children: [
+            Expanded(
+              child: SecondaryButton(label: 'Pratinjau', onPressed: _preview),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: PrimaryButton(
+                label: 'Terbitkan Kabar',
+                isLoading: _busy,
+                onPressed: _canPublish ? _publish : null,
               ),
             ),
-      body: Column(
-        children: [
-          const CenteredHeader(title: 'Buat Kabar Lapak'),
-          Expanded(
-            child: SingleChildScrollView(
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+          ],
+        ),
+      ),
+      body: SingleChildScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        child: Column(
+          children: [
+            const LalangHero(
+              height: 0,
+              showBack: true,
+              title: Text('Buat Kabar Lapak'),
+            ),
+            ElevatedFormCard(
               child: Form(
                 key: _formKey,
                 child: Column(
@@ -212,10 +189,11 @@ class _CreateNewsScreenState extends State<CreateNewsScreen> {
                   children: [
                     Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.all(18),
+                      padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: AppColors.primaryLight,
-                        borderRadius: BorderRadius.circular(22),
+                        color: AppColors.fieldFill,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: AppColors.border),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -223,12 +201,12 @@ class _CreateNewsScreenState extends State<CreateNewsScreen> {
                           Text(
                             _lapak.name,
                             style: const TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w800,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
                               color: AppColors.navy,
                             ),
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 2),
                           Text(
                             _lapakSubtitle,
                             style: const TextStyle(
@@ -260,152 +238,21 @@ class _CreateNewsScreenState extends State<CreateNewsScreen> {
                         ),
                       ),
                     ],
-                    const SizedBox(height: 22),
-                    AppTextField(
-                      label: 'Judul kabar',
-                      hint: 'Contoh: Stok beras & telur baru datang',
-                      controller: _title,
-                      textInputAction: TextInputAction.next,
-                      fillColor: Colors.white,
-                      borderColor: AppColors.border,
-                      validator: (v) {
-                        final err = Validators.required(v, field: 'Judul kabar');
-                        if (err != null) return err;
-                        if (v!.trim().length > 80) return 'Maksimal 80 karakter';
-                        return null;
-                      },
+                    const SizedBox(height: 20),
+                    _FieldHeader(
+                      label: 'Foto barang',
+                      note: '${_photos.length} dari $_maxPhotos foto',
                     ),
-                    const SizedBox(height: 18),
-                    AppTextField(
-                      label: 'Isi kabar',
-                      hint: 'Ceritakan stok baru, promo, atau info lainnya',
-                      controller: _body,
-                      keyboardType: TextInputType.multiline,
-                      minLines: 4,
-                      maxLines: 7,
-                      fillColor: Colors.white,
-                      borderColor: AppColors.border,
-                      validator: (v) {
-                        final err = Validators.required(v, field: 'Isi kabar');
-                        if (err != null) return err;
-                        if (v!.trim().length > 500) return 'Maksimal 500 karakter';
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 22),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text(
-                          'Foto barang',
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.navy,
-                          ),
-                        ),
-                        Text(
-                          '${_photos.length} dari $_maxPhotos foto',
-                          style: const TextStyle(
-                            fontSize: 13,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
+                    const SizedBox(height: 8),
+                    PhotoUploadGrid(
+                      photos: [
+                        ..._photos,
+                        if (_photos.length < _maxPhotos) null,
                       ],
+                      onAdd: _pickPhotos,
+                      onRemove: (i) => setState(() => _photos.removeAt(i)),
                     ),
-                    const SizedBox(height: 12),
-                    LayoutBuilder(
-                      builder: (context, c) {
-                        final w = (c.maxWidth - 24) / 3;
-                        return Wrap(
-                          spacing: 12,
-                          runSpacing: 14,
-                          children: [
-                            for (var i = 0; i < _photos.length; i++)
-                              SizedBox(
-                                width: w,
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    PhotoThumb(
-                                      bytes: _photos[i],
-                                      width: w,
-                                      height: w,
-                                      radius: 20,
-                                    ),
-                                    const SizedBox(height: 6),
-                                    Row(
-                                      children: [
-                                        Text(
-                                          i == 0 ? 'Sampul' : 'Foto ${i + 1}',
-                                          style: const TextStyle(
-                                            fontSize: 12,
-                                            color: AppColors.primary,
-                                          ),
-                                        ),
-                                        const Text(
-                                          ' · ',
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            color: AppColors.textSecondary,
-                                          ),
-                                        ),
-                                        GestureDetector(
-                                          onTap: () => setState(
-                                            () => _photos.removeAt(i),
-                                          ),
-                                          child: const Padding(
-                                            padding: EdgeInsets.symmetric(
-                                              vertical: 4,
-                                            ),
-                                            child: Text(
-                                              'Hapus',
-                                              style: TextStyle(
-                                                fontSize: 12,
-                                                fontWeight: FontWeight.w700,
-                                                color: AppColors.primary,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            if (_photos.length < _maxPhotos)
-                              GestureDetector(
-                                onTap: _pickPhotos,
-                                child: Container(
-                                  width: w,
-                                  height: w,
-                                  decoration: BoxDecoration(
-                                    color: AppColors.primaryLight,
-                                    borderRadius: BorderRadius.circular(20),
-                                  ),
-                                  child: const Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Icon(Icons.add,
-                                          size: 28, color: AppColors.primary),
-                                      SizedBox(height: 6),
-                                      Text(
-                                        'Tambah foto',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w700,
-                                          color: AppColors.primary,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                          ],
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 8),
                     const Text(
                       'Maksimal 5 foto. Foto otomatis dikecilkan di bawah 1 MB.',
                       style: TextStyle(
@@ -414,45 +261,99 @@ class _CreateNewsScreenState extends State<CreateNewsScreen> {
                       ),
                     ),
                     const SizedBox(height: 18),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryLight,
-                        borderRadius: BorderRadius.circular(18),
+                    AppTextField(
+                      label: 'Judul kabar',
+                      hint: 'Contoh: Stok beras & telur baru datang',
+                      controller: _title,
+                      textInputAction: TextInputAction.next,
+                      validator: (v) {
+                        final err = Validators.required(v, field: 'Judul kabar');
+                        if (err != null) return err;
+                        if (v!.trim().length > 80) return 'Maksimal 80 karakter';
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 18),
+                    ValueListenableBuilder(
+                      valueListenable: _body,
+                      builder: (_, value, __) => _FieldHeader(
+                        label: 'Isi kabar',
+                        note: '${value.text.trim().length} / $_maxBody',
                       ),
-                      child: const Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Dibagikan ke pelanggan',
-                            style: TextStyle(
-                              fontSize: 14.5,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.primary,
-                            ),
-                          ),
-                          SizedBox(height: 4),
-                          Text(
-                            'Kabar dan foto tampil di lapakmu. Notifikasi '
-                            'dikirim ke pelanggan yang menyimpan lapak dan '
-                            'tidak membisukan kabarnya.',
-                            style: TextStyle(
-                              fontSize: 13.5,
-                              height: 1.45,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    AppTextField(
+                      hint: 'Ceritakan stok baru, promo, atau info lainnya',
+                      controller: _body,
+                      keyboardType: TextInputType.multiline,
+                      minLines: 4,
+                      maxLines: 7,
+                      validator: (v) {
+                        final err = Validators.required(v, field: 'Isi kabar');
+                        if (err != null) return err;
+                        if (v!.trim().length > _maxBody) {
+                          return 'Maksimal $_maxBody karakter';
+                        }
+                        return null;
+                      },
                     ),
                   ],
                 ),
               ),
             ),
-          ),
-        ],
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+              child: Column(
+                children: [
+                  const InfoBanner(
+                    title: 'Dibagikan ke pelanggan',
+                    text: 'Kabar dan foto tampil di lapakmu. Notifikasi '
+                        'dikirim ke pelanggan yang menyimpan lapak dan tidak '
+                        'membisukan kabarnya.',
+                  ),
+                  if (news.isNotEmpty) ...[
+                    const SizedBox(height: 16),
+                    SectionCard(
+                      title: 'Kabar sebelumnya',
+                      child: NewsRows(news: news),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
+    );
+  }
+}
+
+/// Label isian dengan keterangan kecil di kanan (jumlah foto / huruf).
+class _FieldHeader extends StatelessWidget {
+  const _FieldHeader({required this.label, required this.note});
+
+  final String label;
+  final String note;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            label,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              color: AppColors.navy,
+            ),
+          ),
+        ),
+        Text(
+          note,
+          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+        ),
+      ],
     );
   }
 }

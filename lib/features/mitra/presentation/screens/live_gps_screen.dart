@@ -8,11 +8,14 @@ import '../../../../core/lbs/location_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/app_switch.dart';
-import '../../../../core/widgets/screen_header.dart';
+import '../../../../core/widgets/elevated_form_card.dart';
+import '../../../../core/widgets/info_banner.dart';
+import '../../../../core/widgets/lalang_hero.dart';
 import '../../../../core/widgets/status_chip.dart';
 import '../../../../core/config/app_defaults.dart';
 import '../../../customer/presentation/widgets/umkm_map.dart';
 import '../../data/lapak_store.dart';
+import '../widgets/section_card.dart';
 
 class LiveGpsConfig {
   LiveGpsConfig._();
@@ -208,27 +211,76 @@ class _LiveGpsScreenState extends State<LiveGpsScreen> {
               ));
 
     return Scaffold(
-      backgroundColor: AppColors.pageBg,
-      body: Column(
-        children: [
-          const ScreenHeader(
-            showBack: true,
-            title: 'Pelacak Lokasi Keliling (Live GPS)',
-            subtitle: 'Lalang · Jangkau pelanggan di sekitar',
-            titleSize: 22,
-          ),
-          Expanded(
-            child: SafeArea(
-              top: false,
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        top: false, // hero mengisi area status bar
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              const LalangHero(
+                height: 0,
+                showBack: true,
+                title: Text('Pelacak Lokasi Keliling (Live GPS)'),
+                subtitle: 'Lalang · Jangkau pelanggan di sekitar',
+              ),
+              ElevatedFormCard(
+                padding: const EdgeInsets.all(16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(20),
+                      child: SizedBox(
+                        height: mapHeight,
+                        child: UmkmMap(
+                          controller: _map,
+                          initialCenter: initialCenter,
+                          initialZoom: 16,
+                          markers: [
+                            if (position != null)
+                              UmkmMapMarker(
+                                id: 'lapak',
+                                icon: Icons.local_shipping_outlined,
+                                position: position,
+                                label: widget.lapakName,
+                                selected: true,
+                              ),
+                          ],
+                          onMapReady: _onMapReady,
+                          onLocate: _onLocate,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      spacing: 12,
+                      children: [
+                        const Text(
+                          'Posisi Anda saat ini',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.navy,
+                          ),
+                        ),
+                        Text(
+                          position == null
+                              ? 'Belum ada posisi'
+                              : '${position.latitude.toStringAsFixed(4)}, '
+                                  '${position.longitude.toStringAsFixed(4)}',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
                     Text(
                       widget.lapakName,
                       style: const TextStyle(
-                        fontSize: 22,
+                        fontSize: 20,
                         fontWeight: FontWeight.w800,
                         color: AppColors.navy,
                       ),
@@ -261,8 +313,13 @@ class _LiveGpsScreenState extends State<LiveGpsScreen> {
                         ),
                       ),
                     ],
-                    const SizedBox(height: 20),
-
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                child: Column(
+                  children: [
                     _GpsCard(
                       state: state,
                       error: _error,
@@ -274,16 +331,7 @@ class _LiveGpsScreenState extends State<LiveGpsScreen> {
                           : null,
                     ),
                     const SizedBox(height: 16),
-
-                    // Switch bagikan lokasi
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: AppColors.border),
-                      ),
+                    SectionCard(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -301,6 +349,7 @@ class _LiveGpsScreenState extends State<LiveGpsScreen> {
                               ),
                               AppSwitch(
                                 value: _sharing,
+                                activeColor: AppColors.primary,
                                 onChanged: _onToggleSharing,
                               ),
                             ],
@@ -341,85 +390,18 @@ class _LiveGpsScreenState extends State<LiveGpsScreen> {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 24),
-
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text(
-                          'Posisi Anda saat ini',
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.navy,
-                          ),
-                        ),
-                        Text(
-                          position == null
-                              ? 'Belum ada posisi'
-                              : '${position.latitude.toStringAsFixed(4)}, '
-                                  '${position.longitude.toStringAsFixed(4)}',
-                          style: const TextStyle(
-                            fontSize: 13,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(24),
-                      child: SizedBox(
-                        height: mapHeight,
-                        child: UmkmMap(
-                          controller: _map,
-                          initialCenter: initialCenter,
-                          initialZoom: 16,
-                          markers: [
-                            if (position != null)
-                              UmkmMapMarker(
-                                id: 'lapak',
-                                icon: Icons.local_shipping_outlined,
-                                position: position,
-                                label: widget.lapakName,
-                                selected: true,
-                              ),
-                          ],
-                          onMapReady: _onMapReady,
-                          onLocate: _onLocate,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    const Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(
-                          Icons.info_outline,
-                          size: 18,
-                          color: AppColors.textSecondary,
-                        ),
-                        SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            'Pembaruan berjalan saat layar ini terbuka. '
-                            'Pembaruan di latar belakang butuh layanan khusus '
-                            'dan belum tersedia.',
-                            style: TextStyle(
-                              fontSize: 12,
-                              height: 1.4,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ),
-                      ],
+                    const SizedBox(height: 16),
+                    const InfoBanner(
+                      text: 'Pembaruan berjalan saat layar ini terbuka. '
+                          'Pembaruan di latar belakang butuh layanan khusus '
+                          'dan belum tersedia.',
                     ),
                   ],
                 ),
               ),
-            ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
