@@ -81,7 +81,8 @@ Tujuan: **ganti SEMUA data/kode dummy dengan data Supabase asli.**
 - Tautan email: `lalang://auth-callback` di HP, alamat halaman di web (`AuthService`). Deep link bawaan Flutter dimatikan agar ditangani Supabase.
 - Folder `ios/` belum pernah dibangun (butuh Mac).
 - Penandatanganan rilis lewat `android/key.properties`. Jangan membuat atau meminta kata sandi keystore.
-- Belum: SMTP sendiri (Resend/Brevo) karena email bawaan Supabase terbatas; ikon aplikasi dan favicon masih bawaan Flutter.
+- Belum: SMTP sendiri (Resend/Brevo) karena email bawaan Supabase terbatas.
+- Ikon aplikasi (Android, iOS, web) dibuat dari logo dengan `python assets/icon/buat_ikon.py`; jangan mengubah hasilnya satu per satu.
 
 ## Yang perlu dicek / dibersihkan
 - Pengaturan Supabase: **Authentication → URL Configuration → Redirect URLs** berisi `lalang://auth-callback`,
