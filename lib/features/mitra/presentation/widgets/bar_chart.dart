@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 
-/// Kartu grafik batang sederhana (batang tertinggi disorot biru penuh).
-class BarChartCard extends StatelessWidget {
-  const BarChartCard({
+/// Grafik batang sederhana (batang tertinggi disorot biru penuh).
+class BarChart extends StatelessWidget {
+  const BarChart({
     super.key,
     required this.title,
     required this.unit,
@@ -26,27 +26,21 @@ class BarChartCard extends StatelessWidget {
     final maxValue = values.isEmpty ? 1 : values.reduce(math.max);
     final highlight = values.isEmpty ? -1 : values.indexOf(maxValue);
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
+    return Column(
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.navy,
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.navy,
+                  ),
                 ),
               ),
+              const SizedBox(width: 12),
               Text(
                 unit,
                 style: const TextStyle(
@@ -58,7 +52,8 @@ class BarChartCard extends StatelessWidget {
           ),
           const SizedBox(height: 18),
           SizedBox(
-            height: 160,
+            // Batang + angka di atasnya, yang ikut membesar.
+            height: _barMaxHeight + MediaQuery.textScalerOf(context).scale(26),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
@@ -120,7 +115,6 @@ class BarChartCard extends StatelessWidget {
             ],
           ),
         ],
-      ),
     );
   }
 }

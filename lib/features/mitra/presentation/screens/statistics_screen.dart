@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/lalang_logo_mark.dart';
-import '../../../../core/widgets/screen_header.dart';
 import '../../../../core/backend/auth_service.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/elevated_form_card.dart';
+import '../../../../core/widgets/empty_state.dart';
+import '../../../../core/widgets/lalang_hero.dart';
 import '../../data/lapak_repository.dart';
-import '../../models/lapak_stats.dart';
 import '../../data/lapak_store.dart';
 import '../../models/lapak.dart';
-import '../widgets/bar_chart_card.dart';
+import '../../models/lapak_stats.dart';
+import '../widgets/bar_chart.dart';
+import '../widgets/choice_pill.dart';
+import '../widgets/lapak_picker.dart';
+import '../widgets/section_card.dart';
+import '../widgets/stat_tiles.dart';
 
 enum StatsRange {
   days7('7 Hari Terakhir', '7 hari terakhir'),
@@ -87,62 +92,11 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     if (mounted) setState(() {});
   }
 
-  Future<void> _pickLapak() async {
-    final id = await showModalBottomSheet<String>(
-      context: context,
-      backgroundColor: Colors.white,
-      barrierColor: AppColors.navy.withValues(alpha: 0.45),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: AppColors.border,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 18),
-              const Text(
-                'Pilih lapak',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.navy,
-                ),
-              ),
-              const SizedBox(height: 8),
-              for (final l in _lapaks)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.storefront_outlined,
-                      color: AppColors.primary),
-                  title: Text(
-                    l.name,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.navy,
-                    ),
-                  ),
-                  trailing: l.id == _selected?.id
-                      ? const Icon(Icons.check_circle, color: AppColors.primary)
-                      : null,
-                  onTap: () => Navigator.pop(ctx, l.id),
-                ),
-            ],
-          ),
-        ),
-      ),
+  Future<void> _pickLapak(Lapak current) async {
+    final id = await showLapakPicker(
+      context,
+      title: 'Pilih lapak',
+      currentId: current.id,
     );
     if (id != null && mounted) setState(() => _selectedId = id);
   }
@@ -150,254 +104,234 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   @override
   Widget build(BuildContext context) {
     final selected = _selected;
-    if (selected == null) {
-      return const Scaffold(
-        backgroundColor: AppColors.pageBg,
-        body: Column(
-          children: [
-            ScreenHeader(
-              title: 'Statistik Performa Usaha',
-              subtitle: 'Lalang · Lihat jangkauan usaha Anda',
-              titleSize: 24,
-            ),
-            Expanded(
-              child: Center(
-                child: Text(
-                  'Belum ada lapak untuk ditampilkan statistiknya.',
-                  style: TextStyle(color: AppColors.textSecondary),
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-    if (_statsFor != selected.id) {
+    if (selected != null && _statsFor != selected.id) {
       _statsFor = selected.id;
       _stats = null;
       final id = selected.id;
       WidgetsBinding.instance.addPostFrameCallback((_) => _loadStats(id));
     }
+
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
+            const LalangHero(
+              height: 0,
+              title: Text('Statistik Performa Usaha'),
+              subtitle: 'Lalang · Lihat jangkauan usaha Anda',
+            ),
+            if (selected == null)
+              const ElevatedFormCard(
+                child: EmptyState(
+                  icon: Icons.bar_chart,
+                  title: 'Belum ada lapak untuk ditampilkan statistiknya.',
+                ),
+              )
+            else
+              ..._content(selected),
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _content(Lapak selected) {
     final stats = _stats ?? LapakStats.zero;
     final is7 = _range == StatsRange.days7;
     final series = is7 ? stats.daily : stats.weekly;
-    final totalViews = series.fold<int>(0, (a, b) => a + b);
-    final routeClicks = is7 ? stats.routeClicks7 : stats.routeClicks30;
-    final waClicks = is7 ? stats.waClicks7 : stats.waClicks30;
+    final popular = [..._lapaks]..sort((a, b) => b.views.compareTo(a.views));
 
-    return Scaffold(
-      backgroundColor: AppColors.pageBg,
-      body: Column(
-        children: [
-          ScreenHeader(
-            title: 'Statistik Performa Usaha',
-            subtitle: 'Lalang · Lihat jangkauan usaha Anda',
-            titleSize: 24,
-            trailing: const LalangLogoMark(),
-          ),
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+    return [
+      ElevatedFormCard(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _LapakField(name: selected.name, onTap: () => _pickLapak(selected)),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
               children: [
-                if (_statsLoading) const LinearProgressIndicator(minHeight: 3),
-                if (_statsError != null)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            'Statistik gagal dimuat. $_statsError',
-                            style: const TextStyle(
-                              fontSize: 13,
-                              color: AppColors.error,
-                            ),
-                          ),
-                        ),
-                        TextButton(
-                          onPressed: () => _loadStats(selected.id),
-                          child: const Text('Coba lagi'),
-                        ),
-                      ],
-                    ),
+                for (final r in StatsRange.values)
+                  ChoicePill(
+                    label: r.label,
+                    selected: r == _range,
+                    onTap: () => setState(() => _range = r),
                   ),
-
-                // Pilih lapak
-                Material(
-                  color: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20),
-                    side: const BorderSide(color: AppColors.border),
-                  ),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(20),
-                    onTap: _pickLapak,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 18,
-                        vertical: 18,
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.storefront_outlined,
-                              color: AppColors.primary),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              selected.name,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.navy,
-                              ),
-                            ),
-                          ),
-                          const Icon(Icons.keyboard_arrow_down,
-                              color: AppColors.textSecondary),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-
-                // Periode
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    PopupMenuButton<StatsRange>(
-                      onSelected: (r) => setState(() => _range = r),
-                      itemBuilder: (_) => [
-                        for (final r in StatsRange.values)
-                          PopupMenuItem(value: r, child: Text(r.label)),
-                      ],
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 9,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.primaryLight,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.calendar_month_outlined,
-                                size: 18, color: AppColors.primary),
-                            const SizedBox(width: 8),
-                            Text(
-                              _range.label,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.primary,
-                              ),
-                            ),
-                            const Icon(Icons.keyboard_arrow_down,
-                                size: 18, color: AppColors.primary),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-
-                BarChartCard(
-                  title: is7 ? 'Profil dilihat per hari' : 'Profil dilihat per minggu',
-                  unit: 'Kunjungan',
-                  labels: is7 ? stats.dailyLabels : stats.weeklyLabels,
-                  values: series,
-                ),
-                const SizedBox(height: 14),
-
-                _StatCard(
-                  icon: Icons.visibility_outlined,
-                  label: 'Total Profil Dilihat',
-                  value: totalViews,
-                ),
-                const SizedBox(height: 12),
-                _StatCard(
-                  icon: Icons.alt_route,
-                  label: 'Permintaan Rute Navigasi',
-                  value: routeClicks,
-                ),
-                const SizedBox(height: 12),
-                _StatCard(
-                  icon: Icons.chat_bubble_outline,
-                  label: 'Interaksi Chat WhatsApp',
-                  value: waClicks,
-                ),
-                const SizedBox(height: 16),
-                Center(
-                  child: Text(
-                    'Total interaksi untuk ${_range.footerLabel}',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ),
               ],
             ),
+            const SizedBox(height: 20),
+            if (_statsLoading)
+              const Padding(
+                padding: EdgeInsets.only(bottom: 12),
+                child: LinearProgressIndicator(minHeight: 3),
+              ),
+            if (_statsError != null)
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Statistik gagal dimuat. $_statsError',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: AppColors.error,
+                      ),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => _loadStats(selected.id),
+                    child: const Text('Coba lagi'),
+                  ),
+                ],
+              ),
+            BarChart(
+              title:
+                  is7 ? 'Profil dilihat per hari' : 'Profil dilihat per minggu',
+              unit: 'Kunjungan',
+              labels: is7 ? stats.dailyLabels : stats.weeklyLabels,
+              values: series,
+            ),
+          ],
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        child: Column(
+          children: [
+            StatTiles(
+              views: series.fold(0, (a, b) => a + b),
+              routeClicks: is7 ? stats.routeClicks7 : stats.routeClicks30,
+              waClicks: is7 ? stats.waClicks7 : stats.waClicks30,
+              labels: const [
+                'Total Profil Dilihat',
+                'Permintaan Rute Navigasi',
+                'Interaksi Chat WhatsApp',
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'Total interaksi untuk ${_range.footerLabel}',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppColors.textSecondary,
+              ),
+            ),
+            if (popular.length > 1) ...[
+              const SizedBox(height: 16),
+              SectionCard(
+                title: 'Lapak terpopuler',
+                subtitle: '7 hari terakhir',
+                child: Column(
+                  children: [
+                    for (final (i, l) in popular.indexed)
+                      _PopularRow(rank: i + 1, lapak: l),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    ];
+  }
+}
+
+/// Kolom pilihan lapak yang membuka sheet.
+class _LapakField extends StatelessWidget {
+  const _LapakField({required this.name, required this.onTap});
+
+  final String name;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.fieldFill,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: AppColors.border),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              const Icon(Icons.storefront_outlined, color: AppColors.primary),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  name,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.navy,
+                  ),
+                ),
+              ),
+              const Icon(Icons.keyboard_arrow_down,
+                  color: AppColors.textSecondary),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
 }
 
-class _StatCard extends StatelessWidget {
-  const _StatCard({
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
+/// Peringkat lapak menurut jumlah dilihat.
+class _PopularRow extends StatelessWidget {
+  const _PopularRow({required this.rank, required this.lapak});
 
-  final IconData icon;
-  final String label;
-  final int value;
+  final int rank;
+  final Lapak lapak;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: AppColors.border),
-      ),
+    final first = rank == 1;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
-          Container(
-            width: 50,
-            height: 50,
-            decoration: BoxDecoration(
-              color: AppColors.primaryLight,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Icon(icon, color: AppColors.primary),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
+          CircleAvatar(
+            radius: 18,
+            backgroundColor: first ? AppColors.primary : AppColors.primaryLight,
+            foregroundColor: first ? Colors.white : AppColors.primary,
             child: Text(
-              label,
-              style: const TextStyle(
-                fontSize: 14.5,
-                fontWeight: FontWeight.w600,
-                color: AppColors.navy,
-              ),
+              '$rank',
+              textScaler: TextScaler.noScaling,
+              style: const TextStyle(fontWeight: FontWeight.w700),
             ),
           ),
-          Text(
-            '$value',
-            style: const TextStyle(
-              fontSize: 34,
-              fontWeight: FontWeight.w800,
-              color: AppColors.primary,
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  lapak.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.navy,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '${lapak.views} Dilihat · ${lapak.waClicks} Klik WA',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
             ),
           ),
         ],
