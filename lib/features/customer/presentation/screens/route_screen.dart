@@ -6,11 +6,14 @@ import '../../../../core/lbs/location_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/utils/routing_service.dart';
-import '../../../../core/widgets/screen_header.dart';
+import '../../../../core/widgets/circle_icon_button.dart';
+import '../../../../core/widgets/secondary_button.dart';
 import '../../../../core/config/app_defaults.dart';
 import '../../../../core/session/profile_store.dart';
 import '../../data/umkm_repository.dart';
 import '../../models/umkm.dart';
+import '../widgets/map_sheet_view.dart';
+import '../widgets/open_status_chip.dart';
 import '../widgets/umkm_map.dart';
 
 /// Rute dari lokasi pengguna ke lapak di peta sungguhan. Jalur dihitung lewat
@@ -136,7 +139,8 @@ class _RouteScreenState extends State<RouteScreen> {
     _map.fitCamera(
       CameraFit.bounds(
         bounds: LatLngBounds.fromPoints(points),
-        padding: const EdgeInsets.all(56),
+        // Ruang untuk label pin di atas, tombol peta, dan panel di bawah.
+        padding: const EdgeInsets.fromLTRB(84, 84, 72, 60 + MapSheetView.overlap),
         maxZoom: 17,
       ),
     );
@@ -164,281 +168,214 @@ class _RouteScreenState extends State<RouteScreen> {
     final distance =
         result == null ? '' : Formatters.meters(result.distanceMeters.round());
 
+    final top = MediaQuery.paddingOf(context).top;
+
     return Scaffold(
       backgroundColor: Colors.white,
-      body: Column(
-        children: [
-          ScreenHeader(
-            showBack: true,
-            title: 'Rute',
-            subtitle: 'Menuju ${umkm.name}',
-            trailing: Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: AppColors.primaryLight,
-                borderRadius: BorderRadius.circular(14),
+      body: MapSheetView(
+        sheetFraction: 0.56,
+        map: UmkmMap(
+          controller: _map,
+          initialCenter: _origin ?? dest ?? _initialCenter,
+          userPosition: _origin,
+          markers: [
+            if (dest != null)
+              UmkmMapMarker(
+                id: 'dest',
+                icon: umkm.category.icon,
+                iconUrl: umkm.category.iconUrl,
+                position: dest,
+                label: umkm.name,
+                selected: true,
               ),
-              child: const Icon(Icons.pin_drop_outlined,
-                  color: AppColors.primary),
-            ),
+          ],
+          routePoints: result?.points ?? const [],
+          onMapReady: _onMapReady,
+          onLocate: () {
+            final r = _result;
+            if (r != null) _fit(r.points);
+          },
+          controlsTop: top + 16,
+          bottomInset: MapSheetView.overlap,
+        ),
+        top: Padding(
+          padding: EdgeInsets.fromLTRB(16, top + 16, 72, 0),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: CircleIconButton.back(context),
           ),
-          Expanded(
-            flex: 9,
-            child: UmkmMap(
-              controller: _map,
-              initialCenter: _origin ?? dest ?? _initialCenter,
-              initialZoom: 15,
-              userPosition: _origin,
-              markers: [
-                if (dest != null)
-                  UmkmMapMarker(
-                    id: 'dest',
-                    icon: umkm.category.icon,
-                    iconUrl: umkm.category.iconUrl,
-                    position: dest,
-                    label: umkm.name,
-                    selected: true,
+        ),
+        children: [
+          if (_error != null) ...[
+            Text(
+              _error!,
+              style: const TextStyle(
+                fontSize: 14,
+                height: 1.5,
+                color: AppColors.error,
+              ),
+            ),
+            if (_dest != null)
+              TextButton(onPressed: _init, child: const Text('Coba Lagi')),
+          ] else
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _loading ? 'Menghitung…' : '$minutes menit',
+                        style: const TextStyle(
+                          fontSize: 26,
+                          height: 1.2,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.navy,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        _loading
+                            ? 'Mencari jalur terbaik'
+                            : '$distance '
+                                '${result?.isFallback ?? false ? 'garis lurus' : 'melalui jalan'}'
+                                ' · ${_mode.chip}',
+                        style: const TextStyle(
+                          fontSize: 13.5,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                OpenStatusChip(umkm),
+              ],
+            ),
+          const SizedBox(height: 16),
+
+          // Pilihan moda
+          Container(
+            padding: const EdgeInsets.all(4),
+            decoration: ShapeDecoration(
+              color: AppColors.fieldFill,
+              shape: const StadiumBorder(
+                side: BorderSide(color: AppColors.border),
+              ),
+            ),
+            child: Row(
+              children: [
+                for (final m in TravelMode.values)
+                  Expanded(
+                    child: _ModeTab(
+                      mode: m,
+                      selected: m == _mode,
+                      onTap: () => _setMode(m),
+                    ),
                   ),
               ],
-              routePoints: result?.points ?? const [],
-              onMapReady: _onMapReady,
-              onLocate: () {
-                final r = _result;
-                if (r != null) _fit(r.points);
-              },
             ),
           ),
-          Expanded(
-            flex: 11,
-            child: SafeArea(
-              top: false,
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Pilihan moda
-                    Container(
-                      padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF3F6FB),
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                      child: Row(
-                        children: [
-                          for (final m in TravelMode.values)
-                            Expanded(
-                              child: _ModeTab(
-                                mode: m,
-                                selected: m == _mode,
-                                onTap: () => _setMode(m),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 18),
-                    if (_error != null) ...[
-                      Text(
-                        _error!,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          height: 1.5,
-                          color: AppColors.error,
-                        ),
-                      ),
-                      if (_dest != null)
-                        TextButton(
-                          onPressed: _init,
-                          child: const Text('Coba Lagi'),
-                        ),
-                    ] else
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  alignment: Alignment.centerLeft,
-                                  child: Text(
-                                    _loading ? 'Menghitung…' : '$minutes menit',
-                                    style: const TextStyle(
-                                      fontSize: 38,
-                                      height: 1.1,
-                                      fontWeight: FontWeight.w800,
-                                      color: AppColors.navy,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  _loading
-                                      ? 'Mencari jalur terbaik'
-                                      : (result?.isFallback ?? false)
-                                          ? '$distance garis lurus'
-                                          : '$distance melalui jalan',
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    color: AppColors.textSecondary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 8,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.primaryLight,
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: Text(
-                              _mode.chip,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.primary,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    const SizedBox(height: 16),
+          const SizedBox(height: 16),
 
-                    // Asal & tujuan
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF3F7FC),
-                        borderRadius: BorderRadius.circular(22),
-                        border: Border.all(color: AppColors.border),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Padding(
-                                padding: EdgeInsets.only(top: 6, left: 4),
-                                child: Icon(Icons.circle,
-                                    size: 10, color: AppColors.primary),
-                              ),
-                              const SizedBox(width: 16),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Text(
-                                      'Lokasi kamu',
-                                      style: TextStyle(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w800,
-                                        color: AppColors.navy,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      _origin == null
-                                          ? (_loading
-                                              ? 'Mencari lokasi…'
-                                              : 'Belum tersedia')
-                                          : '${_origin!.latitude.toStringAsFixed(4)}, '
-                                                  '${_origin!.longitude.toStringAsFixed(4)} · titik awal pelanggan',
-                                      style: const TextStyle(
-                                        fontSize: 12.5,
-                                        color: AppColors.textSecondary,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 18),
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Icon(Icons.location_on_outlined,
-                                  size: 22, color: AppColors.primary),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      umkm.name,
-                                      style: const TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w800,
-                                        color: AppColors.navy,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      umkm.address ?? 'Alamat belum tersedia',
-                                      style: const TextStyle(
-                                        fontSize: 12.5,
-                                        color: AppColors.textSecondary,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    Text(
-                      (result?.isFallback ?? false)
-                          ? 'Rute jalan belum bisa dimuat, jadi ditampilkan '
-                              'garis lurus. Periksa koneksi internet lalu coba '
-                              'ganti moda perjalanan.'
-                          : 'Rute dihitung dari data OpenStreetMap; waktu '
-                              'tempuh hanyalah perkiraan.',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        height: 1.4,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 56,
-                      child: OutlinedButton(
-                        onPressed: () => Navigator.pop(context),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.primary,
-                          side: const BorderSide(color: AppColors.border),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          textStyle: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        child: const Text('Kembali ke hasil scan'),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+          // Asal & tujuan
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: AppColors.fieldFill,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: AppColors.border),
             ),
+            child: Column(
+              children: [
+                _PlaceRow(
+                  icon: const Icon(Icons.circle,
+                      size: 14, color: AppColors.primary),
+                  title: 'Lokasi kamu',
+                  subtitle: _origin == null
+                      ? (_loading ? 'Mencari lokasi…' : 'Belum tersedia')
+                      : '${_origin!.latitude.toStringAsFixed(4)}, '
+                          '${_origin!.longitude.toStringAsFixed(4)} · titik awal pelanggan',
+                ),
+                const SizedBox(height: 16),
+                _PlaceRow(
+                  icon: const Icon(Icons.location_on_outlined,
+                      size: 22, color: AppColors.accentOrange),
+                  title: umkm.name,
+                  subtitle: umkm.address ?? 'Alamat belum tersedia',
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            (result?.isFallback ?? false)
+                ? 'Rute jalan belum bisa dimuat, jadi ditampilkan '
+                    'garis lurus. Periksa koneksi internet lalu coba '
+                    'ganti moda perjalanan.'
+                : 'Rute dihitung dari data OpenStreetMap; waktu '
+                    'tempuh hanyalah perkiraan.',
+            style: const TextStyle(
+              fontSize: 12,
+              height: 1.4,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 14),
+          SecondaryButton(
+            label: 'Kembali ke hasil scan',
+            height: 52,
+            onPressed: () => Navigator.pop(context),
           ),
         ],
       ),
+    );
+  }
+}
+
+class _PlaceRow extends StatelessWidget {
+  const _PlaceRow({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+  });
+
+  final Widget icon;
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(width: 24, height: 22, child: Center(child: icon)),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.navy,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                subtitle,
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -456,7 +393,7 @@ class _ModeTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? AppColors.primary : AppColors.textSecondary;
+    final color = selected ? Colors.white : AppColors.textSecondary;
 
     return GestureDetector(
       onTap: onTap,
@@ -465,8 +402,8 @@ class _ModeTab extends StatelessWidget {
         duration: const Duration(milliseconds: 180),
         height: 46,
         decoration: BoxDecoration(
-          color: selected ? AppColors.primaryLight : Colors.transparent,
-          borderRadius: BorderRadius.circular(14),
+          color: selected ? AppColors.primary : Colors.transparent,
+          borderRadius: BorderRadius.circular(23),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,

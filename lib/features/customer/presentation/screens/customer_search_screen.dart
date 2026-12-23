@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/circle_icon_button.dart';
 import '../../../../core/backend/auth_service.dart';
 import '../../../../core/lbs/location_service.dart';
 import '../../../../core/session/session_store.dart';
@@ -149,7 +150,7 @@ class _CustomerSearchScreenState extends State<CustomerSearchScreen> {
   }
 
   OutlineInputBorder _border([double width = 1]) => OutlineInputBorder(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(28),
         borderSide: BorderSide(color: AppColors.primary, width: width),
       );
 
@@ -161,14 +162,11 @@ class _CustomerSearchScreenState extends State<CustomerSearchScreen> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(8, 12, 20, 12),
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
               child: Row(
                 children: [
-                  IconButton(
-                    onPressed: () => Navigator.maybePop(context),
-                    icon: const Icon(Icons.arrow_back_ios_new, size: 20),
-                    color: AppColors.navy,
-                  ),
+                  CircleIconButton.back(context, flat: true),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: TextField(
                       controller: _controller,
@@ -185,8 +183,8 @@ class _CustomerSearchScreenState extends State<CustomerSearchScreen> {
                         prefixIcon:
                             const Icon(Icons.search, color: AppColors.primary),
                         filled: true,
-                        fillColor: AppColors.primaryLight.withValues(alpha: 0.5),
-                        contentPadding: const EdgeInsets.symmetric(vertical: 16),
+                        fillColor: AppColors.fieldFill,
+                        contentPadding: const EdgeInsets.symmetric(vertical: 14),
                         border: _border(),
                         enabledBorder: _border(),
                         focusedBorder: _border(1.5),
@@ -196,6 +194,7 @@ class _CustomerSearchScreenState extends State<CustomerSearchScreen> {
                 ],
               ),
             ),
+            const Divider(height: 1, color: AppColors.border),
             Expanded(
               child: _query.isEmpty
                   ? _buildHistory()
@@ -234,20 +233,21 @@ class _CustomerSearchScreenState extends State<CustomerSearchScreen> {
     }
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 8, 12, 24),
+      padding: const EdgeInsets.fromLTRB(24, 10, 24, 24),
       children: [
         const Padding(
           padding: EdgeInsets.symmetric(vertical: 10),
           child: Text(
             'Pencarian Terakhir',
             style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textSecondary,
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: AppColors.navy,
             ),
           ),
         ),
-        for (final h in List<String>.of(_history))
+        for (final (i, h) in List<String>.of(_history).indexed) ...[
+          if (i > 0) const Divider(height: 1, color: AppColors.border),
           InkWell(
             onTap: () => _useHistory(h),
             borderRadius: BorderRadius.circular(12),
@@ -256,7 +256,7 @@ class _CustomerSearchScreenState extends State<CustomerSearchScreen> {
               child: Row(
                 children: [
                   const Icon(Icons.history,
-                      size: 24, color: AppColors.textSecondary),
+                      size: 20, color: AppColors.textSecondary),
                   const SizedBox(width: 16),
                   Expanded(
                     child: Text(
@@ -268,14 +268,16 @@ class _CustomerSearchScreenState extends State<CustomerSearchScreen> {
                     ),
                   ),
                   IconButton(
+                    tooltip: 'Hapus',
                     onPressed: () => _deleteHistory(h),
                     icon: const Icon(Icons.close,
-                        size: 22, color: AppColors.textSecondary),
+                        size: 20, color: AppColors.textSecondary),
                   ),
                 ],
               ),
             ),
           ),
+        ],
       ],
     );
   }
@@ -296,7 +298,7 @@ class _CustomerSearchScreenState extends State<CustomerSearchScreen> {
     }
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
       children: [
         for (final u in results)
           Padding(

@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/screen_header.dart';
+import '../../../../core/widgets/circle_icon_button.dart';
+import '../../../../core/widgets/lalang_hero.dart';
 import '../../../../core/backend/auth_service.dart';
 import '../../../../core/lbs/location_service.dart';
 import '../../data/umkm_repository.dart';
 import '../../models/home_category.dart';
 import '../../models/umkm.dart';
 import '../widgets/umkm_card.dart';
+import 'customer_search_screen.dart';
 import 'detail_lapak_screen.dart';
 
 /// Daftar lengkap satu kelompok (Toko / UMKM / Jasa), dibuka dari tombol
@@ -96,21 +98,29 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
     final hasChips = category.categories.length > 1;
 
     return Scaffold(
-      backgroundColor: AppColors.pageBg,
+      backgroundColor: Colors.white,
       body: Column(
         children: [
-          ScreenHeader(
+          LalangHero(
+            height: 0,
             showBack: true,
-            title: category.title,
+            title: Text(category.title),
             subtitle: 'Lalang · ${category.subtitle}',
+            trailing: CircleIconButton(
+              icon: Icons.search,
+              tooltip: 'Cari',
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const CustomerSearchScreen()),
+              ),
+            ),
           ),
           if (hasChips)
-            Container(
+            SizedBox(
               width: double.infinity,
-              color: Colors.white,
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
                 child: Row(
                   children: [
                     _FilterChip(
@@ -244,7 +254,7 @@ class _FilterChip extends StatelessWidget {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
         decoration: BoxDecoration(
-          color: selected ? AppColors.primary : Colors.white,
+          color: selected ? AppColors.primary : AppColors.fieldFill,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: selected ? AppColors.primary : AppColors.border,

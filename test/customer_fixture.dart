@@ -1,0 +1,182 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../lib/core/lbs/location_service.dart';
+import '../lib/features/customer/data/category_store.dart';
+import '../lib/features/customer/data/umkm_repository.dart';
+import '../lib/features/customer/models/scan_params.dart';
+import '../lib/features/customer/models/umkm.dart';
+
+/// Server tiruan berisi beberapa lapak, untuk tes layar pelanggan.
+const _lat = -2.8528, _lon = 118.8032;
+
+const _categories = [
+  ('c1', 'Toko Kelontong', 'toko'),
+  ('c2', 'Kopi', 'umkm'),
+  ('c3', 'Makanan & Minuman', 'umkm'),
+  ('c4', 'Servis Elektronik', 'jasa'),
+  ('c5', 'Tambal Ban', 'jasa'),
+];
+
+Map<String, dynamic> _lapak(
+        int i, String name, int cat, bool open, int meters) =>
+    {
+      'id': 'l$i',
+      'name': name,
+      'category_id': _categories[cat].$1,
+      'category_name': _categories[cat].$2,
+      'grp': _categories[cat].$3,
+      'distance_m': meters,
+      'avg_rating': 4.8,
+      'review_count': 24,
+      'is_open': open,
+      'price_min': 10000,
+      'price_max': 35000,
+      'address': 'Jl. Poros Tapalang Barat No. 14, Dusun Dungkait',
+      'description': 'Menyajikan kopi susu gula aren, teh tarik, serta kue '
+          'tradisional khas Mamuju yang dibuat segar setiap pagi.',
+      'lat': _lat + i * 0.001,
+      'lon': _lon + (i.isEven ? 0.002 : -0.002),
+      'hours': [
+        for (var d = 0; d < 7; d++)
+          {
+            'day': d,
+            'active': d != 6,
+            'open_time': '07:00:00',
+            'close_time': '21:30:00',
+          },
+      ],
+      'photos': <Object>[],
+    };
+
+final _lapaks = [
+  _lapak(1, 'Toko Sembako Amanah Dungkait', 0, true, 53),
+  _lapak(2, 'Kios Berkah', 0, false, 140),
+  _lapak(3, 'Kopi & Kue Pesisir', 1, true, 180),
+  _lapak(4, 'Tenun & Oleh-oleh', 2, false, 420),
+  _lapak(5, 'Bengkel Motor Mandiri', 4, true, 2100),
+];
+
+http.Response _reply(http.Request request) {
+  final path = request.url.path;
+  Object body = const <Object>[];
+  if (path.endsWith('/categories')) {
+    body = [
+      for (final (id, name, grp) in _categories)
+        {'id': id, 'name': name, 'grp': grp, 'icon_path': null},
+    ];
+  } else if (path.endsWith('/nearby_lapak')) {
+    body = _lapaks;
+  } else if (path.endsWith('/lapak')) {
+    final id = request.url.queryParameters['id'];
+    body = [for (final l in _lapaks) if (id == 'eq.${l['id']}') l];
+  } else if (path.endsWith('/lapak_ratings')) {
+    body = [
+      {'avg_rating': 4.8, 'review_count': 24},
+    ];
+  } else if (path.endsWith('/reviews')) {
+    body = [
+      {
+        'id': 'r1',
+        'lapak_id': 'l3',
+        'user_id': 'u1',
+        'author_name': 'Rina Oktavia',
+        'rating': 5,
+        'body': 'Kopinya pas manisnya dan pelayanannya ramah.',
+        'hidden': false,
+        'created_at': '2026-12-01T00:00:00+00:00',
+      },
+    ];
+  } else if (path.endsWith('/lapak_news')) {
+    body = [
+      {
+        'id': 'n1',
+        'lapak_id': 'l3',
+        'title': 'Kue cucur hangat dan jalangkote baru matang!',
+        'body': 'isi',
+        'created_at': '2026-12-01T00:00:00+00:00',
+        'lapak': {'name': 'Kopi & Kue Pesisir'},
+        'photos': <Object>[],
+      },
+    ];
+  }
+  return http.Response.bytes(
+    utf8.encode(jsonEncode(body)),
+    200,
+    headers: {'content-type': 'application/json; charset=utf-8'},
+    request: request,
+  );
+}
+
+class _MemoryStorage extends GotrueAsyncStorage {
+  final _data = <String, String>{};
+
+  @override
+  Future<String?> getItem({required String key}) async => _data[key];
+
+  @override
+  Future<void> setItem({required String key, required String value}) async =>
+      _data[key] = value;
+
+  @override
+  Future<void> removeItem({required String key}) async => _data.remove(key);
+}
+
+/// Huruf bawaan tes selebar kotak; Roboto membuat ukuran teks realistis.
+Future<void> loadRoboto() async {
+  final dir = '${Platform.environment['FLUTTER_ROOT']}'
+      '/bin/cache/artifacts/material_fonts';
+  final loader = FontLoader('Roboto');
+  for (final weight in ['regular', 'medium', 'bold', 'black']) {
+    final bytes = File('$dir/roboto-$weight.ttf').readAsBytesSync();
+    loader.addFont(Future.value(ByteData.sublistView(bytes)));
+  }
+  await loader.load();
+}
+
+/// Panggil sekali di `setUpAll`. Mengembalikan lapak dan pengaturan scan.
+Future<(List<Umkm>, ScanParams)> startFakeServer() async {
+  // Penyimpanan ubin flutter_map menanyakan folder cache perangkat.
+  final cache = Directory.systemTemp.createTempSync('lalang_tes').path;
+  TestWidgetsFlutterBinding.ensureInitialized()
+      .defaultBinaryMessenger
+      .setMockMethodCallHandler(
+        const MethodChannel('plugins.flutter.io/path_provider'),
+        (_) async => cache,
+      );
+  await Supabase.initialize(
+    url: 'https://contoh.supabase.co',
+    publishableKey: 'kunci-tes',
+    httpClient: MockClient((r) async => _reply(r)),
+    authOptions: FlutterAuthClientOptions(
+      localStorage: const EmptyLocalStorage(),
+      pkceAsyncStorage: _MemoryStorage(),
+      detectSessionInUri: false,
+      autoRefreshToken: false,
+    ),
+  );
+  LocationStore.instance.update(UserLocation(
+    latitude: _lat,
+    longitude: _lon,
+    accuracyMeters: 0,
+    timestamp: DateTime(2026),
+    isManual: true, // tanpa GPS
+  ));
+  final list =
+      await UmkmRepository.nearby(lat: _lat, lon: _lon, radiusM: 2000);
+  return (
+    list,
+    ScanParams(
+      radiusMeters: 2000,
+      categories: CategoryStore.instance.all,
+      userLat: _lat,
+      userLon: _lon,
+    ),
+  );
+}
