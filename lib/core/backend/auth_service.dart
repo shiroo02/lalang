@@ -22,6 +22,29 @@ class AuthService {
 
   static SupabaseClient get _c => Backend.client;
 
+  /// Tujuan tautan email di HP. Harus terdaftar di AndroidManifest.xml,
+  /// Info.plist, dan Redirect URLs Supabase.
+  static const String mobileRedirect = 'lalang://auth-callback';
+
+  /// Web: alamat aplikasi ini tanpa `?...` dan `#...`.
+  static String get _redirectTo =>
+      kIsWeb ? Uri.base.resolve('.').toString() : mobileRedirect;
+
+  static bool _formBusy = false;
+
+  /// `true` selama masuk/daftar lewat formulir, yang menavigasi sendiri.
+  /// Dipakai untuk membedakannya dari sesi yang datang lewat tautan email.
+  static bool get isFormBusy => _formBusy;
+
+  static Future<T> _fromForm<T>(Future<T> Function() action) async {
+    _formBusy = true;
+    try {
+      return await action();
+    } finally {
+      _formBusy = false;
+    }
+  }
+
   static Session? get currentSession => _c.auth.currentSession;
 
   static Future<RemoteProfile> fetchProfile(String userId) async {
@@ -36,15 +59,16 @@ class AuthService {
   static Future<RemoteProfile> signIn({
     required String email,
     required String password,
-  }) async {
-    final res = await _c.auth.signInWithPassword(
-      email: email.trim(),
-      password: password,
-    );
-    final user = res.user;
-    if (user == null) throw const AuthFailure('Gagal masuk. Coba lagi.');
-    return fetchProfile(user.id);
-  }
+  }) =>
+      _fromForm(() async {
+        final res = await _c.auth.signInWithPassword(
+          email: email.trim(),
+          password: password,
+        );
+        final user = res.user;
+        if (user == null) throw const AuthFailure('Gagal masuk. Coba lagi.');
+        return fetchProfile(user.id);
+      });
 
   /// [role]: 'customer' atau 'mitra'. Server menolak/mengabaikan nilai lain
   /// (peran admin tidak pernah bisa dipilih dari aplikasi).
@@ -54,29 +78,34 @@ class AuthService {
     required String fullName,
     required String role,
     String? whatsapp,
-  }) async {
-    final res = await _c.auth.signUp(
-      email: email.trim(),
-      password: password,
-      data: {
-        'full_name': fullName.trim(),
-        'role': role,
-        if (whatsapp != null && whatsapp.isNotEmpty) 'whatsapp': whatsapp,
-      },
-    );
-    final user = res.user;
-    if (user == null) throw const AuthFailure('Pendaftaran gagal. Coba lagi.');
+  }) =>
+      _fromForm(() async {
+        final res = await _c.auth.signUp(
+          email: email.trim(),
+          password: password,
+          emailRedirectTo: _redirectTo,
+          data: {
+            'full_name': fullName.trim(),
+            'role': role,
+            if (whatsapp != null && whatsapp.isNotEmpty) 'whatsapp': whatsapp,
+          },
+        );
+        final user = res.user;
+        if (user == null) {
+          throw const AuthFailure('Pendaftaran gagal. Coba lagi.');
+        }
 
-    // Tanpa sesi = Supabase meminta konfirmasi email dulu.
-    if (res.session == null) return (SignUpOutcome.needsEmailConfirmation, null);
-    return (SignUpOutcome.signedIn, await fetchProfile(user.id));
-  }
+        // Tanpa sesi = Supabase meminta konfirmasi email dulu.
+        if (res.session == null) {
+          return (SignUpOutcome.needsEmailConfirmation, null);
+        }
+        return (SignUpOutcome.signedIn, await fetchProfile(user.id));
+      });
 
   static Future<void> signOut() => _c.auth.signOut();
 
-  // Web: tautan email kembali ke alamat aplikasi ini. Mobile: Site URL Supabase.
-  static Future<void> sendPasswordReset(String email) => _c.auth
-      .resetPasswordForEmail(email.trim(), redirectTo: kIsWeb ? Uri.base.origin : null);
+  static Future<void> sendPasswordReset(String email) =>
+      _c.auth.resetPasswordForEmail(email.trim(), redirectTo: _redirectTo);
 
   /// Sandi baru dari tautan reset (sesi pemulihan aktif). `null` = berhasil.
   static Future<String?> setNewPassword(String next) async {
@@ -117,6 +146,10 @@ class AuthService {
       final m = error.message.toLowerCase();
       if (m.contains('invalid login credentials')) {
         return 'Email atau kata sandi salah.';
+      }
+      if (m.contains('email link')) {
+        return 'Tautan email tidak berlaku atau sudah kedaluwarsa. Minta '
+            'tautan baru.';
       }
       if (m.contains('email not confirmed')) {
         return 'Email belum dikonfirmasi. Cek kotak masuk emailmu.';

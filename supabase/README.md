@@ -109,6 +109,17 @@ Bila rute gagal atau kuota habis, aplikasi menampilkan garis lurus.
 > Simpan di `env.json` atau GitHub Secrets (tidak di Git), pakai kunci khusus
 > Lalang dengan kuota gratis, dan batasi domainnya bila penyedia mendukung.
 
+## 6a. Tautan email (reset sandi & konfirmasi)
+**Authentication → URL Configuration**:
+- **Site URL**: `https://shiroo02.github.io/lalang/`
+- **Redirect URLs** (tambahkan semua):
+  - `lalang://auth-callback` (aplikasi HP)
+  - `https://shiroo02.github.io/lalang/` (web)
+  - `http://localhost:*/**` (uji di Chrome)
+
+Tautan yang tidak terdaftar akan dialihkan Supabase ke Site URL. Buka tautan di
+perangkat (dan browser) yang sama dengan tempat memintanya.
+
 ## 7. Menyetujui lapak
 Lapak baru selalu berstatus *menunggu verifikasi*. Masuk sebagai admin, buka
 **Verifikasi**, lalu setujui atau tolak dengan alasan. Jangan mengubah status
