@@ -4,67 +4,23 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../lib/core/backend/auth_service.dart';
 import '../lib/core/backend/remote_profile.dart';
 import '../lib/features/auth/auth_resolver.dart';
-import '../lib/features/auth/models/user_role.dart';
 
 void main() {
-  group('Akun admin (peran dari server) selalu ke dashboard admin', () {
-    test('apa pun peran yang dipilih', () {
-      for (final chosen in UserRole.values) {
-        expect(
-          AuthResolver.resolve(serverRole: 'admin', chosenRole: chosen),
-          AuthDestination.admin,
-        );
-      }
-    });
-  });
-
-  group('Pelanggan & mitra tidak pernah ke admin', () {
-    test('peran yang cocok → ke peran itu', () {
-      expect(
-        AuthResolver.resolve(serverRole: 'customer', chosenRole: UserRole.customer),
-        AuthDestination.customer,
-      );
-      expect(
-        AuthResolver.resolve(serverRole: 'mitra', chosenRole: UserRole.provider),
-        AuthDestination.provider,
-      );
-    });
-
-    test('salah pilih peran → ditolak (bukan admin)', () {
-      expect(
-        AuthResolver.resolve(serverRole: 'customer', chosenRole: UserRole.provider),
-        AuthDestination.roleMismatch,
-      );
-      expect(
-        AuthResolver.resolve(serverRole: 'mitra', chosenRole: UserRole.customer),
-        AuthDestination.roleMismatch,
-      );
-    });
-
-    test('peran tak dikenal / berbeda huruf tidak pernah jadi admin', () {
-      for (final role in ['', 'ADMIN', 'Admin', 'superadmin', 'root', ' admin']) {
-        for (final chosen in UserRole.values) {
-          expect(
-            AuthResolver.resolve(serverRole: role, chosenRole: chosen),
-            isNot(AuthDestination.admin),
-            reason: 'role "$role"',
-          );
-        }
-        expect(
-          AuthResolver.destinationFor(role),
-          isNot(AuthDestination.admin),
-          reason: 'pemulihan sesi role "$role"',
-        );
-      }
-    });
-  });
-
-  group('Pemulihan sesi mengikuti peran server', () {
-    test('admin, mitra, pelanggan, dan peran tak dikenal', () {
+  group('Tujuan setelah masuk mengikuti peran server', () {
+    test('admin, mitra, dan pelanggan', () {
       expect(AuthResolver.destinationFor('admin'), AuthDestination.admin);
       expect(AuthResolver.destinationFor('mitra'), AuthDestination.provider);
       expect(AuthResolver.destinationFor('customer'), AuthDestination.customer);
-      expect(AuthResolver.destinationFor('aneh'), AuthDestination.customer);
+    });
+
+    test('peran tak dikenal / berbeda huruf menjadi pelanggan, bukan admin', () {
+      for (final role in ['', 'ADMIN', 'Admin', 'superadmin', 'root', ' admin']) {
+        expect(
+          AuthResolver.destinationFor(role),
+          AuthDestination.customer,
+          reason: 'role "$role"',
+        );
+      }
     });
   });
 

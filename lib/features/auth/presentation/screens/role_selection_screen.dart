@@ -33,7 +33,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
   void _onLogin() {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => LoginScreen(role: _selectedRole)),
+      MaterialPageRoute(builder: (_) => const LoginScreen()),
     );
   }
 

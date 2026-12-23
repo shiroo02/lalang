@@ -69,7 +69,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   void _onLogin() {
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (_) => LoginScreen(role: widget.role)),
+      MaterialPageRoute(builder: (_) => const LoginScreen()),
     );
   }
 

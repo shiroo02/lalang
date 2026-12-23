@@ -17,7 +17,8 @@ Backend: Supabase (Auth, Postgres + PostGIS, RLS, Storage). Pengembang: Adit (ma
 1. Di aplikasi hanya boleh kunci `anon`/publishable. **Jangan pernah memakai atau menaruh `service_role`** di aplikasi, Git, atau perintah.
 2. `env.json` harus ada di `.gitignore`. Contoh isi: `env.example.json`.
 3. Peran dan status akun datang dari server (`profiles.role`), tidak dari input pengguna atau kode aplikasi.
-   Peran tak dikenal tidak pernah menjadi admin. Admin selalu ke dashboard admin; customer/mitra yang salah peran ditolak lalu sign-out.
+   Peran tak dikenal tidak pernah menjadi admin. Pengguna masuk tanpa memilih peran; tujuan = `AuthResolver.destinationFor(profile.role)`: admin → dashboard admin,
+   mitra → aplikasi mitra, lainnya → pelanggan. Peran hanya dipilih saat mendaftar (pelanggan/mitra).
 4. Akun admin tidak bisa dibuat dari aplikasi, hanya lewat `supabase/admin_buat.sql`.
 5. Ekspor admin tidak boleh memuat nomor WhatsApp, alamat lengkap, atau kata sandi.
 6. Hapus akun lewat Supabase **Authentication → Users** (atau RPC `admin_delete_user`), jangan lewat tabel `profiles` (membuat akun yatim).

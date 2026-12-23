@@ -76,7 +76,6 @@ class AppNavigator {
         LapakStore.instance.load(); // lapak milik akun ini dari server
         return const MitraShell();
       case AuthDestination.customer:
-      case AuthDestination.roleMismatch:
         SessionStore.instance.signIn();
         FavoritesStore.instance.load(); // favorit milik akun ini dari server
         NotificationsStore.instance.load();
@@ -85,21 +84,11 @@ class AppNavigator {
     }
   }
 
-  static String _mismatchMessage(String serverRole) {
-    return serverRole == 'mitra'
-        ? 'Akun ini terdaftar sebagai Penyedia UMKM/Jasa. Kembali ke layar '
-            'awal dan pilih peran Penyedia.'
-        : 'Akun ini terdaftar sebagai Pelanggan. Kembali ke layar awal dan '
-            'pilih peran Pelanggan.';
-  }
-
   /// Satu-satunya jalur "Masuk". Mengembalikan `null` jika berhasil, atau
-  /// pesan kesalahan. Tujuan ditentukan peran dari SERVER: akun admin selalu ke
-  /// dashboard admin apa pun peran yang dipilih; akun lain tidak pernah ke
-  /// admin (lihat [AuthResolver]).
+  /// pesan kesalahan. Tujuan ditentukan peran dari SERVER; pengguna tidak
+  /// memilih peran saat masuk (lihat [AuthResolver]).
   static Future<String?> signIn(
     BuildContext context, {
-    required UserRole chosenRole,
     required String email,
     required String password,
   }) async {
@@ -114,16 +103,8 @@ class AppNavigator {
             : 'Akunmu sedang dibatasi: $reason';
       }
 
-      final dest = AuthResolver.resolve(
-        serverRole: profile.role,
-        chosenRole: chosenRole,
-      );
-      if (dest == AuthDestination.roleMismatch) {
-        await AuthService.signOut();
-        return _mismatchMessage(profile.role);
-      }
-
       if (!context.mounted) return null;
+      final dest = AuthResolver.destinationFor(profile.role);
       _replaceAll(context, openSession(profile, dest));
       return null;
     } catch (e) {
@@ -180,7 +161,7 @@ class AppNavigator {
     _replaceAll(context, const CustomerShell());
   }
 
-  /// Keluar: tutup sesi di server, kembali ke Pilih Peran.
+  /// Keluar: tutup sesi di server, kembali ke layar awal.
   static Future<void> signOut(BuildContext context) async {
     // Status lokal lebih dulu agar pendengar sesi tidak menavigasi dua kali.
     SessionStore.instance.signOut();
@@ -195,7 +176,7 @@ class AppNavigator {
   }
 
   /// Sesi berakhir dari sisi server (token kedaluwarsa / keluar di tempat
-  /// lain): kembalikan ke Pilih Peran.
+  /// lain): kembalikan ke layar awal.
   static void handleRemoteSignOut() {
     if (!SessionStore.instance.isLoggedIn) return;
     SessionStore.instance.signOut();
@@ -210,9 +191,7 @@ class AppNavigator {
   static void openLogin(BuildContext context) {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => const LoginScreen(role: UserRole.customer),
-      ),
+      MaterialPageRoute(builder: (_) => const LoginScreen()),
     );
   }
 

@@ -93,9 +93,7 @@ class _MitraRegisterScreenState extends State<MitraRegisterScreen> {
   void _onLogin() {
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(
-        builder: (_) => const LoginScreen(role: UserRole.provider),
-      ),
+      MaterialPageRoute(builder: (_) => const LoginScreen()),
     );
   }
 

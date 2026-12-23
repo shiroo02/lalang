@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 
-/// Ikon + nama aplikasi (header kecil di layar autentikasi).
+/// Ikon + nama aplikasi berwarna putih, untuk di atas `LalangHero`.
 class LalangBrand extends StatelessWidget {
   const LalangBrand({super.key});
 
@@ -12,21 +12,22 @@ class LalangBrand extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          width: 44,
-          height: 44,
+          width: 40,
+          height: 40,
           decoration: BoxDecoration(
-            color: const Color.fromARGB(255, 0, 102, 255),
-            borderRadius: BorderRadius.circular(14),
+            color: Colors.white.withValues(alpha: 0.15),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
           ),
-          child: const Icon(Icons.pin_drop_outlined, color: Colors.white),
+          child: const Icon(Icons.location_on, color: AppColors.accentOrange),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 10),
         const Text(
           'Lalang',
           style: TextStyle(
-            fontSize: 26,
+            fontSize: 20,
             fontWeight: FontWeight.w800,
-            color: AppColors.navy,
+            color: Colors.white,
           ),
         ),
       ],

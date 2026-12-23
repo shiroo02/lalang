@@ -7,19 +7,14 @@ import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/lalang_brand.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../app/app_navigator.dart';
-import '../../models/user_role.dart';
 import '../widgets/auth_link_row.dart';
 import '../widgets/forgot_password_sheet.dart';
-import '../../../mitra/presentation/screens/mitra_register_screen.dart';
+import '../widgets/register_role_sheet.dart';
 import '../../../support/presentation/screens/privacy_policy_screen.dart';
 import '../../../support/presentation/screens/terms_screen.dart';
-import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key, this.role = UserRole.customer});
-
-  /// Peran yang dipilih di layar Pilih Peran (menentukan tujuan setelah masuk).
-  final UserRole role;
+  const LoginScreen({super.key});
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -43,11 +38,9 @@ class _LoginScreenState extends State<LoginScreen> {
     if (_loading || !(_formKey.currentState?.validate() ?? false)) return;
     setState(() => _loading = true);
 
-    // Peran dibaca dari akun di server. Akun admin otomatis ke dashboard
-    // admin, apa pun peran yang dipilih.
+    // Layar tujuan mengikuti peran akun di server.
     final error = await AppNavigator.signIn(
       context,
-      chosenRole: widget.role,
       email: _emailController.text,
       password: _passwordController.text,
     );
@@ -63,14 +56,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   void _onForgotPassword() => ForgotPasswordSheet.show(context);
 
-  // Peran sudah diketahui (dari Pilih Peran / mode tamu), jadi langsung ke
-  // form daftar yang sesuai. pushReplacement agar tumpukan tidak menumpuk.
-  void _onRegister() {
-    final Widget next = widget.role == UserRole.provider
-        ? const MitraRegisterScreen()
-        : RegisterScreen(role: widget.role);
-    Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => next));
-  }
+  void _onRegister() => showRegisterRoleSheet(context, replace: true);
 
   InlineSpan _link(String text, Widget screen) => WidgetSpan(
         alignment: PlaceholderAlignment.baseline,
