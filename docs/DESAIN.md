@@ -28,7 +28,7 @@ Font: Inter (dari tema). Radius: kartu dan sheet 28, isian 16, tombol pil.
 | `SecondaryButton` | Tombol pil bergaris tepi, pendamping tombol utama. |
 | `AppTextField` | Isian dengan label di atas dan `prefixIcon` biru. |
 | `AppSheet` | Isi bottom sheet (pegangan, judul, X). Buka dengan `AppSheet.show(context, const SheetKu())`. |
-| `LalangBrand` | Logo putih, hanya di atas latar biru. |
+| `LalangBrand` | Logo di kotak putih + nama putih, hanya di atas latar biru. |
 
 Kerangka layar:
 
@@ -46,5 +46,8 @@ Scaffold(
   ),
 )
 ```
+
+Peta hias (`LalangHero(showMap: true)`) bergerak terus; matikan dengan `animate: false`. Di tes, nyalakan
+`disableAnimations` (contoh: `test/auth_flow_test.dart`) agar `pumpAndSettle` bisa selesai.
 
 "Daftar" selalu lewat `showRegisterRoleSheet(context)`; dari layar Masuk pakai `replace: true`.

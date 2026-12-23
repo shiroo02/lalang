@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -8,7 +10,7 @@ import 'lalang_brand.dart';
 /// Hero biru bertepi gelombang di puncak layar (termasuk area status bar).
 /// [title] otomatis putih tebal. [height] adalah tinggi minimum: hero memanjang
 /// bila teks diperbesar pengguna.
-class LalangHero extends StatelessWidget {
+class LalangHero extends StatefulWidget {
   const LalangHero({
     super.key,
     required this.title,
@@ -16,6 +18,7 @@ class LalangHero extends StatelessWidget {
     this.height = 220,
     this.showBack = false,
     this.showMap = false,
+    this.animate = true,
   });
 
   final Widget title;
@@ -26,8 +29,51 @@ class LalangHero extends StatelessWidget {
   /// Peta hias dengan pin, chip usaha, dan chip lokasi (hero besar).
   final bool showMap;
 
+  /// Gerak halus pada peta hias. Tetap mati bila pengguna mematikan animasi di
+  /// perangkatnya, dan tidak berpengaruh tanpa [showMap].
+  final bool animate;
+
+  @override
+  State<LalangHero> createState() => _LalangHeroState();
+}
+
+class _LalangHeroState extends State<LalangHero>
+    with SingleTickerProviderStateMixin {
+  late final _controller =
+      AnimationController(vsync: this, duration: const Duration(seconds: 6));
+
+  void _syncAnimation() {
+    final run = widget.animate &&
+        widget.showMap &&
+        !MediaQuery.disableAnimationsOf(context);
+    if (run && !_controller.isAnimating) {
+      _controller.repeat();
+    } else if (!run) {
+      _controller.value = 0; // sekaligus menghentikan
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncAnimation();
+  }
+
+  @override
+  void didUpdateWidget(LalangHero oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _syncAnimation();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
+    final LalangHero(:title, :subtitle, :height, :showBack, :showMap) = widget;
     final top = MediaQuery.paddingOf(context).top;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -69,7 +115,10 @@ class LalangHero extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (showMap) const ExcludeSemantics(child: _HeroMap()),
+                  if (showMap)
+                    ExcludeSemantics(
+                      child: RepaintBoundary(child: _HeroMap(_controller)),
+                    ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
                     child: Column(
@@ -87,7 +136,7 @@ class LalangHero extends StatelessWidget {
                         if (subtitle != null) ...[
                           const SizedBox(height: 6),
                           Text(
-                            subtitle!,
+                            subtitle,
                             style: const TextStyle(
                               fontSize: 14,
                               height: 1.4,
@@ -133,52 +182,76 @@ class _PlaceChip extends StatelessWidget {
 
 /// Peta hias: blok, jalan putus-putus, pin, dan chip usaha.
 class _HeroMap extends StatelessWidget {
-  const _HeroMap();
+  const _HeroMap(this.animation);
 
-  static Widget _pin(double x, double y, Color color, double size) => Align(
+  final Animation<double> animation;
+
+  /// Melayang naik-turun [distance] px; [phase] 0–1 membedakan iramanya.
+  Widget _float(double phase, double distance, Widget child) => AnimatedBuilder(
+        animation: animation,
+        builder: (_, child) => Transform.translate(
+          offset: Offset(
+            0,
+            distance * math.sin(2 * math.pi * (animation.value + phase)),
+          ),
+          child: child,
+        ),
+        child: child,
+      );
+
+  Widget _pin(double x, double y, Color color, double size, double phase) =>
+      Align(
         alignment: Alignment(x, y),
-        child: CircleAvatar(
-          radius: size * 0.75,
-          backgroundColor: color.withValues(alpha: 0.25),
-          child: Icon(Icons.location_on, color: color, size: size),
+        child: _float(
+          phase,
+          4,
+          CircleAvatar(
+            radius: size * 0.75,
+            backgroundColor: color.withValues(alpha: 0.25),
+            child: Icon(Icons.location_on, color: color, size: size),
+          ),
         ),
       );
 
-  static Widget _chip(double x, double y, double angle, IconData icon,
-          Color color, String label) =>
+  Widget _chip(double x, double y, double angle, IconData icon,
+          Color color, String label, double phase) =>
       Align(
         alignment: Alignment(x, y),
-        child: Transform.rotate(
-          angle: angle,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-            decoration: ShapeDecoration(
-              color: Colors.white,
-              shape: const StadiumBorder(),
-              shadows: [
-                BoxShadow(
-                  color: AppColors.navy.withValues(alpha: 0.2),
-                  blurRadius: 8,
-                  offset: const Offset(0, 3),
-                ),
-              ],
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, size: 15, color: color),
-                const SizedBox(width: 6),
-                Text(
-                  label,
-                  // Hiasan: ukurannya tidak ikut membesar agar peta tetap muat.
-                  textScaler: TextScaler.noScaling,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.navy,
+        child: _float(
+          phase,
+          3,
+          Transform.rotate(
+            angle: angle,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+              decoration: ShapeDecoration(
+                color: Colors.white,
+                shape: const StadiumBorder(),
+                shadows: [
+                  BoxShadow(
+                    color: AppColors.navy.withValues(alpha: 0.2),
+                    blurRadius: 8,
+                    offset: const Offset(0, 3),
                   ),
-                ),
-              ],
+                ],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 15, color: color),
+                  const SizedBox(width: 6),
+                  Text(
+                    label,
+                    // Hiasan: ukurannya tidak ikut membesar agar peta tetap muat.
+                    textScaler: TextScaler.noScaling,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.navy,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -189,20 +262,20 @@ class _HeroMap extends StatelessWidget {
     return SizedBox(
       height: 140,
       child: CustomPaint(
-        painter: const _MapPainter(),
+        painter: _MapPainter(animation),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Stack(
             children: [
-              _pin(-0.65, 0.75, AppColors.accentOrange, 24),
-              _pin(0.1, -0.7, Colors.white, 16),
-              _pin(0.62, 0.42, Colors.white, 20),
+              _pin(-0.65, 0.75, AppColors.accentOrange, 24, 0),
+              _pin(0.1, -0.7, Colors.white, 16, 0.35),
+              _pin(0.62, 0.42, Colors.white, 20, 0.7),
               _chip(-1, -0.6, -0.05, Icons.storefront_outlined,
-                  AppColors.primary, 'Warung'),
+                  AppColors.primary, 'Warung', 0.5),
               _chip(0.95, -0.75, 0.04, Icons.build_outlined,
-                  AppColors.accentOrange, 'Bengkel'),
+                  AppColors.accentOrange, 'Bengkel', 0.15),
               _chip(-0.12, 0.85, -0.02, Icons.handyman_outlined,
-                  AppColors.primary, 'Jasa'),
+                  AppColors.primary, 'Jasa', 0.8),
             ],
           ),
         ),
@@ -255,7 +328,9 @@ class _HeroPainter extends CustomPainter {
 }
 
 class _MapPainter extends CustomPainter {
-  const _MapPainter();
+  _MapPainter(this.animation) : super(repaint: animation);
+
+  final Animation<double> animation;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -279,14 +354,16 @@ class _MapPainter extends CustomPainter {
     canvas.drawPath(road, _stroke(0.25, 12));
     final dash = _stroke(0.6, 2);
     for (final metric in road.computeMetrics()) {
-      for (var d = 0.0; d < metric.length; d += 14) {
-        canvas.drawPath(metric.extractPath(d, d + 8), dash);
+      // 5 langkah garis (5 × 14 px) per putaran, jadi sambungannya mulus.
+      for (var d = animation.value * 70 % 14 - 14; d < metric.length; d += 14) {
+        if (d + 8 <= 0) continue;
+        canvas.drawPath(metric.extractPath(math.max(0, d), d + 8), dash);
       }
     }
   }
 
   @override
-  bool shouldRepaint(_MapPainter old) => false;
+  bool shouldRepaint(_MapPainter old) => old.animation != animation;
 }
 
 class _WaveClipper extends CustomClipper<Path> {

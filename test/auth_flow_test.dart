@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../lib/core/widgets/lalang_hero.dart';
 import '../lib/features/auth/presentation/screens/login_screen.dart';
 import '../lib/features/auth/presentation/screens/register_screen.dart';
 import '../lib/features/auth/presentation/screens/reset_password_screen.dart';
@@ -17,6 +18,32 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
 }
 
 void main() {
+  // Animasi hero berulang terus: tanpa ini pumpAndSettle tidak pernah selesai.
+  final dispatcher =
+      TestWidgetsFlutterBinding.ensureInitialized().platformDispatcher;
+  setUp(() => dispatcher.accessibilityFeaturesTestValue =
+      const FakeAccessibilityFeatures(disableAnimations: true));
+  tearDown(dispatcher.clearAccessibilityFeaturesTestValue);
+
+  testWidgets('animasi hero mengikuti animate dan pengaturan perangkat',
+      (tester) async {
+    Future<bool> runs({required bool animate, required bool disabled}) async {
+      dispatcher.accessibilityFeaturesTestValue =
+          FakeAccessibilityFeatures(disableAnimations: disabled);
+      await tester.pumpWidget(MaterialApp(
+        home: LalangHero(
+            title: const Text('Uji'), showMap: true, animate: animate),
+      ));
+      await tester.pump(const Duration(seconds: 1));
+      return tester.hasRunningAnimations;
+    }
+
+    expect(await runs(animate: true, disabled: false), isTrue);
+    expect(await runs(animate: true, disabled: true), isFalse);
+    expect(await runs(animate: true, disabled: false), isTrue);
+    expect(await runs(animate: false, disabled: false), isFalse);
+  });
+
   testWidgets('Masuk → Daftar sekarang → Pelanggan (pilihan bawaan)',
       (tester) async {
     await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
