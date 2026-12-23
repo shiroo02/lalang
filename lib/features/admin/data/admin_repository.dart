@@ -45,4 +45,25 @@ class AdminRepository {
   static Future<void> resolveReport(String id, bool hide, String note) =>
       _c.rpc<void>('admin_resolve_report',
           params: {'p_report': id, 'p_hide': hide, 'p_note': note});
+
+  static Future<List<AdminUser>> users() async {
+    final rows = await _c
+        .from('profiles')
+        .select('id, full_name, email, role, status, restriction_reason')
+        .inFilter('role', ['customer', 'mitra'])
+        .order('created_at', ascending: false);
+    return rows.map(AdminUser.fromRow).toList();
+  }
+
+  static Future<void> setRestricted(
+          String id, bool restricted, String reason) =>
+      _c.rpc<void>('admin_set_restricted', params: {
+        'p_user': id,
+        'p_restricted': restricted,
+        'p_reason': reason,
+      });
+
+  static Future<void> deleteUser(String id, String reason) =>
+      _c.rpc<void>('admin_delete_user',
+          params: {'p_user': id, 'p_reason': reason});
 }

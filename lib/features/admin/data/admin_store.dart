@@ -13,17 +13,14 @@ class AdminStore extends ChangeNotifier {
   AdminStore({
     List<LapakSubmission> submissions = const [],
     List<ContentReport> reports = const [],
+    List<AdminUser> users = const [],
   })  : _submissions = submissions,
-        _reports = reports {
+        _reports = reports,
+        _users = users {
     _seed();
   }
 
   static final AdminStore instance = AdminStore();
-
-  // Jumlah yang tidak ditampilkan satu per satu (data contoh).
-  static const int _baseCustomers = 1062;
-  static const int _baseMitra = 186;
-  static const int _baseRestricted = 8;
 
   static const List<String> infoTypes = [
     'Panduan', 'Artikel', 'Pengumuman', 'Kebijakan', 'Bantuan',
@@ -33,60 +30,15 @@ class AdminStore extends ChangeNotifier {
 
   List<LapakSubmission> _submissions;
   List<ContentReport> _reports;
-  final List<AdminUser> _users = [];
+  List<AdminUser> _users;
   final List<InfoItem> _infos = [];
   final List<CategoryItem> _categories = [];
   final List<ActivityEntry> _activity = [];
 
-  int _deletedCustomers = 0;
-  int _deletedMitra = 0;
-  int _seedRestricted = 0;
   int _seq = 100;
   String? _focusSubmissionId;
 
   void _seed() {
-    _users.addAll(const [
-      AdminUser(
-        id: 'u-ranif',
-        name: 'Ranif Selamat',
-        email: 'ranif@email.com',
-        kind: AccountKind.mitra,
-      ),
-      AdminUser(
-        id: 'u-dina',
-        name: 'Dina Putri',
-        email: 'dina@email.com',
-        kind: AccountKind.customer,
-      ),
-      AdminUser(
-        id: 'u-rina',
-        name: 'Rina Wati',
-        email: 'rina@email.com',
-        kind: AccountKind.mitra,
-      ),
-      AdminUser(
-        id: 'u-fajar',
-        name: 'Fajar Adi',
-        email: 'fajar@email.com',
-        kind: AccountKind.customer,
-        restricted: true,
-        restrictionReason: 'Berulang kali mengirim ulasan spam.',
-      ),
-      AdminUser(
-        id: 'u-dewi',
-        name: 'Dewi Utami',
-        email: 'dewi@email.com',
-        kind: AccountKind.mitra,
-      ),
-      AdminUser(
-        id: 'u-dimas',
-        name: 'Dimas Putra',
-        email: 'dimas@email.com',
-        kind: AccountKind.mitra,
-      ),
-    ]);
-    _seedRestricted = _users.where((u) => u.restricted).length;
-
     _infos.addAll(const [
       InfoItem(
         id: 'i1',
@@ -175,13 +127,16 @@ class AdminStore extends ChangeNotifier {
     try {
       late List<LapakSubmission> submissions;
       late List<ContentReport> reports;
+      late List<AdminUser> users;
       await Future.wait([
         AdminRepository.submissions().then((v) => submissions = v),
         AdminRepository.reports().then((v) => reports = v),
+        AdminRepository.users().then((v) => users = v),
       ]);
       if (epoch != _epoch) return; // akun berganti atau ada muatan lebih baru
       _submissions = submissions;
       _reports = reports;
+      _users = users;
       _loaded = true;
     } catch (e) {
       if (epoch != _epoch) return;
@@ -214,6 +169,7 @@ class AdminStore extends ChangeNotifier {
     _epoch++;
     _submissions = const [];
     _reports = const [];
+    _users = const [];
     _loaded = false;
     _loading = false;
     _error = null;
@@ -342,54 +298,28 @@ class AdminStore extends ChangeNotifier {
 
   List<AdminUser> get users => List.unmodifiable(_users);
 
-  int get totalCustomers => _baseCustomers - _deletedCustomers;
-  int get totalMitra => _baseMitra - _deletedMitra;
+  int get totalCustomers =>
+      _users.where((u) => u.kind == AccountKind.customer).length;
+  int get totalMitra =>
+      _users.where((u) => u.kind == AccountKind.mitra).length;
   int get totalUsers => totalCustomers + totalMitra;
-
-  int get restrictedCount =>
-      _baseRestricted +
-      (_users.where((u) => u.restricted).length - _seedRestricted);
+  int get restrictedCount => _users.where((u) => u.restricted).length;
 
   int get activeCount => totalUsers - restrictedCount;
 
   List<LapakSubmission> lapaksOf(AdminUser user) {
-    final list = _submissions.where((s) => s.ownerName == user.name).toList();
+    final list = _submissions.where((s) => s.ownerId == user.id).toList();
     list.sort((a, b) => b.submittedAt.compareTo(a.submittedAt));
     return list;
   }
 
   /// Menghapus akun beserta lapaknya secara PERMANEN (tidak bisa diurungkan).
-  /// TODO: implement backend — panggil RPC `admin_delete_user(p_user, p_reason)`.
-  bool deleteUser(String id) {
-    final i = _users.indexWhere((u) => u.id == id);
-    if (i == -1) return false;
+  Future<String?> deleteUser(String id, String reason) =>
+      _run(() => AdminRepository.deleteUser(id, reason.trim()));
 
-    final u = _users[i];
-    _users.removeAt(i);
-    _submissions.removeWhere((s) => s.ownerName == u.name);
-    if (u.kind == AccountKind.mitra) {
-      _deletedMitra++;
-    } else {
-      _deletedCustomers++;
-    }
-    log('Akun ${u.name} (${u.kindLabel.toLowerCase()}) dihapus permanen.');
-    notifyListeners();
-    return true;
-  }
-
-  void setRestricted(String id, {required bool restricted, String? reason}) {
-    final i = _users.indexWhere((u) => u.id == id);
-    if (i == -1) return;
-    final u = _users[i];
-    _users[i] = u.copyWith(
-      restricted: restricted,
-      restrictionReason: reason?.trim(),
-    );
-    log(restricted
-        ? 'Akun ${u.name} dibatasi.'
-        : 'Akses akun ${u.name} dipulihkan.');
-    notifyListeners();
-  }
+  Future<String?> setRestricted(String id,
+          {required bool restricted, String reason = ''}) =>
+      _run(() => AdminRepository.setRestricted(id, restricted, reason.trim()));
 
   // ----------------------------------------------------------------- informasi
 

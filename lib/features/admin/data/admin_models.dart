@@ -164,6 +164,16 @@ class AdminUser {
     this.restrictionReason,
   });
 
+  /// Baris `profiles` (akun admin tidak pernah dimuat ke daftar ini).
+  factory AdminUser.fromRow(Map<String, dynamic> r) => AdminUser(
+        id: r['id'] as String,
+        name: r['full_name'] as String? ?? '-',
+        email: r['email'] as String? ?? '-',
+        kind: r['role'] == 'mitra' ? AccountKind.mitra : AccountKind.customer,
+        restricted: r['status'] == 'restricted',
+        restrictionReason: r['restriction_reason'] as String?,
+      );
+
   final String id;
   final String name;
   final String email;
@@ -172,19 +182,6 @@ class AdminUser {
   final String? restrictionReason;
 
   String get kindLabel => kind == AccountKind.mitra ? 'Mitra' : 'Pelanggan';
-
-  AdminUser copyWith({bool? restricted, String? restrictionReason}) {
-    return AdminUser(
-      id: id,
-      name: name,
-      email: email,
-      kind: kind,
-      restricted: restricted ?? this.restricted,
-      restrictionReason: restricted == false
-          ? null
-          : (restrictionReason ?? this.restrictionReason),
-    );
-  }
 }
 
 class InfoItem {

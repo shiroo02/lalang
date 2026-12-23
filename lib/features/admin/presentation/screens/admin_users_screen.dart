@@ -9,8 +9,8 @@ import '../../data/admin_models.dart';
 import '../../data/admin_store.dart';
 import '../widgets/admin_widgets.dart';
 
-/// Pengguna & Mitra: cari, filter, lihat detail, batasi / pulihkan akses.
-/// Akun tidak pernah dihapus permanen.
+/// Pengguna & Mitra: cari, filter, lihat detail, batasi / pulihkan akses,
+/// atau hapus akun secara permanen.
 class AdminUsersScreen extends StatefulWidget {
   const AdminUsersScreen({super.key});
 
@@ -72,8 +72,10 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
     );
     if (!ok || !mounted) return;
 
-    // TODO: implement backend — simpan pembatasan & alasan (riwayat audit).
-    _store.setRestricted(u.id, restricted: true, reason: _reason.text);
+    final error = await _store.setRestricted(u.id,
+        restricted: true, reason: _reason.text);
+    if (!mounted) return;
+    if (error != null) return _snack(error);
     _reason.clear();
     setState(() => _reasonError = false);
     _snack('Akun ${u.name} dibatasi');
@@ -147,8 +149,9 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
     }
     if (!await _confirmByTyping(u) || !mounted) return;
 
-    // TODO: implement backend — RPC admin_delete_user(p_user, p_reason).
-    _store.deleteUser(u.id);
+    final error = await _store.deleteUser(u.id, _reason.text);
+    if (!mounted) return;
+    if (error != null) return _snack(error);
     _reason.clear();
     setState(() {
       _reasonError = false;
@@ -167,8 +170,9 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
     );
     if (!ok || !mounted) return;
 
-    // TODO: implement backend
-    _store.setRestricted(u.id, restricted: false);
+    final error = await _store.setRestricted(u.id, restricted: false);
+    if (!mounted) return;
+    if (error != null) return _snack(error);
     _snack('Akses ${u.name} dipulihkan');
   }
 
@@ -213,7 +217,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
               labels: [
                 'Semua (${AdminFormat.number(_store.totalUsers)})',
                 'Pelanggan (${AdminFormat.number(_store.totalCustomers)})',
-                'Mitra (${_store.totalMitra})',
+                'Mitra (${AdminFormat.number(_store.totalMitra)})',
               ],
               selected: _kind,
               onChanged: (i) => setState(() => _kind = i),
