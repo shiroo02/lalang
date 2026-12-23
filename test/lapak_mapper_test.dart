@@ -20,8 +20,8 @@ void main() {
         'whatsapp': '081234567890',
         'price_min': 5000,
         'price_max': 50000,
-        'lat': -6.8915,
-        'lon': 107.6107,
+        'lat': -2.852855,
+        'lon': 118.803236,
         'hours': [
           {'day': 1, 'active': true, 'open_time': '06:00:00', 'close_time': '17:30:00'},
           {'day': 7, 'active': false, 'open_time': '06:00:00', 'close_time': '11:00:00'},
@@ -42,7 +42,7 @@ void main() {
       expect(l.status, LapakStatus.approved);
       expect(l.isOpen, isTrue);
       expect(l.priceMin, 5000);
-      expect(l.latitude, closeTo(-6.8915, 1e-9));
+      expect(l.latitude, closeTo(-2.852855, 1e-9));
       expect(l.photoPaths, ['u/l/a.jpg', 'u/l/b.jpg']); // urut position
     });
 

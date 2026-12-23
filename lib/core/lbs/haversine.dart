@@ -25,7 +25,7 @@ double _toRadians(double degrees) => degrees * math.pi / 180.0;
 /// -90..90, atau lon di luar -180..180).
 ///
 /// ```dart
-/// final km = calculateHaversineDistance(-6.8915, 107.6107, -6.8890, 107.6116);
+/// final km = calculateHaversineDistance(-2.8529, 118.8032, -2.8504, 118.8041);
 /// // 0.3 → sekitar 300 m
 /// ```
 double calculateHaversineDistance(

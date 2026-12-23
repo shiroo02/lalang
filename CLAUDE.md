@@ -70,7 +70,7 @@ Tujuan: **ganti SEMUA data/kode dummy dengan data Supabase asli.**
   (`SupportContent.adminWhatsApp/adminEmail`).
 
 ### Rincian 5B
-- Titik pusat Tapalang Barat untuk `DEFAULT_LAT/LON/PLACE`: **tanyakan koordinatnya ke Adit, jangan menebak.**
+- Titik pusat (dari Adit): `DEFAULT_LAT=-2.852855`, `DEFAULT_LON=118.803236`, `DEFAULT_PLACE="Tapalang Barat, Mamuju"`. Sudah menjadi nilai bawaan.
 - Pilih penyedia peta (tile) dan rute produksi (OSM publik dan OSRM demo tidak untuk produksi).
 - Domain asli untuk tautan bagikan (`AppLinks.baseUrl`).
 - SMTP sendiri (Resend/Brevo): email bawaan Supabase terbatas.

@@ -47,6 +47,8 @@ Admin **tidak bisa** dibuat dari aplikasi (sengaja, demi keamanan).
 2. Salin `env.example.json` menjadi `env.json`, isi:
    - `SUPABASE_URL` → **Project Settings → API** (Project URL)
    - `SUPABASE_ANON_KEY` → kunci **anon** (atau **publishable**) — bukan `service_role`!
+   - `DEFAULT_LAT`, `DEFAULT_LON`, `DEFAULT_PLACE` → titik awal peta (bawaan:
+     `-2.852855`, `118.803236`, `Tapalang Barat, Mamuju`)
 3. Pastikan `env.json` tetap ada di `.gitignore` (sudah).
 4. Jalankan:
    - Terminal: `flutter run -d chrome --dart-define-from-file=env.json`
