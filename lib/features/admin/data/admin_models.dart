@@ -184,6 +184,8 @@ class AdminUser {
   String get kindLabel => kind == AccountKind.mitra ? 'Mitra' : 'Pelanggan';
 }
 
+String _capitalize(String s) => s[0].toUpperCase() + s.substring(1);
+
 class InfoItem {
   const InfoItem({
     required this.id,
@@ -194,7 +196,16 @@ class InfoItem {
     this.published = false,
   });
 
-  final String id;
+  factory InfoItem.fromRow(Map<String, dynamic> r) => InfoItem(
+        id: r['id'] as String,
+        title: r['title'] as String,
+        type: _capitalize(r['kind'] as String),
+        audience: _capitalize(r['audience'] as String),
+        body: r['body'] as String,
+        published: r['published'] as bool,
+      );
+
+  final String id; // kosong = belum tersimpan
   final String title;
   final String type; // Panduan | Artikel | Pengumuman | Kebijakan | Bantuan
   final String audience; // Semua | Pelanggan | Mitra
@@ -210,21 +221,27 @@ class CategoryItem {
     required this.name,
     required this.group,
     this.active = true,
+    this.sortOrder = 0,
+    this.iconPath,
   });
+
+  factory CategoryItem.fromRow(Map<String, dynamic> r) => CategoryItem(
+        id: r['id'] as String,
+        name: r['name'] as String,
+        group: groupLabel(r['grp'] as String),
+        active: r['active'] as bool,
+        sortOrder: r['sort_order'] as int,
+        iconPath: r['icon_path'] as String?,
+      );
 
   final String id;
   final String name;
   final String group; // Toko | UMKM | Jasa
   final bool active;
+  final int sortOrder;
 
-  CategoryItem copyWith({String? name, String? group, bool? active}) {
-    return CategoryItem(
-      id: id,
-      name: name ?? this.name,
-      group: group ?? this.group,
-      active: active ?? this.active,
-    );
-  }
+  /// Path di bucket `category-icons`; null = ikon bawaan.
+  final String? iconPath;
 }
 
 class ActivityEntry {

@@ -58,29 +58,4 @@ void main() {
     expect(store.allReports.length, 3);
   });
 
-  final store = AdminStore.instance;
-
-  group('Hapus informasi', () {
-    test('hapus lalu urungkan mengembalikan ke posisi semula', () {
-      final titles = [for (final i in store.infos) i.title];
-      final target = store.infos[2];
-
-      final removed = store.deleteInfo(target.id)!;
-      expect(store.infos.any((i) => i.id == target.id), isFalse);
-
-      store.restoreInfo(removed.$1, removed.$2);
-      expect([for (final i in store.infos) i.title], titles);
-    });
-
-    test('id tidak dikenal diabaikan; hitungan draf/terbit ikut berubah', () {
-      expect(store.deleteInfo('tidak-ada'), isNull);
-
-      final drafts = store.draftCount;
-      final draft = store.infos.firstWhere((i) => !i.published);
-      final removed = store.deleteInfo(draft.id)!;
-      expect(store.draftCount, drafts - 1);
-      store.restoreInfo(removed.$1, removed.$2);
-      expect(store.draftCount, drafts);
-    });
-  });
 }

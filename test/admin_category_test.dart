@@ -1,51 +1,65 @@
-import 'package:flutter_test/flutter_test.dart';
+import 'dart:math';
+import 'dart:typed_data';
 
+import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
+
+import '../lib/core/utils/photo_picker.dart';
+import '../lib/features/admin/data/admin_models.dart';
 import '../lib/features/admin/data/admin_store.dart';
 
 void main() {
-  final store = AdminStore.instance;
+  test('baris kategori & informasi → label tampilan', () {
+    final c = CategoryItem.fromRow({
+      'id': 'c1',
+      'name': 'Kopi',
+      'grp': 'umkm',
+      'active': false,
+      'sort_order': 2,
+      'icon_path': null,
+    });
+    final i = InfoItem.fromRow({
+      'id': 'i1',
+      'title': 'Panduan',
+      'kind': 'panduan',
+      'audience': 'mitra',
+      'body': '',
+      'published': true,
+    });
+    expect(c.group, 'UMKM');
+    // Label harus ada di pilihan dropdown, kalau tidak layar edit galat.
+    expect(AdminStore.categoryGroups, contains(c.group));
+    expect(AdminStore.infoTypes, contains(i.type));
+    expect(AdminStore.audiences, contains(i.audience));
 
-  test('tambah kategori dengan kelompok lalu hapus', () {
-    final before = store.categories.length;
-
-    expect(store.addCategory('Tukang Las', 'Jasa'), isTrue);
-    expect(store.categories.length, before + 1);
-    expect(store.categories.last.group, 'Jasa');
-
-    final added = store.categories.last;
-    final removed = store.deleteCategory(added.id);
-    expect(removed, isNotNull);
-    expect(removed!.$1.name, 'Tukang Las');
-    expect(store.categories.length, before);
+    final store = AdminStore(categories: [c], infos: [i]);
+    expect(store.activeCategoryCount, 0);
+    expect(store.publishedCount, 1);
+    expect(store.draftCount, 0);
   });
 
-  test('urungkan menghapus mengembalikan kategori ke posisi semula', () {
-    final target = store.categories[1];
-    final names = [for (final c in store.categories) c.name];
-
-    final removed = store.deleteCategory(target.id)!;
-    expect(store.categories.any((c) => c.id == target.id), isFalse);
-
-    store.restoreCategory(removed.$1, removed.$2);
-    expect([for (final c in store.categories) c.name], names);
+  test('nama kategori kosong / terlalu panjang ditolak sebelum dikirim',
+      () async {
+    final store = AdminStore();
+    expect(await store.addCategory('  ', 'UMKM'), isNotNull);
+    expect(await store.editCategory('c1', 'x' * 41, 'UMKM'), isNotNull);
   });
 
-  test('menghapus id yang tidak ada tidak mengubah apa pun', () {
-    final before = store.categories.length;
-    expect(store.deleteCategory('tidak-ada'), isNull);
-    expect(store.categories.length, before);
+  test('ikon terburuk (derau acak) tetap di bawah 256 KB', () {
+    final rng = Random(1);
+    final noisy = img.Image(width: 600, height: 600, numChannels: 4);
+    for (final p in noisy) {
+      p.setRgba(rng.nextInt(256), rng.nextInt(256), rng.nextInt(256),
+          rng.nextInt(256));
+    }
+    final png = iconToPng(img.encodePng(noisy));
+    expect(png.length, lessThan(256 * 1024));
+    expect(img.decodePng(png)!.width, 192);
+    expect(img.decodePng(png)!.numChannels, 4);
   });
 
-  test('jumlah kategori aktif ikut berubah saat menghapus', () {
-    final active = store.activeCategoryCount;
-    final target = store.categories.firstWhere((c) => c.active);
-
-    store.deleteCategory(target.id);
-    expect(store.activeCategoryCount, active - 1);
-  });
-
-  test('nama ganda atau kosong ditolak saat menambah', () {
-    expect(store.addCategory('  ', 'UMKM'), isFalse);
-    expect(store.addCategory(store.categories.first.name, 'UMKM'), isFalse);
+  test('berkas bukan gambar ditolak', () {
+    expect(() => iconToPng(Uint8List.fromList([1, 2, 3])),
+        throwsFormatException);
   });
 }

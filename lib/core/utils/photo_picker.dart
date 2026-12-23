@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show compute;
+import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
 
 import 'photo_compressor.dart';
@@ -60,4 +62,30 @@ Future<PhotoPickResult> pickPhotos({
     }
   }
   return PhotoPickResult(photos, skipped);
+}
+
+/// Memilih gambar untuk ikon kategori; `null` jika dibatalkan.
+/// Melempar [FormatException] jika berkasnya bukan gambar yang didukung.
+Future<Uint8List?> pickIcon() async {
+  final file = await ImagePicker().pickImage(source: ImageSource.gallery);
+  if (file == null) return null;
+  return compute(iconToPng, await file.readAsBytes());
+}
+
+/// PNG (transparansi terjaga) dengan sisi terpanjang 192 px: paling besar
+/// ±147 KB, selalu di bawah batas bucket `category-icons` (256 KB).
+Uint8List iconToPng(Uint8List input) {
+  const side = 192;
+  final image = img.decodeImage(input);
+  if (image == null) throw const FormatException('Gambar tidak bisa dibaca');
+  final wide = image.width >= image.height;
+  final small = (wide ? image.width : image.height) <= side
+      ? image
+      : img.copyResize(
+          image,
+          width: wide ? side : null,
+          height: wide ? null : side,
+          interpolation: img.Interpolation.average,
+        );
+  return img.encodePng(small.convert(format: img.Format.uint8));
 }

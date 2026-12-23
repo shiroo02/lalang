@@ -9,4 +9,8 @@ class StorageUrls {
 
   static String newsPhoto(String path) =>
       Backend.client.storage.from('news-photos').getPublicUrl(path);
+
+  static String? categoryIcon(String? path) => path == null
+      ? null
+      : Backend.client.storage.from('category-icons').getPublicUrl(path);
 }

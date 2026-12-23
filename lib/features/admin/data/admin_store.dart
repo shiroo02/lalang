@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 
 import '../../../core/backend/auth_service.dart';
+import '../../customer/data/category_store.dart';
 import 'admin_models.dart';
 import 'admin_repository.dart';
 
@@ -14,9 +15,13 @@ class AdminStore extends ChangeNotifier {
     List<LapakSubmission> submissions = const [],
     List<ContentReport> reports = const [],
     List<AdminUser> users = const [],
+    List<InfoItem> infos = const [],
+    List<CategoryItem> categories = const [],
   })  : _submissions = submissions,
         _reports = reports,
-        _users = users {
+        _users = users,
+        _infos = infos,
+        _categories = categories {
     _seed();
   }
 
@@ -31,69 +36,13 @@ class AdminStore extends ChangeNotifier {
   List<LapakSubmission> _submissions;
   List<ContentReport> _reports;
   List<AdminUser> _users;
-  final List<InfoItem> _infos = [];
-  final List<CategoryItem> _categories = [];
+  List<InfoItem> _infos;
+  List<CategoryItem> _categories;
   final List<ActivityEntry> _activity = [];
 
-  int _seq = 100;
   String? _focusSubmissionId;
 
   void _seed() {
-    _infos.addAll(const [
-      InfoItem(
-        id: 'i1',
-        title: 'Panduan Menjadi Mitra',
-        type: 'Panduan',
-        audience: 'Mitra',
-        body: '1. Lengkapi data usaha dan titik lokasi.\n'
-            '2. Unggah foto tempat usaha yang jelas.\n'
-            '3. Ajukan verifikasi dan tunggu hasil peninjauan admin.',
-      ),
-      InfoItem(
-        id: 'i2',
-        title: 'Tips Foto Usaha',
-        type: 'Artikel',
-        audience: 'Mitra',
-        body: 'Gunakan cahaya alami, tampilkan produk dari dekat, dan hindari '
-            'foto yang buram.',
-      ),
-      InfoItem(
-        id: 'i3',
-        title: 'Pengumuman Pemeliharaan',
-        type: 'Pengumuman',
-        audience: 'Semua',
-        body: 'Lalang akan menjalani pemeliharaan singkat pada hari Minggu '
-            'pukul 01.00–03.00 WITA.',
-      ),
-      InfoItem(
-        id: 'i4',
-        title: 'Kebijakan Privasi',
-        type: 'Kebijakan',
-        audience: 'Semua',
-        body: 'Ringkasan cara Lalang mengumpulkan dan melindungi data kamu.',
-        published: true,
-      ),
-      InfoItem(
-        id: 'i5',
-        title: 'Pusat Bantuan',
-        type: 'Bantuan',
-        audience: 'Semua',
-        body: 'Pertanyaan umum dan kontak admin Lalang.',
-        published: true,
-      ),
-    ]);
-
-    _categories.addAll(const [
-      CategoryItem(id: 'c1', name: 'Sembako', group: 'Toko'),
-      CategoryItem(id: 'c2', name: 'Kopi', group: 'UMKM'),
-      CategoryItem(id: 'c3', name: 'Laundry', group: 'Jasa'),
-      CategoryItem(id: 'c4', name: 'Jajanan Sehat', group: 'UMKM'),
-      CategoryItem(id: 'c5', name: 'Sol Sepatu', group: 'Jasa'),
-      CategoryItem(id: 'c6', name: 'Servis Elektronik', group: 'Jasa'),
-      CategoryItem(id: 'c7', name: 'Warung Makan', group: 'UMKM'),
-      CategoryItem(id: 'c8', name: 'Salon & Barbershop', group: 'Jasa'),
-    ]);
-
     _activity.addAll([
       ActivityEntry(
         DateTime(2026, 11, 21, 9, 45),
@@ -128,15 +77,21 @@ class AdminStore extends ChangeNotifier {
       late List<LapakSubmission> submissions;
       late List<ContentReport> reports;
       late List<AdminUser> users;
+      late List<InfoItem> infos;
+      late List<CategoryItem> categories;
       await Future.wait([
         AdminRepository.submissions().then((v) => submissions = v),
         AdminRepository.reports().then((v) => reports = v),
         AdminRepository.users().then((v) => users = v),
+        AdminRepository.infos().then((v) => infos = v),
+        AdminRepository.categories().then((v) => categories = v),
       ]);
       if (epoch != _epoch) return; // akun berganti atau ada muatan lebih baru
       _submissions = submissions;
       _reports = reports;
       _users = users;
+      _infos = infos;
+      _categories = categories;
       _loaded = true;
     } catch (e) {
       if (epoch != _epoch) return;
@@ -170,6 +125,8 @@ class AdminStore extends ChangeNotifier {
     _submissions = const [];
     _reports = const [];
     _users = const [];
+    _infos = const [];
+    _categories = const [];
     _loaded = false;
     _loading = false;
     _error = null;
@@ -328,53 +285,31 @@ class AdminStore extends ChangeNotifier {
   int get draftCount => _infos.where((i) => !i.published).length;
   int get publishedCount => _infos.where((i) => i.published).length;
 
-  /// Simpan sebagai draf, atau terbitkan. Mengembalikan item yang tersimpan.
-  InfoItem saveInfo({
-    String? id,
-    required String title,
-    required String type,
-    required String audience,
-    required String body,
-    required bool publish,
-  }) {
-    final item = InfoItem(
-      id: id ?? 'i${++_seq}',
-      title: title.trim(),
-      type: type,
-      audience: audience,
-      body: body.trim(),
-      published: publish,
-    );
-    final i = _infos.indexWhere((e) => e.id == item.id);
-    if (i == -1) {
-      _infos.insert(0, item);
-    } else {
-      _infos[i] = item;
-    }
-    log(publish
-        ? '${item.title} diterbitkan.'
-        : '${item.title} disimpan sebagai draf.');
-    notifyListeners();
-    return item;
+  /// Menyimpan draf atau menerbitkan. Mengembalikan (kesalahan, id tersimpan).
+  Future<(String?, String)> saveInfo(InfoItem item) async {
+    var id = item.id;
+    final error =
+        await _run(() async => id = await AdminRepository.saveInfo(item));
+    return (error, id);
   }
 
-  /// Menghapus informasi. Mengembalikan (informasi, posisi) agar bisa
-  /// diurungkan, atau `null` jika id tidak ditemukan.
-  (InfoItem, int)? deleteInfo(String id) {
-    final i = _infos.indexWhere((e) => e.id == id);
-    if (i == -1) return null;
-    final removed = _infos.removeAt(i);
-    log('Informasi ${removed.title} dihapus.');
-    notifyListeners();
-    return (removed, i);
+  /// Menghapus informasi/kategori. Mengembalikan (kesalahan, baris terhapus)
+  /// agar bisa diurungkan dengan [restoreRow].
+  Future<(String?, Map<String, dynamic>?)> deleteRow(
+      String table, String id) async {
+    Map<String, dynamic>? row;
+    final error = await _run(() async {
+      row = await AdminRepository.deleteRow(table, id);
+      _refreshCategories();
+    });
+    return (error, row);
   }
 
-  void restoreInfo(InfoItem item, int index) {
-    if (_infos.any((e) => e.id == item.id)) return;
-    _infos.insert(index.clamp(0, _infos.length).toInt(), item);
-    log('Informasi ${item.title} dikembalikan.');
-    notifyListeners();
-  }
+  Future<String?> restoreRow(String table, Map<String, dynamic> row) =>
+      _run(() async {
+        await AdminRepository.restoreRow(table, row);
+        _refreshCategories();
+      });
 
   // ----------------------------------------------------------------- kategori
 
@@ -382,60 +317,43 @@ class AdminStore extends ChangeNotifier {
 
   int get activeCategoryCount => _categories.where((c) => c.active).length;
 
-  bool _nameTaken(String name, {String? exceptId}) => _categories.any(
-        (c) =>
-            c.id != exceptId && c.name.toLowerCase() == name.trim().toLowerCase(),
-      );
+  /// Pilihan kategori di sisi pelanggan ikut memakai data terbaru.
+  void _refreshCategories() => CategoryStore.instance.load(force: true);
 
-  /// `false` jika nama kosong atau sudah ada.
-  bool addCategory(String name, String group) {
+  static String? _nameError(String name) =>
+      name.length < 2 || name.length > 40 ? 'Nama kategori 2–40 huruf.' : null;
+
+  Future<String?> addCategory(String name, String group) async {
     final trimmed = name.trim();
-    if (trimmed.isEmpty || _nameTaken(trimmed)) return false;
-    _categories.add(
-      CategoryItem(id: 'c${++_seq}', name: trimmed, group: group),
-    );
-    log('Kategori usaha diperbarui. Semua perubahan tercatat.');
-    notifyListeners();
-    return true;
+    final last = _categories.fold(
+        0, (max, c) => c.sortOrder > max ? c.sortOrder : max);
+    return _nameError(trimmed) ??
+        await _saveCategory(null, {
+          'name': trimmed,
+          'grp': group.toLowerCase(),
+          'sort_order': last + 1,
+        });
   }
 
-  /// `false` jika nama kosong atau sudah dipakai kategori lain.
-  bool editCategory(String id, String name, String group) {
+  Future<String?> editCategory(String id, String name, String group) async {
     final trimmed = name.trim();
-    final i = _categories.indexWhere((c) => c.id == id);
-    if (i == -1 || trimmed.isEmpty || _nameTaken(trimmed, exceptId: id)) {
-      return false;
-    }
-    _categories[i] = _categories[i].copyWith(name: trimmed, group: group);
-    log('Kategori usaha diperbarui. Semua perubahan tercatat.');
-    notifyListeners();
-    return true;
+    return _nameError(trimmed) ??
+        await _saveCategory(
+            id, {'name': trimmed, 'grp': group.toLowerCase()});
   }
 
-  /// Menghapus kategori. Mengembalikan (kategori, posisi) agar bisa diurungkan,
-  /// atau `null` jika id tidak ditemukan.
-  (CategoryItem, int)? deleteCategory(String id) {
-    final i = _categories.indexWhere((c) => c.id == id);
-    if (i == -1) return null;
-    final removed = _categories.removeAt(i);
-    log('Kategori ${removed.name} dihapus.');
-    notifyListeners();
-    return (removed, i);
-  }
+  Future<String?> toggleCategory(CategoryItem c) =>
+      _saveCategory(c.id, {'active': !c.active});
 
-  /// Mengembalikan kategori yang baru dihapus ke posisi semula.
-  void restoreCategory(CategoryItem item, int index) {
-    if (_categories.any((c) => c.id == item.id)) return;
-    _categories.insert(index.clamp(0, _categories.length).toInt(), item);
-    log('Kategori ${item.name} dikembalikan.');
-    notifyListeners();
-  }
+  Future<String?> _saveCategory(String? id, Map<String, dynamic> values) =>
+      _run(() async {
+        await AdminRepository.saveCategory(id, values);
+        _refreshCategories();
+      });
 
-  void toggleCategory(String id) {
-    final i = _categories.indexWhere((c) => c.id == id);
-    if (i == -1) return;
-    _categories[i] = _categories[i].copyWith(active: !_categories[i].active);
-    log('Kategori usaha diperbarui. Semua perubahan tercatat.');
-    notifyListeners();
-  }
+  Future<String?> setCategoryIcon(CategoryItem c, Uint8List png) =>
+      _run(() async {
+        await AdminRepository.setCategoryIcon(c, png);
+        _refreshCategories();
+      });
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../core/backend/storage_urls.dart';
 import '../../mitra/data/category_repository.dart';
 import '../models/business_category.dart';
 
@@ -63,7 +64,12 @@ class CategoryStore extends ChangeNotifier {
       final options = await CategoryRepository.fetchActive();
       _all = [
         for (final o in options)
-          BusinessCategory.fromDb(id: o.id, name: o.name, group: o.group),
+          BusinessCategory.fromDb(
+            id: o.id,
+            name: o.name,
+            group: o.group,
+            iconUrl: StorageUrls.categoryIcon(o.iconPath),
+          ),
       ];
       _loaded = true;
     } catch (e) {

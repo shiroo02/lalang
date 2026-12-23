@@ -1,5 +1,8 @@
+import 'dart:typed_data';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/backend/auth_service.dart';
 import '../../../core/backend/backend.dart';
 import 'admin_models.dart';
 
@@ -66,4 +69,80 @@ class AdminRepository {
   static Future<void> deleteUser(String id, String reason) =>
       _c.rpc<void>('admin_delete_user',
           params: {'p_user': id, 'p_reason': reason});
+
+  static const String infoTable = 'info_items';
+  static const String categoryTable = 'categories';
+
+  static Future<List<InfoItem>> infos() async {
+    final rows = await _c
+        .from(infoTable)
+        .select()
+        .order('created_at', ascending: false);
+    return rows.map(InfoItem.fromRow).toList();
+  }
+
+  /// Membuat (id kosong) atau memperbarui informasi; mengembalikan id-nya.
+  static Future<String> saveInfo(InfoItem item) async {
+    final values = {
+      'title': item.title,
+      'kind': item.type.toLowerCase(),
+      'audience': item.audience.toLowerCase(),
+      'body': item.body,
+      'published': item.published,
+      'published_at':
+          item.published ? DateTime.now().toUtc().toIso8601String() : null,
+    };
+    final table = _c.from(infoTable);
+    final row = await (item.id.isEmpty
+            ? table.insert(values)
+            : table.update(values).eq('id', item.id))
+        .select('id')
+        .single();
+    return row['id'] as String;
+  }
+
+  static Future<List<CategoryItem>> categories() async {
+    final rows =
+        await _c.from(categoryTable).select().order('sort_order').order('name');
+    return rows.map(CategoryItem.fromRow).toList();
+  }
+
+  /// [id] null = kategori baru.
+  static Future<void> saveCategory(
+      String? id, Map<String, dynamic> values) async {
+    final table = _c.from(categoryTable);
+    try {
+      await (id == null
+          ? table.insert(values)
+          : table.update(values).eq('id', id));
+    } on PostgrestException catch (e) {
+      if (e.code == '23505') {
+        throw const AuthFailure('Nama kategori sudah dipakai.');
+      }
+      rethrow;
+    }
+  }
+
+  /// Path selalu baru agar ikon lama tidak tertahan di cache browser.
+  static Future<void> setCategoryIcon(CategoryItem c, Uint8List png) async {
+    final bucket = _c.storage.from('category-icons');
+    final path = '${c.id}-${DateTime.now().millisecondsSinceEpoch}.png';
+    await bucket.uploadBinary(path, png,
+        fileOptions: const FileOptions(contentType: 'image/png'));
+    await saveCategory(c.id, {'icon_path': path});
+    final old = c.iconPath;
+    if (old == null) return;
+    try {
+      await bucket.remove([old]);
+    } catch (_) {
+      // Ikon baru sudah terpasang; berkas lama hanya menjadi sisa.
+    }
+  }
+
+  /// Menghapus satu baris dan mengembalikan isinya utuh, untuk "Urungkan".
+  static Future<Map<String, dynamic>> deleteRow(String table, String id) =>
+      _c.from(table).delete().eq('id', id).select().single();
+
+  static Future<void> restoreRow(String table, Map<String, dynamic> row) =>
+      _c.from(table).insert(row);
 }

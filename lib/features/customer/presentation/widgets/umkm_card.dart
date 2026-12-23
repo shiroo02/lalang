@@ -4,6 +4,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../models/umkm.dart';
+import 'category_icon.dart';
 
 enum UmkmCardStyle { row, vertical, highlighted }
 
@@ -386,8 +387,8 @@ class _UmkmImage extends StatelessWidget {
           height: height,
           color: AppColors.primaryLight,
           alignment: Alignment.center,
-          child: Icon(
-            umkm.category.icon,
+          child: CategoryIcon(
+            umkm.category,
             color: AppColors.primary,
             size: height.isFinite ? height * 0.42 : 40,
           ),

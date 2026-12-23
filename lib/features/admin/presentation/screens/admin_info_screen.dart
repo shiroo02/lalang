@@ -1,17 +1,21 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/backend/storage_urls.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/photo_picker.dart';
 import '../../../../core/widgets/app_dropdown_field.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/confirm_dialog.dart';
+import '../../../customer/models/business_category.dart';
+import '../../../customer/presentation/widgets/category_icon.dart';
 import '../../../mitra/data/lapak_store.dart';
 import '../../data/admin_models.dart';
+import '../../data/admin_repository.dart';
 import '../../data/admin_store.dart';
 import '../widgets/admin_widgets.dart';
 
 /// Informasi Aplikasi ("Lainnya"): kelola panduan/pengumuman (draf & terbit),
 /// kategori usaha, dan lihat aturan layanan.
-/// TODO: implement backend — informasi & kategori dibaca aplikasi dari server.
 class AdminInfoScreen extends StatefulWidget {
   const AdminInfoScreen({super.key});
 
@@ -115,7 +119,9 @@ class _AdminInfoScreenState extends State<AdminInfoScreen> {
     final body = _body.text.trim();
 
     setState(() {
-      _titleError = title.isEmpty ? 'Judul wajib diisi' : null;
+      _titleError = title.length < 3 || title.length > 120
+          ? 'Judul 3–120 huruf'
+          : null;
       _bodyError = (publish && body.isEmpty)
           ? 'Isi informasi wajib diisi untuk diterbitkan'
           : null;
@@ -134,28 +140,27 @@ class _AdminInfoScreenState extends State<AdminInfoScreen> {
       if (!ok || !mounted) return;
     }
 
-    // TODO: implement backend
-    final saved = _store.saveInfo(
-      id: _selectedId,
+    final (error, id) = await _store.saveInfo(InfoItem(
+      id: _selectedId ?? '',
       title: title,
       type: _type,
       audience: _audience,
       body: body,
-      publish: publish,
-    );
+      published: publish,
+    ));
+    if (!mounted) return;
+    if (error != null) return _snack(error);
     setState(() {
-      _selectedId = saved.id;
+      _selectedId = id;
       _isNew = false;
     });
     _snack(publish ? 'Informasi diterbitkan' : 'Disimpan sebagai draf');
   }
 
-  void _addCategory() {
-    final ok = _store.addCategory(_newCategory.text, _newGroup);
-    if (!ok) {
-      _snack('Nama kategori kosong atau sudah ada');
-      return;
-    }
+  Future<void> _addCategory() async {
+    final error = await _store.addCategory(_newCategory.text, _newGroup);
+    if (!mounted) return;
+    if (error != null) return _snack(error);
     _newCategory.clear();
     FocusScope.of(context).unfocus();
     _snack('Kategori ditambahkan ke kelompok $_newGroup');
@@ -214,9 +219,43 @@ class _AdminInfoScreenState extends State<AdminInfoScreen> {
     nameCtrl.dispose();
     if (saved != true || !mounted) return;
 
-    if (!_store.editCategory(c.id, name, group)) {
-      _snack('Nama kategori kosong atau sudah dipakai');
+    final error = await _store.editCategory(c.id, name, group);
+    if (mounted && error != null) _snack(error);
+  }
+
+  Future<void> _toggleCategory(CategoryItem c) async {
+    final error = await _store.toggleCategory(c);
+    if (mounted && error != null) _snack(error);
+  }
+
+  Future<void> _changeIcon(CategoryItem c) async {
+    String? error;
+    try {
+      final png = await pickIcon();
+      if (png == null) return;
+      error = await _store.setCategoryIcon(c, png);
+    } catch (_) {
+      error = 'Gambar tidak bisa dibaca. Gunakan PNG, JPG, atau WebP.';
     }
+    if (mounted) _snack(error ?? 'Ikon ${c.name} diperbarui');
+  }
+
+  /// Snackbar "dihapus" dengan tombol Urungkan.
+  void _snackDeleted(String text, String table, Map<String, dynamic> row) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(text),
+          action: SnackBarAction(
+            label: 'Urungkan',
+            onPressed: () async {
+              final error = await _store.restoreRow(table, row);
+              if (mounted && error != null) _snack(error);
+            },
+          ),
+        ),
+      );
   }
 
   Future<void> _deleteInfo(InfoItem item) async {
@@ -232,9 +271,10 @@ class _AdminInfoScreenState extends State<AdminInfoScreen> {
     );
     if (!ok || !mounted) return;
 
-    // TODO: implement backend
-    final removed = _store.deleteInfo(item.id);
-    if (removed == null) return;
+    final (error, row) =
+        await _store.deleteRow(AdminRepository.infoTable, item.id);
+    if (!mounted) return;
+    if (row == null) return _snack(error ?? 'Gagal menghapus. Coba lagi.');
 
     setState(() {
       if (_selectedId == item.id) {
@@ -250,17 +290,8 @@ class _AdminInfoScreenState extends State<AdminInfoScreen> {
       }
     });
 
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text('Informasi ${item.title} dihapus'),
-          action: SnackBarAction(
-            label: 'Urungkan',
-            onPressed: () => _store.restoreInfo(removed.$1, removed.$2),
-          ),
-        ),
-      );
+    _snackDeleted(
+        'Informasi ${item.title} dihapus', AdminRepository.infoTable, row);
   }
 
   Future<void> _deleteCategory(CategoryItem c) async {
@@ -269,27 +300,19 @@ class _AdminInfoScreenState extends State<AdminInfoScreen> {
       icon: Icons.delete_outline,
       title: 'Hapus Kategori Ini?',
       message: 'Kategori "${c.name}" akan dihapus dari pilihan pencarian dan '
-          'filter Scan Area. Jika kategori ini sudah dipakai lapak, sebaiknya '
-          'nonaktifkan saja.',
+          'filter Scan Area. Kategori yang masih dipakai lapak tidak bisa '
+          'dihapus; nonaktifkan saja.',
       confirmLabel: 'Ya, Hapus',
     );
     if (!ok || !mounted) return;
 
-    // TODO: implement backend
-    final removed = _store.deleteCategory(c.id);
-    if (removed == null) return;
+    final (error, row) =
+        await _store.deleteRow(AdminRepository.categoryTable, c.id);
+    if (!mounted) return;
+    if (row == null) return _snack(error ?? 'Gagal menghapus. Coba lagi.');
 
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text('Kategori ${c.name} dihapus'),
-          action: SnackBarAction(
-            label: 'Urungkan',
-            onPressed: () => _store.restoreCategory(removed.$1, removed.$2),
-          ),
-        ),
-      );
+    _snackDeleted(
+        'Kategori ${c.name} dihapus', AdminRepository.categoryTable, row);
   }
 
   @override
@@ -612,8 +635,8 @@ class _AdminInfoScreenState extends State<AdminInfoScreen> {
                     const SizedBox(height: 10),
                     Text(
                       published
-                          ? 'Informasi ini sudah tampil di aplikasi. Perubahan '
-                              'tampil setelah diterbitkan ulang.'
+                          ? 'Informasi ini berstatus terbit. "Simpan draf" akan '
+                              'menariknya kembali menjadi draf.'
                           : 'Draf belum tampil di aplikasi. Periksa kembali '
                               'sebelum diterbitkan.',
                       style: const TextStyle(
@@ -676,7 +699,8 @@ class _AdminInfoScreenState extends State<AdminInfoScreen> {
                   ),
                   const SizedBox(height: 6),
                   const Text(
-                    'Kategori dipakai pada pencarian dan filter Scan Area.',
+                    'Kategori dipakai pada pencarian dan filter Scan Area. '
+                    'Ikon: PNG, JPG, atau WebP (diperkecil otomatis).',
                     style: TextStyle(
                       fontSize: 13,
                       height: 1.4,
@@ -696,54 +720,81 @@ class _AdminInfoScreenState extends State<AdminInfoScreen> {
                         color: AppColors.fieldFill,
                         borderRadius: BorderRadius.circular(16),
                       ),
-                      child: Row(
+                      child: Column(
                         children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  c.name,
-                                  style: TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w800,
-                                    color: c.active
-                                        ? AppColors.navy
-                                        : AppColors.textSecondary,
-                                  ),
+                          Row(
+                            children: [
+                              CategoryIcon(
+                                BusinessCategory.fromDb(
+                                  id: c.id,
+                                  name: c.name,
+                                  group: c.group.toLowerCase(),
+                                  iconUrl:
+                                      StorageUrls.categoryIcon(c.iconPath),
                                 ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  c.group,
-                                  style: const TextStyle(
-                                    fontSize: 12.5,
-                                    color: AppColors.textSecondary,
-                                  ),
+                                size: 28,
+                                color: AppColors.primary,
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      c.name,
+                                      style: TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w800,
+                                        color: c.active
+                                            ? AppColors.navy
+                                            : AppColors.textSecondary,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      c.group,
+                                      style: const TextStyle(
+                                        fontSize: 12.5,
+                                        color: AppColors.textSecondary,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
-                          TextLink(
-                            label: c.active ? 'Aktif' : 'Nonaktif',
-                            color: c.active
-                                ? AppColors.success
-                                : AppColors.textSecondary,
-                            fontSize: 13,
-                            padding: 8,
-                            onTap: () => _store.toggleCategory(c.id),
-                          ),
-                          TextLink(
-                            label: 'Edit',
-                            fontSize: 13,
-                            padding: 8,
-                            onTap: () => _editCategory(c),
-                          ),
-                          TextLink(
-                            label: 'Hapus',
-                            color: AppColors.error,
-                            fontSize: 13,
-                            padding: 8,
-                            onTap: () => _deleteCategory(c),
+                          Wrap(
+                            alignment: WrapAlignment.end,
+                            children: [
+                              TextLink(
+                                label: c.active ? 'Aktif' : 'Nonaktif',
+                                color: c.active
+                                    ? AppColors.success
+                                    : AppColors.textSecondary,
+                                fontSize: 13,
+                                padding: 8,
+                                onTap: () => _toggleCategory(c),
+                              ),
+                              TextLink(
+                                label: 'Ganti ikon',
+                                fontSize: 13,
+                                padding: 8,
+                                onTap: () => _changeIcon(c),
+                              ),
+                              TextLink(
+                                label: 'Edit',
+                                fontSize: 13,
+                                padding: 8,
+                                onTap: () => _editCategory(c),
+                              ),
+                              TextLink(
+                                label: 'Hapus',
+                                color: AppColors.error,
+                                fontSize: 13,
+                                padding: 8,
+                                onTap: () => _deleteCategory(c),
+                              ),
+                            ],
                           ),
                         ],
                       ),

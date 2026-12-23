@@ -11,6 +11,7 @@ class BusinessCategory {
     required this.icon,
     required this.group,
     this.dbGroup = 'umkm',
+    this.iconUrl,
   });
 
   /// Dari baris tabel `categories`. [group]: 'toko' | 'umkm' | 'jasa'.
@@ -18,6 +19,7 @@ class BusinessCategory {
     required String id,
     required String name,
     required String group,
+    String? iconUrl,
   }) {
     return BusinessCategory(
       id: id,
@@ -25,6 +27,7 @@ class BusinessCategory {
       icon: iconFor(name, group),
       group: group == 'jasa' ? CategoryGroup.jasa : CategoryGroup.umkm,
       dbGroup: group,
+      iconUrl: iconUrl,
     );
   }
 
@@ -36,6 +39,9 @@ class BusinessCategory {
   /// Kelompok di database: 'toko' | 'umkm' | 'jasa'.
   final String dbGroup;
 
+  /// Ikon unggahan admin; null = pakai [icon].
+  final String? iconUrl;
+
   /// Cadangan jika kategori sebuah lapak tidak ditemukan (mis. sudah dihapus).
   static const toko = BusinessCategory(
     id: 'toko',
@@ -46,7 +52,6 @@ class BusinessCategory {
   );
 
   /// Ikon dipilih dari kata kunci nama kategori, lalu dari kelompoknya.
-  /// TODO: pakai ikon unggahan admin (kolom `icon_path`) bila sudah ada.
   static IconData iconFor(String name, String group) {
     final n = name.toLowerCase();
     bool has(List<String> words) => words.any(n.contains);

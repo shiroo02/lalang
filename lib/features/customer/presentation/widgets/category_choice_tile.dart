@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../models/business_category.dart';
+import 'category_icon.dart';
 
 /// Ubin pilihan kategori dengan Checkbox di kanan (multi-select).
 class CategoryChoiceTile extends StatelessWidget {
@@ -35,8 +36,8 @@ class CategoryChoiceTile extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(
-              category.icon,
+            CategoryIcon(
+              category,
               size: 21,
               color: selected ? AppColors.primary : AppColors.textSecondary,
             ),

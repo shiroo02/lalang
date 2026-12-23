@@ -25,6 +25,7 @@ import '../widgets/review_sheet.dart';
 import 'route_screen.dart';
 import '../../data/umkm_repository.dart';
 import '../../../../core/lbs/location_service.dart';
+import '../widgets/category_icon.dart';
 
 class DetailLapakScreen extends StatefulWidget {
   const DetailLapakScreen({super.key, required this.umkm});
@@ -715,7 +716,7 @@ class _GalleryPhoto extends StatelessWidget {
     Widget placeholder() => Container(
           color: AppColors.primaryLight,
           alignment: Alignment.center,
-          child: Icon(umkm.category.icon, size: 56, color: AppColors.primary),
+          child: CategoryIcon(umkm.category, size: 56, color: AppColors.primary),
         );
 
     final s = source;

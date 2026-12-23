@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../models/business_category.dart';
+import 'category_icon.dart';
 
 /// Foto UMKM dari asset; jika tidak ada / gagal dimuat tampil ikon kategori.
 class UmkmImage extends StatelessWidget {
@@ -31,7 +32,7 @@ class UmkmImage extends StatelessWidget {
           height: height,
           color: AppColors.primaryLight,
           alignment: Alignment.center,
-          child: Icon(category.icon, color: AppColors.primary, size: 36),
+          child: CategoryIcon(category, color: AppColors.primary, size: 36),
         );
 
     return ClipRRect(
