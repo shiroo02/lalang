@@ -57,7 +57,6 @@ class AdminExportBuilder {
       title: 'Ringkasan dashboard',
       headers: const ['Metrik', 'Nilai', 'Keterangan'],
       flex: const [3, 1, 4],
-      note: 'Data contoh (prototipe).',
       rows: [
         [
           'Total pengguna',
@@ -143,7 +142,7 @@ class AdminExportBuilder {
           'Laporan konten',
         ],
         flex: const [4, 2, 2, 2, 2, 2],
-        note: 'Data contoh. Minggu berjalan mengikuti keputusan admin pada sesi ini.',
+        note: 'Hari dihitung dalam WITA. Baris pertama adalah minggu berjalan.',
         rows: weekly,
       ),
       ExportTable(
@@ -188,8 +187,7 @@ class AdminExportBuilder {
         'Catatan keputusan',
       ],
       flex: const [2, 4, 3, 4, 2, 3, 3, 3, 3, 5],
-      note: 'Memuat ${list.length} pengajuan yang tercatat di aplikasi '
-          '(total di sistem: $total, data contoh). '
+      note: 'Memuat ${list.length} dari $total pengajuan. '
           'Nomor WhatsApp dan alamat tidak disertakan.',
       rows: [
         for (final x in list)
@@ -224,7 +222,7 @@ class AdminExportBuilder {
       flex: const [3, 4, 2, 2, 2, 5],
       note: 'BERISI DATA PRIBADI (nama dan email) - simpan dengan aman. '
           'Memuat ${s.users.length} dari ${AdminFormat.number(s.totalUsers)} '
-          'akun (data contoh).',
+          'akun.',
       rows: [
         for (final u in s.users)
           [
@@ -253,7 +251,6 @@ class AdminExportBuilder {
         'Catatan keputusan',
       ],
       flex: const [2, 2, 4, 4, 3, 3, 5],
-      note: 'Data contoh.',
       rows: [
         for (final r in s.allReports)
           [

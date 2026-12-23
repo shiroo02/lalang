@@ -6,33 +6,31 @@ import '../lib/features/admin/export/admin_export_builder.dart';
 import '../lib/features/admin/export/export_models.dart';
 import '../lib/features/admin/export/pdf_exporter.dart';
 import '../lib/features/admin/export/xlsx_exporter.dart';
+import 'admin_fixture.dart';
 
 void main() {
-  final store = AdminStore.instance;
+  final store = fixtureStore();
 
   ExportTable find(List<ExportTable> tables, String name) =>
       tables.firstWhere((t) => t.name == name);
 
   group('Tren mingguan', () {
-    test('minggu terbaru dimulai Minggu 15 Nov 2026', () {
-      final start = store.weekStart(0);
-      expect(start, DateTime(2026, 11, 15));
-      expect(start.weekday, DateTime.sunday);
+    test('minggu ini dimulai hari Minggu, juga saat hari ini Minggu', () {
+      expect(store.weekStart(0), DateTime.utc(2026, 12, 20));
+      expect(store.todayIndex, 3); // Rabu
+      final sunday = AdminStore(today: DateTime.utc(2026, 12, 20));
+      expect(sunday.weekStart(0), DateTime.utc(2026, 12, 20));
+      expect(sunday.todayIndex, 0);
     });
 
-    test('data riwayat tetap (deterministik) dan 7 hari per minggu', () {
-      for (final m in TrendMetric.values) {
-        for (var o = 0; o < AdminStore.historyWeeks; o++) {
-          final a = store.weekValues(m, o);
-          expect(a.length, 7);
-          expect(a, store.weekValues(m, o));
-          expect(a.every((v) => v >= 0), isTrue);
-        }
-      }
+    test('84 hari dari server terbagi tepat ke 12 minggu', () {
+      const m = TrendMetric.approved;
+      expect(store.weekValues(m, 11), [0, 1, 2, 3, 4, 5, 6]);
+      expect(store.weekValues(m, 0), [77, 78, 79, 80, 81, 82, 83]);
     });
 
-    test('minggu ini untuk pengajuan disetujui berjumlah 79 (awal)', () {
-      expect(store.weekTotal(TrendMetric.approved, 0) >= 79, isTrue);
+    test('tanpa data tren: nol, bukan galat', () {
+      expect(AdminStore().weekTotal(TrendMetric.reports, 0), 0);
     });
   });
 
@@ -98,6 +96,10 @@ void main() {
           expect(lower.contains('sandi'), isFalse, reason: t.name);
         }
       }
+      // Isi selnya juga, bukan hanya judul kolom.
+      final cells = [for (final t in all) for (final r in t.rows) ...r].join('|');
+      expect(cells, isNot(contains('081299998888')));
+      expect(cells, isNot(contains('Jalan Rahasia')));
       expect(find(all, 'Pengguna').note, contains('DATA PRIBADI'));
     });
 

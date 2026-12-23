@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/foundation.dart';
 
 import '../../../core/backend/auth_service.dart';
@@ -17,15 +15,22 @@ class AdminStore extends ChangeNotifier {
     List<AdminUser> users = const [],
     List<InfoItem> infos = const [],
     List<CategoryItem> categories = const [],
+    List<ActivityEntry> activity = const [],
+    Map<String, int> stats = const {},
+    Map<TrendMetric, List<int>> trends = const {},
+    DateTime? today,
   })  : _submissions = submissions,
         _reports = reports,
         _users = users,
         _infos = infos,
-        _categories = categories {
-    _seed();
-  }
+        _categories = categories,
+        _activity = activity,
+        _stats = stats,
+        _trends = trends,
+        _today = today ?? _witaToday();
 
-  static final AdminStore instance = AdminStore();
+  /// Bisa diganti agar tes dapat mengisi layar dengan datanya sendiri.
+  static AdminStore instance = AdminStore();
 
   static const List<String> infoTypes = [
     'Panduan', 'Artikel', 'Pengumuman', 'Kebijakan', 'Bantuan',
@@ -38,22 +43,12 @@ class AdminStore extends ChangeNotifier {
   List<AdminUser> _users;
   List<InfoItem> _infos;
   List<CategoryItem> _categories;
-  final List<ActivityEntry> _activity = [];
+  List<ActivityEntry> _activity;
+  Map<String, int> _stats;
+  Map<TrendMetric, List<int>> _trends;
+  DateTime _today;
 
   String? _focusSubmissionId;
-
-  void _seed() {
-    _activity.addAll([
-      ActivityEntry(
-        DateTime(2026, 11, 21, 9, 45),
-        'Panduan Menjadi Mitra disimpan sebagai draf.',
-      ),
-      ActivityEntry(
-        DateTime(2026, 11, 21, 9, 20),
-        'Kategori usaha diperbarui. Semua perubahan tercatat.',
-      ),
-    ]);
-  }
 
   // ------------------------------------------------------------- muat & kirim
 
@@ -79,12 +74,22 @@ class AdminStore extends ChangeNotifier {
       late List<AdminUser> users;
       late List<InfoItem> infos;
       late List<CategoryItem> categories;
+      late List<ActivityEntry> activity;
+      late Map<String, int> stats;
+      final trends = <TrendMetric, List<int>>{};
+      final today = _witaToday();
+      final from = _weekStart(today, historyWeeks - 1);
+      final to = from.add(const Duration(days: historyWeeks * 7 - 1));
       await Future.wait([
         AdminRepository.submissions().then((v) => submissions = v),
         AdminRepository.reports().then((v) => reports = v),
         AdminRepository.users().then((v) => users = v),
         AdminRepository.infos().then((v) => infos = v),
         AdminRepository.categories().then((v) => categories = v),
+        AdminRepository.activity().then((v) => activity = v),
+        AdminRepository.dashboard().then((v) => stats = v),
+        for (final m in TrendMetric.values)
+          AdminRepository.trend(m, from, to).then((v) => trends[m] = v),
       ]);
       if (epoch != _epoch) return; // akun berganti atau ada muatan lebih baru
       _submissions = submissions;
@@ -92,6 +97,10 @@ class AdminStore extends ChangeNotifier {
       _users = users;
       _infos = infos;
       _categories = categories;
+      _activity = activity;
+      _stats = stats;
+      _trends = trends;
+      _today = today;
       _loaded = true;
     } catch (e) {
       if (epoch != _epoch) return;
@@ -127,6 +136,9 @@ class AdminStore extends ChangeNotifier {
     _users = const [];
     _infos = const [];
     _categories = const [];
+    _activity = const [];
+    _stats = const {};
+    _trends = const {};
     _loaded = false;
     _loading = false;
     _error = null;
@@ -138,16 +150,12 @@ class AdminStore extends ChangeNotifier {
 
   List<ActivityEntry> get activity => List.unmodifiable(_activity);
 
-  /// Mencatat ekspor data (jejak audit) dan menyegarkan tampilan.
-  void recordExport(String text) {
-    log(text);
-    notifyListeners();
-  }
+  /// Mencatat ekspor (jejak audit) lalu memuat data terbaru untuk diekspor.
+  Future<String?> logExport(String format) async =>
+      await _run(() => AdminRepository.logExport(format)) ?? _error;
 
-  void log(String text) {
-    _activity.insert(0, ActivityEntry(DateTime.now(), text));
-    if (_activity.length > 30) _activity.removeLast();
-  }
+  /// Angka dari `admin_dashboard`, tidak terpengaruh batas panjang daftar.
+  int _stat(String key) => _stats[key] ?? 0;
 
   // --------------------------------------------------------------- verifikasi
 
@@ -157,12 +165,12 @@ class AdminStore extends ChangeNotifier {
     return list;
   }
 
-  int count(SubmissionStatus status) => submissionsBy(status).length;
+  int count(SubmissionStatus status) => _stat('lapak_${status.name}');
 
   int get pendingCount => count(SubmissionStatus.pending);
   int get approvedCount => count(SubmissionStatus.approved);
   int get rejectedCount => count(SubmissionStatus.rejected);
-  int get totalLapak => pendingCount + approvedCount + rejectedCount;
+  int get totalLapak => _stat('lapak_total');
 
   List<LapakSubmission> get allSubmissions {
     final list = [..._submissions];
@@ -175,38 +183,30 @@ class AdminStore extends ChangeNotifier {
   /// Jumlah minggu riwayat yang tersedia (minggu ini = 0).
   static const int historyWeeks = 12;
 
-  /// Minggu terbaru (Minggu–Sabtu): 15–21 November 2026 (data contoh).
-  static final DateTime _latestWeekStart = DateTime(2026, 11, 15);
+  /// Tanggal hari ini di WITA (UTC+8), sama dengan hitungan hari di server.
+  static DateTime _witaToday() {
+    final t = DateTime.now().toUtc().add(const Duration(hours: 8));
+    return DateTime.utc(t.year, t.month, t.day);
+  }
 
-  static const Map<TrendMetric, List<int>> _latestWeek = {
-    TrendMetric.approved: [8, 12, 9, 15, 11, 14, 10], // 79
-    TrendMetric.submitted: [10, 15, 11, 20, 14, 18, 13],
-    TrendMetric.rejected: [1, 2, 1, 3, 2, 2, 1],
-    TrendMetric.newUsers: [14, 22, 18, 26, 20, 24, 17],
-    TrendMetric.reports: [1, 2, 1, 3, 2, 1, 2],
-  };
+  static DateTime _weekStart(DateTime today, int offset) =>
+      DateTime.utc(today.year, today.month,
+          today.day - today.weekday % 7 - 7 * offset);
 
   /// Hari Minggu pembuka minggu ke-[offset] (0 = minggu ini).
-  DateTime weekStart(int offset) => DateTime(
-        _latestWeekStart.year,
-        _latestWeekStart.month,
-        _latestWeekStart.day - 7 * offset,
-      );
+  DateTime weekStart(int offset) => _weekStart(_today, offset);
 
-  /// Nilai harian (Min–Sab) satu minggu. Minggu ini ikut berubah saat admin
-  /// memutuskan pengajuan; minggu lalu berupa data contoh yang tetap.
-  /// TODO: implement backend — hitung dari tabel pengajuan/pengguna/laporan.
+  /// Posisi hari ini pada minggu Min–Sab (0–6).
+  int get todayIndex => _today.weekday % 7;
+
+  /// Nilai harian (Min–Sab) satu minggu.
   List<int> weekValues(TrendMetric metric, int offset) {
-    final base = _latestWeek[metric]!;
-    if (offset <= 0) {
-      return [...base];
+    final daily = _trends[metric];
+    if (daily == null || daily.length != historyWeeks * 7) {
+      return List.filled(7, 0);
     }
-    final rng = math.Random(metric.index * 1000 + offset * 17 + 3);
-    final trend = (1 - 0.025 * offset).clamp(0.45, 1.0);
-    return [
-      for (final v in base)
-        math.max(0, (v * trend * (0.7 + rng.nextDouble() * 0.6)).round()),
-    ];
+    final start = (historyWeeks - 1 - offset) * 7;
+    return daily.sublist(start, start + 7);
   }
 
   int weekTotal(TrendMetric metric, int offset) =>
@@ -238,7 +238,8 @@ class AdminStore extends ChangeNotifier {
     return list;
   }
 
-  int openCount({ReportKind? kind}) => openReports(kind: kind).length;
+  int openCount({ReportKind? kind}) =>
+      _stat(kind == null ? 'reports_open' : 'reports_open_${kind.name}');
 
   /// Semua laporan (terbuka maupun sudah diputuskan), terbaru di atas.
   List<ContentReport> get allReports {
@@ -255,12 +256,10 @@ class AdminStore extends ChangeNotifier {
 
   List<AdminUser> get users => List.unmodifiable(_users);
 
-  int get totalCustomers =>
-      _users.where((u) => u.kind == AccountKind.customer).length;
-  int get totalMitra =>
-      _users.where((u) => u.kind == AccountKind.mitra).length;
+  int get totalCustomers => _stat('customers');
+  int get totalMitra => _stat('mitra');
   int get totalUsers => totalCustomers + totalMitra;
-  int get restrictedCount => _users.where((u) => u.restricted).length;
+  int get restrictedCount => _stat('restricted');
 
   int get activeCount => totalUsers - restrictedCount;
 
@@ -282,8 +281,8 @@ class AdminStore extends ChangeNotifier {
 
   List<InfoItem> get infos => List.unmodifiable(_infos);
 
-  int get draftCount => _infos.where((i) => !i.published).length;
-  int get publishedCount => _infos.where((i) => i.published).length;
+  int get draftCount => _stat('info_draft');
+  int get publishedCount => _stat('info_published');
 
   /// Menyimpan draf atau menerbitkan. Mengembalikan (kesalahan, id tersimpan).
   Future<(String?, String)> saveInfo(InfoItem item) async {
@@ -315,7 +314,7 @@ class AdminStore extends ChangeNotifier {
 
   List<CategoryItem> get categories => List.unmodifiable(_categories);
 
-  int get activeCategoryCount => _categories.where((c) => c.active).length;
+  int get activeCategoryCount => _stat('categories_active');
 
   /// Pilihan kategori di sisi pelanggan ikut memakai data terbaru.
   void _refreshCategories() => CategoryStore.instance.load(force: true);

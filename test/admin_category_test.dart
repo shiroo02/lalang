@@ -31,11 +31,6 @@ void main() {
     expect(AdminStore.categoryGroups, contains(c.group));
     expect(AdminStore.infoTypes, contains(i.type));
     expect(AdminStore.audiences, contains(i.audience));
-
-    final store = AdminStore(categories: [c], infos: [i]);
-    expect(store.activeCategoryCount, 0);
-    expect(store.publishedCount, 1);
-    expect(store.draftCount, 0);
   });
 
   test('nama kategori kosong / terlalu panjang ditolak sebelum dikirim',

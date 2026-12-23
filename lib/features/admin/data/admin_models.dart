@@ -247,6 +247,11 @@ class CategoryItem {
 class ActivityEntry {
   const ActivityEntry(this.time, this.text);
 
+  factory ActivityEntry.fromRow(Map<String, dynamic> r) => ActivityEntry(
+        DateTime.parse(r['created_at'] as String).toLocal(),
+        r['text'] as String,
+      );
+
   final DateTime time;
   final String text;
 }
@@ -264,6 +269,9 @@ enum TrendMetric {
   final String label;
   final String chip;
   final String unit;
+
+  /// Nama metrik pada RPC `admin_trend`.
+  String get dbName => this == TrendMetric.newUsers ? 'new_users' : name;
 
   /// Kenaikan dianggap kabar baik? (laporan & penolakan: sebaliknya)
   bool get goodWhenUp =>

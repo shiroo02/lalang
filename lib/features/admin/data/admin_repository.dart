@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/backend/auth_service.dart';
 import '../../../core/backend/backend.dart';
+import 'admin_format.dart';
 import 'admin_models.dart';
 
 /// Data & tindakan admin di Supabase. Hak akses ditegakkan server (RLS dan
@@ -145,4 +146,31 @@ class AdminRepository {
 
   static Future<void> restoreRow(String table, Map<String, dynamic> row) =>
       _c.from(table).insert(row);
+
+  /// Angka ringkasan dari server (kunci: lihat RPC `admin_dashboard`).
+  static Future<Map<String, int>> dashboard() async =>
+      Map<String, int>.from(await _c.rpc<dynamic>('admin_dashboard') as Map);
+
+  /// Satu nilai per hari (WITA), dari [from] sampai [to].
+  static Future<List<int>> trend(
+      TrendMetric metric, DateTime from, DateTime to) async {
+    final rows = await _c.rpc<dynamic>('admin_trend', params: {
+      'p_metric': metric.dbName,
+      'p_from': AdminFormat.iso(from),
+      'p_to': AdminFormat.iso(to),
+    }) as List;
+    return [for (final r in rows) (r as Map)['value'] as int];
+  }
+
+  static Future<List<ActivityEntry>> activity() async {
+    final rows = await _c
+        .from('admin_activity')
+        .select('text, created_at')
+        .order('created_at', ascending: false);
+    return rows.map(ActivityEntry.fromRow).toList();
+  }
+
+  /// [format]: 'pdf' | 'xlsx'.
+  static Future<void> logExport(String format) =>
+      _c.rpc<void>('admin_log_export', params: {'p_format': format});
 }

@@ -53,8 +53,8 @@ void main() {
       ContentReport.fromRow(row('review')),
       ContentReport.fromRow(row('review', status: 'kept')),
     ]);
-    expect(store.openCount(), 2);
-    expect(store.openCount(kind: ReportKind.review), 1);
+    expect(store.openReports().length, 2);
+    expect(store.openReports(kind: ReportKind.review).length, 1);
     expect(store.allReports.length, 3);
   });
 

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/demo_label.dart';
 
 /// Daftar yang melebihi jumlah ini diringkas, dengan tombol "Lihat semua".
 const int kAdminCollapsedCount = 3;
@@ -73,7 +72,7 @@ class AdminCard extends StatelessWidget {
   }
 }
 
-/// Judul halaman + keterangan + label data contoh.
+/// Judul halaman + keterangan.
 class AdminPageHeader extends StatelessWidget {
   const AdminPageHeader({super.key, required this.title, required this.subtitle});
 
@@ -103,8 +102,6 @@ class AdminPageHeader extends StatelessWidget {
             color: AppColors.textSecondary,
           ),
         ),
-        const SizedBox(height: 6),
-        const DemoLabel('Data contoh · 21 November 2026', bottomGap: 0),
       ],
     );
   }

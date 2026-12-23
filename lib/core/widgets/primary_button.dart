@@ -57,7 +57,13 @@ class PrimaryButton extends StatelessWidget {
                     Icon(leadingIcon, size: 20),
                     const SizedBox(width: 8),
                   ],
-                  Text(label),
+                  // Mengecil bila tombol sempit (mis. dua tombol berdampingan).
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(label),
+                    ),
+                  ),
                   if (trailingIcon != null) ...[
                     const SizedBox(width: 8),
                     Icon(trailingIcon, size: 20),

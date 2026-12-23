@@ -42,11 +42,10 @@ void main() {
     expect(store.lapaksOf(store.users[1]), isEmpty);
   });
 
-  test('hitungan akun', () {
-    expect(store.totalMitra, 2);
-    expect(store.totalCustomers, 1);
-    expect(store.restrictedCount, 1);
-    expect(store.activeCount + store.restrictedCount, store.totalUsers);
+  test('baris akun: jenis dan status', () {
+    expect(store.users.first.kind, AccountKind.mitra);
+    expect(store.users.last.kind, AccountKind.customer);
+    expect(store.users.last.restricted, isTrue);
     expect(store.users.last.restrictionReason, 'spam');
   });
 }

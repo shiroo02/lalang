@@ -192,11 +192,16 @@ class AdminDashboardScreen extends StatelessWidget {
                 children: [
                   const AdminSectionHeader(title: 'Aktivitas terakhir'),
                   const SizedBox(height: 14),
+                  if (store.activity.isEmpty)
+                    const Text(
+                      'Belum ada aktivitas.',
+                      style: TextStyle(color: AppColors.textSecondary),
+                    ),
                   for (final a in store.activity.take(3))
                     Padding(
                       padding: const EdgeInsets.only(bottom: 10),
                       child: Text(
-                        '${AdminFormat.hm(a.time)} · ${a.text}',
+                        '${AdminFormat.short(a.time)} · ${a.text}',
                         style: const TextStyle(
                           fontSize: 14,
                           height: 1.4,
@@ -524,7 +529,7 @@ class _TrendCardState extends State<_TrendCard> {
         final values = store.weekValues(_metric, _offset);
         final total = values.fold<int>(0, (sum, v) => sum + v);
         final pct = _delta(store, _offset);
-        final highlight = _offset == 0 ? values.length - 1 : _peak(values);
+        final highlight = _offset == 0 ? store.todayIndex : _peak(values);
 
         return AdminCard(
           child: Column(

@@ -126,7 +126,7 @@ class PdfExporter {
           ),
           pw.SizedBox(height: 4),
           pw.Text(
-            _safe('Dibuat: $generatedAt  |  Data contoh (prototipe)'),
+            _safe('Dibuat: $generatedAt'),
             style: pw.TextStyle(fontSize: 9, color: grey),
           ),
           pw.SizedBox(height: 14),

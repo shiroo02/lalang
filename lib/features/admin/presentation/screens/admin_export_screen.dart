@@ -20,8 +20,7 @@ import '../widgets/admin_widgets.dart';
 /// Ekspor Data: admin memilih data penting, lalu mengunduh rekap sebagai
 /// PDF atau Excel. Di web berkas langsung diunduh; di Android muncul lembar
 /// bagikan (simpan ke Drive/File, kirim lewat WhatsApp, dll.).
-/// TODO: implement backend — ekspor dari data sungguhan (idealnya dibuat di
-/// server untuk data besar) dan batasi hanya untuk admin.
+/// Server hanya memberi datanya kepada admin (RLS).
 class AdminExportScreen extends StatefulWidget {
   const AdminExportScreen({super.key});
 
@@ -81,8 +80,10 @@ class _AdminExportScreenState extends State<AdminExportScreen> {
     setState(() => _busy = true);
 
     try {
-      // Beri kesempatan spinner tampil sebelum pekerjaan berat.
-      await Future<void>.delayed(const Duration(milliseconds: 60));
+      // Jejak audit lebih dulu: ekspor yang tidak tercatat tidak dibuat.
+      final error = await AdminStore.instance.logExport(_format.ext);
+      if (!mounted) return;
+      if (error != null) return _snack(error);
 
       final now = DateTime.now();
       final tables = AdminExportBuilder.build(
@@ -107,9 +108,6 @@ class _AdminExportScreenState extends State<AdminExportScreen> {
         format: _format,
         tableCount: tables.where((t) => _format == ExportFormat.pdf ? t.inPdf : t.inXlsx).length,
       );
-
-      // Jejak audit: siapa pun yang mengekspor tercatat di aktivitas admin.
-      AdminStore.instance.recordExport('Ekspor data (${_format.label}) dibuat.');
 
       if (!mounted) return;
       setState(() => _result = result);
