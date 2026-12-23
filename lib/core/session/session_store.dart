@@ -33,6 +33,6 @@ class SessionStore extends ChangeNotifier {
 class GuestLimits {
   GuestLimits._();
 
-  /// Radius scan tetap untuk tamu (meter). Pengguna login bebas 100 m – 4 km.
+  /// Radius scan tetap untuk tamu (meter). Pengguna login bebas 100 m – 10 km.
   static const int scanRadiusMeters = 1000;
 }

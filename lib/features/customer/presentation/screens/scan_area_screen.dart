@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:latlong2/latlong.dart';
 
 import '../../../../core/lbs/location_service.dart';
 import '../../../../core/session/session_store.dart';
@@ -7,11 +6,11 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/screen_header.dart';
-import '../../../../core/config/app_defaults.dart';
 import '../../../mitra/presentation/screens/pick_location_screen.dart';
 import '../../data/category_store.dart';
 import '../../models/business_category.dart';
 import '../../models/scan_params.dart';
+import '../widgets/atur_lokasi_sheet.dart';
 import '../widgets/category_choice_tile.dart';
 import '../widgets/location_off_view.dart';
 import '../widgets/login_required_sheet.dart';
@@ -30,13 +29,12 @@ class ScanAreaScreen extends StatefulWidget {
 
 class _ScanAreaScreenState extends State<ScanAreaScreen> {
   static const double _minRadius = 100;
-  static const double _maxRadius = 4000;
+  static const double _maxRadius = 10000; // sama dengan batas server
   static const double _step = 100;
 
   final _locationService = const LocationService();
 
   UserLocation? _userLocation;
-  bool _isManualPoint = false;
   late bool _locating = widget.locationActive;
   String? _locationError;
 
@@ -45,7 +43,7 @@ class _ScanAreaScreenState extends State<ScanAreaScreen> {
   bool _defaultsApplied = false;
 
   /// Mode tamu: radius dikunci (lihat GuestLimits). Pengguna login bebas
-  /// memilih 100 m – 4 km.
+  /// memilih 100 m – 10 km.
   bool get _isGuest => !SessionStore.instance.isLoggedIn;
   late double _radius =
       _isGuest ? GuestLimits.scanRadiusMeters.toDouble() : 1000;
@@ -56,7 +54,13 @@ class _ScanAreaScreenState extends State<ScanAreaScreen> {
     CategoryStore.instance.addListener(_onCategories);
     CategoryStore.instance.load();
     _applyDefaults();
-    if (widget.locationActive) _resolveLocation();
+    final last = LocationStore.instance.last;
+    if (last != null && last.isManual) {
+      _userLocation = last;
+      _locating = false;
+    } else if (widget.locationActive) {
+      _resolveLocation();
+    }
   }
 
   List<BusinessCategory> get _selectedCategories => [
@@ -66,7 +70,7 @@ class _ScanAreaScreenState extends State<ScanAreaScreen> {
 
   String get _locationLabel {
     final loc = _userLocation!;
-    return '${_isManualPoint ? 'Titik pilihanmu' : 'Lokasi kamu'} · ${loc.latitude.toStringAsFixed(4)}, '
+    return '${loc.isManual ? 'Titik pilihanmu' : 'Lokasi kamu'} · ${loc.latitude.toStringAsFixed(4)}, '
         '${loc.longitude.toStringAsFixed(4)}';
   }
 
@@ -77,7 +81,7 @@ class _ScanAreaScreenState extends State<ScanAreaScreen> {
       title: 'Radius scan terkunci',
       message:
           'Tamu dibatasi radius ${Formatters.meters(GuestLimits.scanRadiusMeters)}. '
-          'Masuk atau daftar untuk memilih radius 100 m – 4 km.',
+          'Masuk atau daftar untuk memilih radius 100 m – 10 km.',
     );
   }
 
@@ -100,7 +104,6 @@ class _ScanAreaScreenState extends State<ScanAreaScreen> {
       case LocationSuccess(:final location):
         setState(() {
           _userLocation = location;
-          _isManualPoint = false;
           _locating = false;
         });
       case LocationError(:final failure, :final message):
@@ -137,32 +140,13 @@ class _ScanAreaScreenState extends State<ScanAreaScreen> {
 
   /// Tanpa GPS: pengguna memilih sendiri titik pencarian di peta.
   Future<void> _pickManualPoint() async {
-    final last = LocationStore.instance.last;
-    final point = await Navigator.push<LatLng>(
-      context,
-      MaterialPageRoute(
-        builder: (_) => PickLocationScreen(
-          subject: 'pencarian',
-          initial: LatLng(
-            last?.latitude ?? AppDefaults.fallbackLat,
-            last?.longitude ?? AppDefaults.fallbackLon,
-          ),
-        ),
-      ),
-    );
-    if (point == null || !mounted) return;
-    setState(() {
-      _userLocation = UserLocation(
-        latitude: point.latitude,
-        longitude: point.longitude,
-        accuracyMeters: 0,
-        timestamp: DateTime.now(),
-      );
-      _isManualPoint = true;
-      _locationError = null;
-      _locating = false;
-    });
-    LocationStore.instance.update(_userLocation!);
+    final point = await PickLocationScreen.pickSearchPoint(context);
+    if (point != null && mounted) setState(() => _userLocation = point);
+  }
+
+  Future<void> _changeLocation() async {
+    await AturLokasiSheet.show(context);
+    if (mounted) setState(() => _userLocation = LocationStore.instance.last);
   }
 
   void _startScan() {
@@ -297,6 +281,10 @@ class _ScanAreaScreenState extends State<ScanAreaScreen> {
                                 ),
                               ],
                             ),
+                          ),
+                          TextButton(
+                            onPressed: _changeLocation,
+                            child: const Text('Ubah'),
                           ),
                         ],
                       ),
@@ -440,7 +428,7 @@ class _ScanAreaScreenState extends State<ScanAreaScreen> {
                                 ),
                               ),
                               Text(
-                                '4 km · maksimum',
+                                '10 km · maksimum',
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: AppColors.textSecondary,

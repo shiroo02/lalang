@@ -858,7 +858,7 @@ class _AdminInfoScreenState extends State<AdminInfoScreen> {
             AdminInfoBox(
               title: 'Aturan layanan Lalang',
               body: 'Maksimal ${LapakRules.maxPerAccount} lapak per akun · '
-                  '1 lapak buka bersamaan · Radius scan 100 m–4 km.',
+                  '1 lapak buka bersamaan · Radius scan 100 m–10 km (tamu 1 km).',
             ),
           ],
         );

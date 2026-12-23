@@ -28,12 +28,16 @@ class UserLocation {
     required this.longitude,
     required this.accuracyMeters,
     required this.timestamp,
+    this.isManual = false,
   });
 
   final double latitude;
   final double longitude;
   final double accuracyMeters;
   final DateTime timestamp;
+
+  /// `true` = dipilih pengguna di peta, bukan dari GPS.
+  final bool isManual;
 }
 
 sealed class LocationResult {
@@ -161,6 +165,12 @@ class LocationStore extends ChangeNotifier {
   UserLocation? _last;
 
   UserLocation? get last => _last;
+
+  String get label => switch (_last) {
+        null => 'Pilih lokasi',
+        UserLocation(isManual: true) => 'Titik pilihanmu',
+        _ => 'Lokasi saat ini',
+      };
 
   void update(UserLocation location) {
     _last = location;

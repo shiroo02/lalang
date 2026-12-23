@@ -39,23 +39,22 @@ class HomeCustomerScreen extends StatefulWidget {
 }
 
 class _HomeCustomerScreenState extends State<HomeCustomerScreen> {
-  String _locationName =
-      LocationStore.instance.last != null ? 'Lokasi saat ini' : 'Pilih lokasi';
-
   @override
   void initState() {
     super.initState();
-    ProfileStore.instance.addListener(_onProfileChanged);
+    ProfileStore.instance.addListener(_rebuild);
+    LocationStore.instance.addListener(_rebuild);
     DiscoveryStore.instance.refresh();
   }
 
   @override
   void dispose() {
-    ProfileStore.instance.removeListener(_onProfileChanged);
+    ProfileStore.instance.removeListener(_rebuild);
+    LocationStore.instance.removeListener(_rebuild);
     super.dispose();
   }
 
-  void _onProfileChanged() {
+  void _rebuild() {
     if (mounted) setState(() {});
   }
 
@@ -85,13 +84,7 @@ class _HomeCustomerScreenState extends State<HomeCustomerScreen> {
     if (ok) FavoritesStore.instance.toggle(u.id);
   }
 
-  Future<void> _changeLocation() async {
-    final name = await AturLokasiSheet.show(context);
-    if (name != null && mounted) {
-      setState(() => _locationName = name);
-      DiscoveryStore.instance.refresh(); // muat ulang lapak di sekitar lokasi
-    }
-  }
+  Future<void> _changeLocation() => AturLokasiSheet.show(context);
 
   Widget _section({
     required String title,
@@ -334,7 +327,7 @@ class _HomeCustomerScreenState extends State<HomeCustomerScreen> {
                             children: [
                               Flexible(
                                 child: Text(
-                                  _locationName,
+                                  LocationStore.instance.label,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
                                     fontSize: 16,

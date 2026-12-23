@@ -7,6 +7,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_back_button.dart';
 import '../../../../core/widgets/map_control_button.dart';
 import '../../../../core/widgets/primary_button.dart';
+import '../../../../core/config/app_defaults.dart';
 import '../../../../core/config/map_config.dart';
 
 /// Peta layar penuh untuk memilih titik lokasi usaha: geser peta sampai pin
@@ -18,6 +19,34 @@ class PickLocationScreen extends StatefulWidget {
     required this.initial,
     this.subject = 'usaha',
   });
+
+  /// Pelanggan memilih sendiri titik pencarian. Hasilnya disimpan di
+  /// [LocationStore] sehingga dipakai Beranda, Jelajahi, dan Scan Area.
+  static Future<UserLocation?> pickSearchPoint(BuildContext context) async {
+    final last = LocationStore.instance.last;
+    final point = await Navigator.push<LatLng>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => PickLocationScreen(
+          subject: 'pencarian',
+          initial: LatLng(
+            last?.latitude ?? AppDefaults.fallbackLat,
+            last?.longitude ?? AppDefaults.fallbackLon,
+          ),
+        ),
+      ),
+    );
+    if (point == null) return null;
+    final location = UserLocation(
+      latitude: point.latitude,
+      longitude: point.longitude,
+      accuracyMeters: 0,
+      timestamp: DateTime.now(),
+      isManual: true,
+    );
+    LocationStore.instance.update(location);
+    return location;
+  }
 
   final LatLng initial;
 

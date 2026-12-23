@@ -55,9 +55,8 @@ class SupportContent {
     return server.isEmpty ? faq : [FaqGroup('Bantuan', server)];
   }
 
-  // TODO: ganti dengan kontak admin yang sebenarnya.
-  static const String adminWhatsApp = '6281234567890';
-  static const String adminEmail = 'bantuan@lalang.id';
+  static const String adminWhatsApp = '6285256963060';
+  static const String adminEmail = 'azusasa48@gmail.com';
 
   static const String privacyUpdated = 'November 2026';
 
@@ -124,6 +123,44 @@ class SupportContent {
     ]),
   ];
 
+  static const String termsUpdated = 'Desember 2026';
+
+  static const List<ContentSection> terms = [
+    ContentSection('Tentang layanan', [
+      'Lalang membantu kamu menemukan toko, UMKM, dan jasa di sekitarmu. '
+          'Dengan memakai Lalang, kamu menyetujui ketentuan ini.',
+    ]),
+    ContentSection('Akun', [
+      '• Isi data dengan benar dan jaga kerahasiaan kata sandimu.',
+      '• Tanpa akun, kamu tetap bisa menjelajah dengan fitur terbatas.',
+      '• Akun yang melanggar ketentuan dapat dibatasi atau dihapus admin.',
+    ]),
+    ContentSection('Untuk Mitra', [
+      '• Satu akun dapat memiliki maksimal 3 lapak, dan hanya satu yang bisa '
+          'buka dalam satu waktu.',
+      '• Data lapak harus benar dan milikmu sendiri atau dengan izin '
+          'pemiliknya.',
+      '• Lapak baru ditinjau admin sebelum tampil ke pelanggan.',
+    ]),
+    ContentSection('Ulasan, kabar, dan foto', [
+      'Jangan mengunggah konten yang palsu, menyinggung, melanggar hukum, '
+          'atau memuat data pribadi orang lain. Konten yang dilaporkan dapat '
+          'disembunyikan admin.',
+    ]),
+    ContentSection('Transaksi', [
+      'Lalang tidak memproses pembayaran atau pengiriman. Harga, kualitas, dan '
+          'kesepakatan adalah tanggung jawab pelanggan dan Mitra.',
+    ]),
+    ContentSection('Batas layanan', [
+      'Lokasi, jam buka, jarak, dan rute dapat berbeda dari keadaan di '
+          'lapangan. Layanan dapat berubah atau terhenti sementara.',
+    ]),
+    ContentSection('Perubahan ketentuan', [
+      'Ketentuan ini dapat diperbarui. Perubahan penting akan diinformasikan '
+          'melalui aplikasi.',
+    ]),
+  ];
+
   static const List<FaqGroup> faq = [
     FaqGroup('Umum', [
       FaqItem(
@@ -148,7 +185,7 @@ class SupportContent {
       FaqItem(
         'Kenapa radius scan saya dibatasi?',
         'Tanpa akun, radius scan dibatasi 1 km. Masuk atau daftar untuk '
-            'memilih radius 100 m sampai 4 km.',
+            'memilih radius 100 m sampai 10 km.',
       ),
       FaqItem(
         'Kenapa hasil scan kosong?',
@@ -166,7 +203,7 @@ class SupportContent {
       FaqItem(
         'Apa bedanya memakai akun dan tanpa akun?',
         'Dengan akun, kamu bisa menyimpan lapak favorit, menulis ulasan, dan '
-            'memilih radius scan 100 m sampai 4 km. Tanpa akun, fitur-fitur '
+            'memilih radius scan 100 m sampai 10 km. Tanpa akun, fitur-fitur '
             'itu dibatasi.',
       ),
       FaqItem(
@@ -238,7 +275,8 @@ class SupportContent {
     ]),
     ContentSection('Pakai foto yang meyakinkan', [
       'Gunakan foto yang terang dan jelas: tampak depan usaha, produk, atau '
-          'hasil kerjamu. Maksimal 5 foto, ukuran maksimal 2 MB per foto.',
+          'hasil kerjamu. Maksimal 5 foto; tiap foto otomatis dikecilkan di '
+          'bawah 1 MB.',
     ]),
     ContentSection('Atur jam buka dengan benar', [
       'Matikan switch pada hari libur dan perbarui jam sebelum hari besar agar '

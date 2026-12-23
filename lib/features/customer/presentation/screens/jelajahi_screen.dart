@@ -48,16 +48,31 @@ class _JelajahiScreenState extends State<JelajahiScreen> {
   bool _mapReady = false;
   LatLng? _pendingCenter;
   String? _selectedId;
-  String _locationName = 'Lokasi saat ini';
 
   @override
   void initState() {
     super.initState();
     CategoryStore.instance.addListener(_onCategories);
     CategoryStore.instance.load();
-    _resolveLocation();
+    LocationStore.instance.addListener(_onLocation);
+    // Titik pilihan pengguna tidak ditimpa GPS.
+    if (LocationStore.instance.last?.isManual ?? false) {
+      _onLocation();
+    } else {
+      _resolveLocation();
+    }
   }
 
+  void _onLocation() {
+    final location = LocationStore.instance.last;
+    if (!mounted || location == null || identical(location, _user)) return;
+    setState(() {
+      _user = location;
+      _locating = false;
+    });
+    _moveTo(LatLng(location.latitude, location.longitude));
+    _loadNearby();
+  }
   void _onCategories() {
     if (mounted) setState(() {});
   }
@@ -65,6 +80,7 @@ class _JelajahiScreenState extends State<JelajahiScreen> {
   @override
   void dispose() {
     CategoryStore.instance.removeListener(_onCategories);
+    LocationStore.instance.removeListener(_onLocation);
     _map.dispose();
     super.dispose();
   }
@@ -97,15 +113,8 @@ class _JelajahiScreenState extends State<JelajahiScreen> {
     if (!mounted) return;
 
     switch (result) {
-      case LocationSuccess(:final location):
-        setState(() {
-          _user = location;
-          _locating = false;
-          _locationName = 'Lokasi saat ini';
-        });
-        LocationStore.instance.update(location);
-        _moveTo(LatLng(location.latitude, location.longitude));
-        _loadNearby();
+      case LocationSuccess():
+        setState(() => _locating = false); // titiknya masuk lewat _onLocation
       case LocationError(:final failure):
         setState(() => _locating = false);
         if (openSettingsOnFailure) {
@@ -127,16 +136,7 @@ class _JelajahiScreenState extends State<JelajahiScreen> {
     }
   }
 
-  Future<void> _changeLocation() async {
-    final name = await AturLokasiSheet.show(context);
-    if (name == null || !mounted) return;
-    if (name == 'Lokasi saat ini') {
-      _resolveLocation();
-    } else {
-      // TODO: geocoding alamat → pindahkan peta ke koordinat hasilnya.
-      setState(() => _locationName = name);
-    }
-  }
+  Future<void> _changeLocation() => AturLokasiSheet.show(context);
 
   // ---------- data ----------
 
@@ -230,7 +230,7 @@ class _JelajahiScreenState extends State<JelajahiScreen> {
         children: [
           ScreenHeader(
             title: 'Jelajahi',
-            subtitle: _locationName,
+            subtitle: LocationStore.instance.label,
             leading: Material(
               color: Colors.white,
               shape: RoundedRectangleBorder(

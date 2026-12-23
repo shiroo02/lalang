@@ -11,6 +11,8 @@ import '../../models/user_role.dart';
 import '../widgets/auth_link_row.dart';
 import '../widgets/forgot_password_sheet.dart';
 import '../../../mitra/presentation/screens/mitra_register_screen.dart';
+import '../../../support/presentation/screens/privacy_policy_screen.dart';
+import '../../../support/presentation/screens/terms_screen.dart';
 import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -59,10 +61,6 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  void _onGoogleSignIn() {
-    // TODO: implement backend
-  }
-
   void _onForgotPassword() => ForgotPasswordSheet.show(context);
 
   // Peran sudah diketahui (dari Pilih Peran / mode tamu), jadi langsung ke
@@ -73,6 +71,26 @@ class _LoginScreenState extends State<LoginScreen> {
         : RegisterScreen(role: widget.role);
     Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => next));
   }
+
+  InlineSpan _link(String text, Widget screen) => WidgetSpan(
+        alignment: PlaceholderAlignment.baseline,
+        baseline: TextBaseline.alphabetic,
+        child: InkWell(
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => screen),
+          ),
+          child: Text(
+            text,
+            style: const TextStyle(
+              fontSize: 12,
+              height: 1.6,
+              fontWeight: FontWeight.w700,
+              color: AppColors.primary,
+            ),
+          ),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -151,10 +169,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   isLoading: _loading,
                   onPressed: _onLogin,
                 ),
-                const SizedBox(height: 24),
-                const _OrDivider(),
-                const SizedBox(height: 24),
-                _GoogleButton(onPressed: _onGoogleSignIn),
                 const SizedBox(height: 28),
                 Center(
                   child: AuthLinkRow(
@@ -164,26 +178,19 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
                 const SizedBox(height: 28),
-                // TODO: sambungkan ke halaman Ketentuan Layanan & Kebijakan Privasi
-                const Center(
+                Center(
                   child: Text.rich(
                     TextSpan(
                       text: 'Dengan melanjutkan, kamu menyetujui ',
                       children: [
-                        TextSpan(
-                          text: 'Ketentuan Layanan',
-                          style: TextStyle(color: AppColors.primary),
-                        ),
-                        TextSpan(text: ' dan '),
-                        TextSpan(
-                          text: 'Kebijakan Privasi',
-                          style: TextStyle(color: AppColors.primary),
-                        ),
-                        TextSpan(text: ' kami.'),
+                        _link('Ketentuan Layanan', const TermsScreen()),
+                        const TextSpan(text: ' dan '),
+                        _link('Kebijakan Privasi', const PrivacyPolicyScreen()),
+                        const TextSpan(text: ' kami.'),
                       ],
                     ),
                     textAlign: TextAlign.center,
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 12,
                       height: 1.6,
                       color: AppColors.textSecondary,
@@ -193,70 +200,6 @@ class _LoginScreenState extends State<LoginScreen> {
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _OrDivider extends StatelessWidget {
-  const _OrDivider();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Row(
-      children: [
-        Expanded(child: Divider(color: AppColors.border)),
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
-            'atau masuk dengan',
-            style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
-          ),
-        ),
-        Expanded(child: Divider(color: AppColors.border)),
-      ],
-    );
-  }
-}
-
-class _GoogleButton extends StatelessWidget {
-  const _GoogleButton({required this.onPressed});
-
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      height: 56,
-      child: OutlinedButton(
-        onPressed: onPressed,
-        style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.navy,
-          side: const BorderSide(color: AppColors.border),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-          ),
-        ),
-        child: const Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Ganti dengan logo Google resmi (SVG/PNG) saat tahap polish.
-            Text(
-              'G',
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w800,
-                color: AppColors.primary,
-              ),
-            ),
-            SizedBox(width: 12),
-            Text(
-              'Lanjutkan dengan Google',
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-            ),
-          ],
         ),
       ),
     );

@@ -2,16 +2,16 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/lbs/location_service.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/app_text_field.dart';
+import '../../../mitra/presentation/screens/pick_location_screen.dart';
+import '../../data/discovery_store.dart';
 
-/// Bottom sheet "Atur Lokasi Kamu". Mengembalikan nama lokasi (String) atau
-/// null jika ditutup.
-/// Pakai: `final name = await AturLokasiSheet.show(context);`
+/// Bottom sheet "Atur Lokasi Kamu": lokasi GPS atau titik pilihan di peta.
+/// Hasilnya masuk ke [LocationStore] dan daftar lapak dimuat ulang.
 class AturLokasiSheet extends StatefulWidget {
   const AturLokasiSheet({super.key});
 
-  static Future<String?> show(BuildContext context) {
-    return showModalBottomSheet<String>(
+  static Future<void> show(BuildContext context) async {
+    final changed = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -22,6 +22,7 @@ class AturLokasiSheet extends StatefulWidget {
       ),
       builder: (_) => const AturLokasiSheet(),
     );
+    if (changed == true) DiscoveryStore.instance.refresh();
   }
 
   @override
@@ -30,17 +31,10 @@ class AturLokasiSheet extends StatefulWidget {
 
 class _AturLokasiSheetState extends State<AturLokasiSheet> {
   final _service = const LocationService();
-  final _searchController = TextEditingController();
 
   bool _loading = false;
   String? _error;
   LocationFailure? _failure;
-
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
-  }
 
   Future<void> _useCurrentLocation() async {
     setState(() {
@@ -53,11 +47,8 @@ class _AturLokasiSheetState extends State<AturLokasiSheet> {
     if (!mounted) return;
 
     switch (result) {
-      case LocationSuccess(:final location):
-        // Simpan agar Beranda, Jelajahi, dan Scan Area memakai lokasi ini.
-        LocationStore.instance.update(location);
-        // TODO: reverse geocoding (kelurahan/kecamatan) dari koordinat.
-        Navigator.pop(context, 'Lokasi saat ini');
+      case LocationSuccess():
+        Navigator.pop(context, true);
       case LocationError(:final failure, :final message):
         setState(() {
           _loading = false;
@@ -67,11 +58,9 @@ class _AturLokasiSheetState extends State<AturLokasiSheet> {
     }
   }
 
-  void _submitSearch(String value) {
-    final text = value.trim();
-    if (text.isEmpty) return;
-    // TODO: implement backend — geocoding alamat / nama jalan.
-    Navigator.pop(context, text);
+  Future<void> _pickOnMap() async {
+    final point = await PickLocationScreen.pickSearchPoint(context);
+    if (point != null && mounted) Navigator.pop(context, true);
   }
 
   @override
@@ -192,12 +181,25 @@ class _AturLokasiSheetState extends State<AturLokasiSheet> {
                 ],
               ),
               const SizedBox(height: 18),
-              AppTextField(
-                controller: _searchController,
-                hint: 'Cari alamat atau nama jalan...',
-                prefixIcon: Icons.location_on_outlined,
-                textInputAction: TextInputAction.search,
-                onFieldSubmitted: _submitSearch,
+              SizedBox(
+                width: double.infinity,
+                height: 60,
+                child: OutlinedButton.icon(
+                  onPressed: _loading ? null : _pickOnMap,
+                  icon: const Icon(Icons.map_outlined),
+                  label: const Text('Pilih Titik di Peta'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.primary,
+                    side: const BorderSide(color: AppColors.border),
+                    textStyle: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                  ),
+                ),
               ),
             ],
           ),

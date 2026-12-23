@@ -21,10 +21,9 @@ class _InfoLoaderState extends State<InfoLoader> {
   Widget build(BuildContext context) {
     return FutureBuilder(
       future: _items,
-      builder: (context, snap) =>
-          snap.connectionState != ConnectionState.done
-              ? const Center(child: CircularProgressIndicator())
-              : widget.builder(context, snap.data ?? const []),
+      builder: (context, snap) => snap.connectionState != ConnectionState.done
+          ? const Center(child: CircularProgressIndicator())
+          : widget.builder(context, snap.data ?? const []),
     );
   }
 }

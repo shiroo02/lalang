@@ -407,7 +407,7 @@ class _CreateNewsScreenState extends State<CreateNewsScreen> {
                     ),
                     const SizedBox(height: 10),
                     const Text(
-                      'Maksimal 5 foto, ukuran maks 2 MB/foto.',
+                      'Maksimal 5 foto. Foto otomatis dikecilkan di bawah 1 MB.',
                       style: TextStyle(
                         fontSize: 12.5,
                         color: AppColors.textSecondary,
