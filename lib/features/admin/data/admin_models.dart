@@ -94,6 +94,7 @@ enum ReportStatus { open, kept, hidden }
 class ContentReport {
   const ContentReport({
     required this.id,
+    required this.code,
     required this.kind,
     required this.targetName,
     required this.reasonTitle,
@@ -102,12 +103,38 @@ class ContentReport {
     required this.contentTitle,
     required this.contentBody,
     required this.publishedAt,
-    this.newsId,
+    this.contentHidden = false,
     this.status = ReportStatus.open,
     this.decisionNote,
   });
 
-  final String id; // RP-071
+  /// Baris `reports` beserta relasi news atau review (dan lapaknya).
+  factory ContentReport.fromRow(Map<String, dynamic> r) {
+    final kind = ReportKind.values.byName(r['kind'] as String);
+    final content = r[kind.name] as Map;
+    final note = (r['note'] as String? ?? '').trim();
+    return ContentReport(
+      id: r['id'] as String,
+      code: 'RP-${'${r['seq']}'.padLeft(3, '0')}',
+      kind: kind,
+      targetName: (content['lapak'] as Map?)?['name'] as String? ?? '-',
+      reasonTitle: r['reason'] as String,
+      reasonQuote:
+          note.isEmpty ? 'Tidak ada keterangan tambahan dari pelapor.' : note,
+      reportedAt: DateTime.parse(r['created_at'] as String).toLocal(),
+      contentTitle: kind == ReportKind.news
+          ? content['title'] as String
+          : '${content['author_name']} · ${content['rating']}/5',
+      contentBody: content['body'] as String? ?? '',
+      publishedAt: DateTime.parse(content['created_at'] as String).toLocal(),
+      contentHidden: content['hidden'] as bool,
+      status: ReportStatus.values.byName(r['status'] as String),
+      decisionNote: r['decision_note'] as String?,
+    );
+  }
+
+  final String id;
+  final String code; // RP-071
   final ReportKind kind;
   final String targetName; // nama lapak
   final String reasonTitle;
@@ -117,29 +144,12 @@ class ContentReport {
   final String contentBody;
   final DateTime publishedAt;
 
-  /// Jika kabar nyata di aplikasi: menyembunyikan laporan ikut menyembunyikannya.
-  final String? newsId;
+  /// Sudah disembunyikan lewat laporan lain atas konten yang sama.
+  final bool contentHidden;
   final ReportStatus status;
   final String? decisionNote;
 
   String get kindLabel => kind == ReportKind.news ? 'Kabar' : 'Ulasan';
-
-  ContentReport copyWith({ReportStatus? status, String? decisionNote}) {
-    return ContentReport(
-      id: id,
-      kind: kind,
-      targetName: targetName,
-      reasonTitle: reasonTitle,
-      reasonQuote: reasonQuote,
-      reportedAt: reportedAt,
-      contentTitle: contentTitle,
-      contentBody: contentBody,
-      publishedAt: publishedAt,
-      newsId: newsId,
-      status: status ?? this.status,
-      decisionNote: decisionNote ?? this.decisionNote,
-    );
-  }
 }
 
 enum AccountKind { customer, mitra }

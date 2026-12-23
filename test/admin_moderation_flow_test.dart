@@ -2,88 +2,63 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../lib/features/admin/data/admin_models.dart';
 import '../lib/features/admin/data/admin_store.dart';
-import '../lib/features/news/data/news_store.dart';
-import '../lib/features/news/models/lapak_news.dart';
 
 void main() {
-  final store = AdminStore.instance;
+  Map<String, dynamic> row(String kind, {String status = 'open'}) => {
+        'id': 'r-$kind-$status',
+        'seq': 7,
+        'kind': kind,
+        'reason': 'Spam atau iklan',
+        'note': '  ',
+        'status': status,
+        'decision_note': null,
+        'created_at': '2026-12-02T00:00:00+00:00',
+        'news': kind != 'news'
+            ? null
+            : {
+                'title': 'Promo',
+                'body': 'isi',
+                'hidden': false,
+                'created_at': '2026-12-01T00:00:00+00:00',
+                'lapak': {'name': 'Toko Uji'},
+              },
+        'review': kind != 'review'
+            ? null
+            : {
+                'author_name': 'Budi',
+                'rating': 2,
+                'body': null,
+                'hidden': true,
+                'created_at': '2026-12-01T00:00:00+00:00',
+                'lapak': {'name': 'Toko Uji'},
+              },
+      };
 
-  bool report(String key, {String? note, String? newsId}) =>
-      store.submitReport(
-        kind: newsId == null ? ReportKind.review : ReportKind.news,
-        targetName: 'Toko Uji',
-        reasonTitle: 'Spam atau iklan',
-        reasonNote: note,
-        contentTitle: 'Konten uji',
-        contentBody: 'isi konten uji',
-        publishedAt: DateTime(2026, 11, 22),
-        dedupeKey: key,
-        newsId: newsId,
-      );
+  test('baris laporan kabar & ulasan → laporan', () {
+    final news = ContentReport.fromRow(row('news'));
+    expect(news.code, 'RP-007');
+    expect(news.targetName, 'Toko Uji');
+    expect(news.contentTitle, 'Promo');
+    expect(news.reasonQuote, contains('Tidak ada keterangan'));
 
-  group('Laporan dari pelanggan', () {
-    test('masuk ke antrean moderasi sebagai laporan terbuka', () {
-      final before = store.openCount();
-      expect(report('review:uji-1', note: '  '), isTrue);
-      expect(store.openCount(), before + 1);
-
-      final r = store.openReports().first;
-      expect(r.targetName, 'Toko Uji');
-      expect(r.status, ReportStatus.open);
-      expect(r.reasonQuote, contains('Tidak ada keterangan'));
-      expect(r.id, startsWith('RP-'));
-    });
-
-    test('konten yang sama tidak bisa dilaporkan dua kali', () {
-      expect(report('review:uji-2'), isTrue);
-      final count = store.openCount();
-      expect(report('review:uji-2'), isFalse);
-      expect(store.openCount(), count);
-    });
-
-    test('ID laporan unik', () {
-      report('review:uji-3');
-      report('review:uji-4');
-      final ids = [for (final r in store.allReports) r.id];
-      expect(ids.toSet().length, ids.length);
-    });
-
-    test('menyembunyikan laporan kabar ikut menyembunyikan kabarnya', () {
-      final news = LapakNews(
-        id: 'news_uji',
-        umkmId: 'x1',
-        lapakName: 'Toko Uji',
-        title: 'Kabar uji',
-        body: 'isi',
-        publishedAt: DateTime(2026, 11, 22),
-      );
-      NewsStore.instance.publish(news);
-      expect(report('news:news_uji', newsId: 'news_uji'), isTrue);
-      final r = store.openReports().firstWhere((e) => e.newsId == 'news_uji');
-
-      expect(NewsStore.instance.byId('news_uji'), isNotNull);
-      store.resolveReport(r.id, hide: true, note: 'melanggar pedoman');
-      expect(NewsStore.instance.byId('news_uji'), isNull);
-      expect(NewsStore.instance.forUmkm('x1'), isEmpty);
-    });
-
-    test('mempertahankan konten tidak menyembunyikannya', () {
-      final news = LapakNews(
-        id: 'news_uji2',
-        umkmId: 'x2',
-        lapakName: 'Toko Uji',
-        title: 'Kabar uji 2',
-        body: 'isi',
-        publishedAt: DateTime(2026, 11, 22),
-      );
-      NewsStore.instance.publish(news);
-      report('news:news_uji2', newsId: 'news_uji2');
-      final r = store.openReports().firstWhere((e) => e.newsId == 'news_uji2');
-
-      store.resolveReport(r.id, hide: false);
-      expect(NewsStore.instance.byId('news_uji2'), isNotNull);
-    });
+    final review = ContentReport.fromRow(row('review'));
+    expect(review.contentTitle, 'Budi · 2/5');
+    expect(review.contentBody, isEmpty);
+    expect(review.contentHidden, isTrue);
   });
+
+  test('antrean hanya memuat laporan terbuka, bisa disaring per jenis', () {
+    final store = AdminStore(reports: [
+      ContentReport.fromRow(row('news')),
+      ContentReport.fromRow(row('review')),
+      ContentReport.fromRow(row('review', status: 'kept')),
+    ]);
+    expect(store.openCount(), 2);
+    expect(store.openCount(kind: ReportKind.review), 1);
+    expect(store.allReports.length, 3);
+  });
+
+  final store = AdminStore.instance;
 
   group('Hapus informasi', () {
     test('hapus lalu urungkan mengembalikan ke posisi semula', () {

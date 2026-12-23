@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 
 import '../../../core/backend/auth_service.dart';
-import '../../news/data/news_store.dart';
 import 'admin_models.dart';
 import 'admin_repository.dart';
 
@@ -11,8 +10,11 @@ import 'admin_repository.dart';
 /// server, lalu semua data dimuat ulang agar angka-angkanya selalu cocok.
 class AdminStore extends ChangeNotifier {
   /// Dipakai lewat [instance]; tes mengisi datanya sendiri.
-  AdminStore({List<LapakSubmission> submissions = const []})
-      : _submissions = submissions {
+  AdminStore({
+    List<LapakSubmission> submissions = const [],
+    List<ContentReport> reports = const [],
+  })  : _submissions = submissions,
+        _reports = reports {
     _seed();
   }
 
@@ -30,7 +32,7 @@ class AdminStore extends ChangeNotifier {
   static const List<String> categoryGroups = ['Toko', 'UMKM', 'Jasa'];
 
   List<LapakSubmission> _submissions;
-  final List<ContentReport> _reports = [];
+  List<ContentReport> _reports;
   final List<AdminUser> _users = [];
   final List<InfoItem> _infos = [];
   final List<CategoryItem> _categories = [];
@@ -40,98 +42,9 @@ class AdminStore extends ChangeNotifier {
   int _deletedMitra = 0;
   int _seedRestricted = 0;
   int _seq = 100;
-  int _reportSeq = 71;
-  final Set<String> _reportedKeys = {};
   String? _focusSubmissionId;
 
   void _seed() {
-    DateTime d(int day, int h, int m) => DateTime(2026, 11, day, h, m);
-
-    _reports.addAll([
-      ContentReport(
-        id: 'RP-071',
-        kind: ReportKind.news,
-        targetName: 'Kopi Street',
-        reasonTitle: 'Dugaan promo menyesatkan',
-        reasonQuote:
-            'Harga promo disebut berlaku semua varian, tetapi syaratnya tidak dijelaskan.',
-        reportedAt: d(21, 9, 15),
-        contentTitle: 'Promo kopi sore',
-        contentBody: 'Semua varian kopi Rp 10.000. Berlaku hari ini!',
-        publishedAt: d(21, 8, 30),
-        newsId: 'seed_u2',
-      ),
-      ContentReport(
-        id: 'RP-070',
-        kind: ReportKind.review,
-        targetName: 'Toko Roti Pagi',
-        reasonTitle: 'Spam berulang',
-        reasonQuote: 'Ulasan yang sama muncul beberapa kali dari akun berbeda.',
-        reportedAt: d(21, 8, 25),
-        contentTitle: 'Ulasan oleh Budi · 5 ★',
-        contentBody: 'Roti terbaik! Kunjungi tokosaya123 untuk diskon besar.',
-        publishedAt: d(21, 7, 50),
-      ),
-      ContentReport(
-        id: 'RP-069',
-        kind: ReportKind.news,
-        targetName: 'Laundry Bersih',
-        reasonTitle: 'Kontak tidak relevan',
-        reasonQuote: 'Nomor yang dicantumkan bukan nomor laundry.',
-        reportedAt: d(20, 17, 40),
-        contentTitle: 'Diskon cuci kiloan',
-        contentBody:
-            'Cuci kiloan diskon 20% minggu ini. Hubungi kami untuk jemput antar.',
-        publishedAt: d(20, 15, 10),
-      ),
-      ContentReport(
-        id: 'RP-068',
-        kind: ReportKind.review,
-        targetName: 'Kedai Bakso Mas Eko',
-        reasonTitle: 'Bahasa kasar',
-        reasonQuote: 'Ulasan memuat kata-kata kasar kepada pemilik.',
-        reportedAt: d(20, 11, 5),
-        contentTitle: 'Ulasan oleh Anonim · 1 ★',
-        contentBody: 'Pelayanan lambat sekali, penjualnya menyebalkan!',
-        publishedAt: d(20, 10, 20),
-      ),
-      ContentReport(
-        id: 'RP-067',
-        kind: ReportKind.news,
-        targetName: 'Jajanan Sehat',
-        reasonTitle: 'Foto tidak sesuai produk',
-        reasonQuote: 'Foto yang dipakai terlihat bukan produk yang dijual.',
-        reportedAt: d(19, 15, 30),
-        contentTitle: 'Stok camilan baru tersedia',
-        contentBody: 'Granola dan camilan sehat tersedia lagi.',
-        publishedAt: d(19, 13, 0),
-        newsId: 'seed_u1',
-      ),
-      ContentReport(
-        id: 'RP-066',
-        kind: ReportKind.review,
-        targetName: 'Servis Elektronik Dimas',
-        reasonTitle: 'Ulasan tidak relevan',
-        reasonQuote: 'Ulasan membahas toko lain, bukan layanan ini.',
-        reportedAt: d(19, 9, 10),
-        contentTitle: 'Ulasan oleh Sari · 4 ★',
-        contentBody: 'Kopinya enak, tempatnya nyaman.',
-        publishedAt: d(18, 20, 40),
-      ),
-      ContentReport(
-        id: 'RP-065',
-        kind: ReportKind.news,
-        targetName: 'Toko Sembako Bu Sari',
-        reasonTitle: 'Informasi stok tidak akurat',
-        reasonQuote:
-            'Stok disebut tersedia, tetapi barang sudah habis saat didatangi.',
-        reportedAt: d(18, 14, 20),
-        contentTitle: 'Stok beras & telur baru datang',
-        contentBody: 'Beras dan telur baru tersedia. Yuk, mampir ke toko hari ini!',
-        publishedAt: d(18, 11, 0),
-      ),
-    ]);
-
     _users.addAll(const [
       AdminUser(
         id: 'u-ranif',
@@ -261,11 +174,14 @@ class AdminStore extends ChangeNotifier {
     notifyListeners();
     try {
       late List<LapakSubmission> submissions;
+      late List<ContentReport> reports;
       await Future.wait([
         AdminRepository.submissions().then((v) => submissions = v),
+        AdminRepository.reports().then((v) => reports = v),
       ]);
       if (epoch != _epoch) return; // akun berganti atau ada muatan lebih baru
       _submissions = submissions;
+      _reports = reports;
       _loaded = true;
     } catch (e) {
       if (epoch != _epoch) return;
@@ -297,6 +213,7 @@ class AdminStore extends ChangeNotifier {
   void reset() {
     _epoch++;
     _submissions = const [];
+    _reports = const [];
     _loaded = false;
     _loading = false;
     _error = null;
@@ -417,60 +334,9 @@ class AdminStore extends ChangeNotifier {
     return list;
   }
 
-  /// Laporan baru dari pelanggan masuk ke antrean Moderasi.
-  /// `false` jika konten yang sama sudah pernah dilaporkan ([dedupeKey]).
-  /// TODO: implement backend — simpan di server, satu laporan per akun.
-  bool submitReport({
-    required ReportKind kind,
-    required String targetName,
-    required String reasonTitle,
-    String? reasonNote,
-    required String contentTitle,
-    required String contentBody,
-    required DateTime publishedAt,
-    required String dedupeKey,
-    String? newsId,
-  }) {
-    if (!_reportedKeys.add(dedupeKey)) return false;
-
-    final note = reasonNote?.trim();
-    _reports.add(
-      ContentReport(
-        id: 'RP-${(++_reportSeq).toString().padLeft(3, '0')}',
-        kind: kind,
-        targetName: targetName,
-        reasonTitle: reasonTitle,
-        reasonQuote: (note == null || note.isEmpty)
-            ? 'Tidak ada keterangan tambahan dari pelapor.'
-            : note,
-        reportedAt: DateTime.now(),
-        contentTitle: contentTitle,
-        contentBody: contentBody,
-        publishedAt: publishedAt,
-        newsId: newsId,
-      ),
-    );
-    notifyListeners();
-    return true;
-  }
-
-  void resolveReport(String id, {required bool hide, String? note}) {
-    final i = _reports.indexWhere((r) => r.id == id);
-    if (i == -1 || _reports[i].status != ReportStatus.open) return;
-
-    final r = _reports[i];
-    final trimmed = note?.trim();
-    _reports[i] = r.copyWith(
-      status: hide ? ReportStatus.hidden : ReportStatus.kept,
-      decisionNote: (trimmed == null || trimmed.isEmpty) ? null : trimmed,
-    );
-    if (hide && r.newsId != null) NewsStore.instance.hide(r.newsId!);
-
-    log(hide
-        ? '${r.kindLabel} ${r.targetName} disembunyikan (${r.id}).'
-        : 'Laporan ${r.id} ditinjau, konten dipertahankan.');
-    notifyListeners();
-  }
+  Future<String?> resolveReport(String id,
+          {required bool hide, String note = ''}) =>
+      _run(() => AdminRepository.resolveReport(id, hide, note.trim()));
 
   // ----------------------------------------------------------------- pengguna
 

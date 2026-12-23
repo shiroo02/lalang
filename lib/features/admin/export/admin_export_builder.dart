@@ -257,7 +257,7 @@ class AdminExportBuilder {
       rows: [
         for (final r in s.allReports)
           [
-            r.id,
+            r.code,
             r.kindLabel,
             r.targetName,
             r.reasonTitle,

@@ -13,36 +13,17 @@ class NewsStore extends ChangeNotifier {
 
   final List<LapakNews> _items = [];
   final Set<String> _muted = {};
-  final Set<String> _hidden = {};
-  int _seq = 0;
   int _muteEpoch = 0;
 
   /// Semua kabar, terbaru di atas.
   List<LapakNews> get all {
-    final list = [..._items.where((n) => !_hidden.contains(n.id))];
+    final list = [..._items];
     list.sort((a, b) => b.publishedAt.compareTo(a.publishedAt));
     return list;
   }
 
   List<LapakNews> forUmkm(String umkmId) =>
       [for (final n in all) if (n.umkmId == umkmId) n];
-
-  LapakNews? byId(String id) {
-    for (final n in _items) {
-      if (n.id == id && !_hidden.contains(id)) return n;
-    }
-    return null;
-  }
-
-  /// Disembunyikan oleh admin (moderasi): tidak tampil di mana pun.
-  /// TODO: implement backend — status moderasi di server.
-  void hide(String id) {
-    if (_hidden.add(id)) notifyListeners();
-  }
-
-  bool isHidden(String id) => _hidden.contains(id);
-
-  String newId() => 'news_${++_seq}';
 
   /// Memuat kabar terbaru satu lapak dari server (menggantikan salinan lokal
   /// lapak itu). Gagal dimuat → salinan lama dibiarkan.

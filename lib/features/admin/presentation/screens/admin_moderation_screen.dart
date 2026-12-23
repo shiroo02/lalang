@@ -58,14 +58,14 @@ class _AdminModerationScreenState extends State<AdminModerationScreen> {
       context,
       icon: Icons.check_circle_outline,
       title: 'Pertahankan Konten?',
-      message: 'Konten tetap tampil dan laporan ${r.id} ditandai selesai.',
+      message: 'Konten tetap tampil dan laporan ${r.code} ditandai selesai.',
       confirmLabel: 'Ya, Pertahankan',
     );
     if (!ok || !mounted) return;
 
-    // TODO: implement backend — simpan keputusan di riwayat moderasi.
-    _store.resolveReport(r.id, hide: false, note: _note.text);
-    _afterDecision('Konten dipertahankan');
+    final error =
+        await _store.resolveReport(r.id, hide: false, note: _note.text);
+    _afterDecision(error, 'Konten dipertahankan');
   }
 
   Future<void> _hide(ContentReport r) async {
@@ -84,12 +84,14 @@ class _AdminModerationScreenState extends State<AdminModerationScreen> {
     );
     if (!ok || !mounted) return;
 
-    // TODO: implement backend
-    _store.resolveReport(r.id, hide: true, note: _note.text);
-    _afterDecision('Konten disembunyikan');
+    final error =
+        await _store.resolveReport(r.id, hide: true, note: _note.text);
+    _afterDecision(error, 'Konten disembunyikan');
   }
 
-  void _afterDecision(String message) {
+  void _afterDecision(String? error, String message) {
+    if (!mounted) return;
+    if (error != null) return _snack(error); // catatan tetap ada
     _note.clear();
     setState(() {
       _noteError = false;
@@ -142,7 +144,7 @@ class _AdminModerationScreenState extends State<AdminModerationScreen> {
                   AdminSectionHeader(
                     title: 'Laporan perlu ditinjau',
                     subtitle: reports.length > _collapsedCount && !_expanded
-                        ? '$_collapsedCount contoh dari ${reports.length} laporan terbuka'
+                        ? '$_collapsedCount dari ${reports.length} laporan terbuka'
                         : '${reports.length} laporan terbuka',
                   ),
                   const SizedBox(height: 14),
@@ -182,7 +184,7 @@ class _AdminModerationScreenState extends State<AdminModerationScreen> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              '${r.id} · ${AdminFormat.short(r.reportedAt)}',
+                              '${r.code} · ${AdminFormat.short(r.reportedAt)}',
                               style: const TextStyle(
                                 fontSize: 12.5,
                                 color: AppColors.textSecondary,
@@ -245,7 +247,7 @@ class _ReportDetail extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  '${r.id} · ${isNews ? 'Kabar Lapak' : 'Ulasan'}',
+                  '${r.code} · ${isNews ? 'Kabar Lapak' : 'Ulasan'}',
                   style: const TextStyle(
                     fontSize: 15.5,
                     fontWeight: FontWeight.w800,
@@ -293,7 +295,7 @@ class _ReportDetail extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${isNews ? 'KABAR' : 'ULASAN'} ASLI · CONTOH',
+                  '${isNews ? 'KABAR' : 'ULASAN'} ASLI${r.contentHidden ? ' · SUDAH DISEMBUNYIKAN' : ''}',
                   style: const TextStyle(
                     fontSize: 10.5,
                     letterSpacing: 0.6,
@@ -312,7 +314,9 @@ class _ReportDetail extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  '“${r.contentBody}”',
+                  r.contentBody.isEmpty
+                      ? 'Tanpa teks.'
+                      : '“${r.contentBody}”',
                   style: const TextStyle(
                     fontSize: 15,
                     height: 1.45,
