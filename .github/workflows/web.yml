@@ -1,0 +1,79 @@
+name: Deploy web ke GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.9
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+
+      # Nilai hanya dari GitHub Secrets; yang kosong dilewati agar nilai bawaan
+      # aplikasi tetap dipakai.
+      - name: Buat env.json
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          APP_BASE_URL: ${{ secrets.APP_BASE_URL }}
+          DEFAULT_LAT: ${{ secrets.DEFAULT_LAT }}
+          DEFAULT_LON: ${{ secrets.DEFAULT_LON }}
+          DEFAULT_PLACE: ${{ secrets.DEFAULT_PLACE }}
+          MAP_USER_AGENT: ${{ secrets.MAP_USER_AGENT }}
+          MAP_TILE_URL: ${{ secrets.MAP_TILE_URL }}
+          MAP_ATTRIBUTION: ${{ secrets.MAP_ATTRIBUTION }}
+          ROUTING_PROVIDER: ${{ secrets.ROUTING_PROVIDER }}
+          ROUTING_BASE_URL: ${{ secrets.ROUTING_BASE_URL }}
+          ROUTING_API_KEY: ${{ secrets.ROUTING_API_KEY }}
+        shell: python
+        run: |
+          import base64, json, os, sys
+
+          prefix = ('SUPABASE_', 'APP_', 'DEFAULT_', 'MAP_', 'ROUTING_')
+          env = {k: v.strip() for k, v in os.environ.items()
+                 if k.startswith(prefix) and v.strip()}
+          if not {'SUPABASE_URL', 'SUPABASE_ANON_KEY'} <= env.keys():
+              sys.exit('::error::Isi dulu secrets SUPABASE_URL dan SUPABASE_ANON_KEY.')
+
+          # Situs ini publik: kunci rahasia tidak boleh ikut terbit.
+          key = env['SUPABASE_ANON_KEY']
+          body = (key.split('.') + [''])[1]
+          claims = base64.urlsafe_b64decode(body + '=' * (-len(body) % 4))
+          if key.startswith('sb_secret_') or b'service_role' in claims:
+              sys.exit('::error::SUPABASE_ANON_KEY berisi kunci rahasia. Pakai kunci anon/publishable.')
+
+          with open('env.json', 'w', encoding='utf-8') as f:
+              json.dump(env, f)
+
+      - run: >
+          flutter build web --release
+          --base-href "/${{ github.event.repository.name }}/"
+          --dart-define-from-file=env.json
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/web
+      - id: deploy
+        uses: actions/deploy-pages@v5

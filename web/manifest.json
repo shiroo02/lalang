@@ -1,11 +1,11 @@
 {
-    "name": "prk",
-    "short_name": "prk",
+    "name": "Lalang",
+    "short_name": "Lalang",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "lalang_app",
+    "description": "Temukan toko, UMKM, dan jasa terdekat di sekitarmu.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

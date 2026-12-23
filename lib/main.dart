@@ -6,8 +6,10 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app/app_gate.dart';
 import 'app/app_navigator.dart';
 import 'core/backend/backend.dart';
+import 'core/config/app_links.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/presentation/screens/reset_password_screen.dart';
+import 'features/customer/presentation/screens/shared_lapak_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -58,6 +60,16 @@ class _LalangAppState extends State<LalangApp> {
       navigatorKey: AppNavigator.navigatorKey,
       theme: AppTheme.light,
       home: const AppGate(),
+      // Tautan bagikan dibuka di atas AppGate, jadi pemulihan sesi dan tombol
+      // kembali tetap berjalan seperti biasa.
+      onGenerateRoute: (settings) {
+        final id = AppLinks.lapakIdFrom(settings.name);
+        if (id == null) return null;
+        return MaterialPageRoute(
+          settings: settings,
+          builder: (_) => SharedLapakScreen(lapakId: id),
+        );
+      },
     );
   }
 }
