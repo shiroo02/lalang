@@ -59,3 +59,7 @@ key.properties
 
 # Graf kode hasil graphify (bisa dibuat ulang)
 graphify-out/
+
+# Dokumen dan gambar desain pribadi (hanya lokal)
+Tampilan LALANG_APP/
+BAB_III_Proposal_Lalang_App.docx
