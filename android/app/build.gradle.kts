@@ -7,7 +7,7 @@ plugins {
 }
 
 // Kunci rilis dibaca dari android/key.properties (tidak pernah masuk Git).
-// Cara membuatnya: supabase/README.md bagian 11.
+// Cara membuatnya: supabase/README.md bagian 13.
 val keyProperties = Properties().apply {
     val file = rootProject.file("key.properties")
     if (file.exists()) file.inputStream().use { load(it) }

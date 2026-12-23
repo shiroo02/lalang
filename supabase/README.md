@@ -27,6 +27,7 @@ Buka **SQL Editor → New query**, tempel isi tiap berkas, lalu **Run**, urut:
 | `migrations/009_search_history_perbaikan.sql` | perbaikan 008: RLS, tanpa duplikat, simpan 20 terbaru (**wajib setelah 008**) |
 | `migrations/010_hapus_riwayat_pencarian.sql` | hapus satu kata kunci dari riwayat (tahap 3B) |
 | `migrations/011_admin_audit_kategori.sql` | jejak audit admin & pengaman hapus kategori (tahap 4) |
+| `migrations/012_hapus_foto_akun.sql` | izin admin menghapus foto akun yang sudah dihapus (tahap 5A) |
 
 Jika ada yang gagal, hentikan di situ dan kirim pesan galatnya (jangan lanjut ke
 berkas berikutnya). Semua berkas dibuat untuk dijalankan sekali; jika perlu
@@ -109,7 +110,23 @@ Bila rute gagal atau kuota habis, aplikasi menampilkan garis lurus.
 > Simpan di `env.json` atau GitHub Secrets (tidak di Git), pakai kunci khusus
 > Lalang dengan kuota gratis, dan batasi domainnya bila penyedia mendukung.
 
-## 6a. Tautan email (reset sandi & konfirmasi)
+## 7. Web di GitHub Pages
+Setiap push ke `main` menjalankan `.github/workflows/web.yml`: analyze, tes,
+build, lalu terbit di `https://shiroo02.github.io/lalang/`.
+1. Repo → **Settings → Pages → Source: GitHub Actions**.
+2. Repo → **Settings → Secrets and variables → Actions → New repository secret**:
+   - wajib: `SUPABASE_URL`, `SUPABASE_ANON_KEY` (kunci anon/publishable; build
+     berhenti bila yang diisi kunci rahasia)
+   - opsional, bila ingin beda dari bawaan: `APP_BASE_URL`, `DEFAULT_LAT`,
+     `DEFAULT_LON`, `DEFAULT_PLACE`, `MAP_TILE_URL`, `MAP_ATTRIBUTION`,
+     `MAP_USER_AGENT`, `ROUTING_PROVIDER`, `ROUTING_BASE_URL`, `ROUTING_API_KEY`
+3. Lakukan push. Push pertama sebelum langkah 1 dan 2 akan gagal; jalankan ulang
+   dari tab **Actions**.
+
+Tautan lapak berbentuk `https://shiroo02.github.io/lalang/#/lapak/<id>`. Bila
+nama repo atau domain berubah, isi `APP_BASE_URL`.
+
+## 8. Tautan email (reset sandi & konfirmasi)
 **Authentication → URL Configuration**:
 - **Site URL**: `https://shiroo02.github.io/lalang/`
 - **Redirect URLs** (tambahkan semua):
@@ -120,12 +137,12 @@ Bila rute gagal atau kuota habis, aplikasi menampilkan garis lurus.
 Tautan yang tidak terdaftar akan dialihkan Supabase ke Site URL. Buka tautan di
 perangkat (dan browser) yang sama dengan tempat memintanya.
 
-## 7. Menyetujui lapak
+## 9. Menyetujui lapak
 Lapak baru selalu berstatus *menunggu verifikasi*. Masuk sebagai admin, buka
 **Verifikasi**, lalu setujui atau tolak dengan alasan. Jangan mengubah status
 lewat SQL: keputusan itu tidak tercatat di jejak audit.
 
-## 8. Informasi untuk pengguna
+## 10. Informasi untuk pengguna
 Isi menu admin **Informasi** yang diterbitkan tampil di aplikasi sesuai sasaran
 (Semua / Pelanggan / Mitra; tamu dianggap pelanggan):
 
@@ -140,17 +157,18 @@ bawaan aplikasi untuk jenis itu diganti. Terbitkan setelah isinya lengkap.
 Sasaran hanya mengatur tampilan, bukan kerahasiaan: semua isi yang terbit bisa
 dibaca siapa pun lewat API.
 
-## 9. Berkas foto di Storage
-`admin_delete_user` menghapus data akun, tetapi **belum** menghapus berkas
-fotonya di bucket `lapak-photos` dan `news-photos` (folder pertama = id akun).
-Jangan menghapus baris `storage.objects` lewat SQL: berkasnya tetap tertinggal.
-Hapus lewat **Storage** di Dashboard atau Storage API.
+## 11. Berkas foto di Storage
+Menghapus akun dari dashboard admin ikut menghapus fotonya di `lapak-photos` dan
+`news-photos` (butuh migrasi 012). Bila gagal, aplikasi menawarkan coba lagi dan
+menampilkan nama folder (id akun) untuk dihapus manual lewat **Storage**.
+Akun yang dihapus sebelum tahap 5A, atau langsung dari **Authentication →
+Users**, fotonya masih tertinggal dan perlu dihapus manual. Jangan menghapus
+baris `storage.objects` lewat SQL: berkasnya tetap tertinggal.
 
-## 10. Status
-Tahap 1–4 sudah diuji. Sejak tahap 5A tidak ada lagi data usaha contoh di
-aplikasi. Rincian tahap ada di `CLAUDE.md`.
+## 12. Status
+Tahap 1–4 sudah diuji; tahap 5 menunggu uji. Rincian ada di `CLAUDE.md`.
 
-## 11. Rilis Android
+## 13. Rilis Android
 `applicationId` adalah `com.lalang.app` dan tidak bisa diganti lagi setelah
 terbit di Play Store.
 
