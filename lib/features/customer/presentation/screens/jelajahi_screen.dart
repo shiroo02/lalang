@@ -4,10 +4,10 @@ import 'package:latlong2/latlong.dart';
 
 import '../../../../core/backend/auth_service.dart';
 import '../../../../core/lbs/location_service.dart';
+import '../../../../core/session/session_store.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/lalang_logo_mark.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/primary_button.dart';
-import '../../../../core/widgets/screen_header.dart';
 import '../../../../core/config/app_defaults.dart';
 import '../../data/category_store.dart';
 import '../../data/umkm_repository.dart';
@@ -16,8 +16,11 @@ import '../../models/umkm.dart';
 import '../widgets/atur_lokasi_sheet.dart';
 import '../widgets/umkm_card.dart';
 import '../widgets/category_icon.dart';
+import '../widgets/map_sheet_view.dart';
+import '../widgets/search_pill.dart';
 import '../widgets/umkm_map.dart';
 import 'detail_lapak_screen.dart';
+import 'route_screen.dart';
 import 'scan_area_screen.dart';
 
 /// Tab "Jelajahi": peta usaha di sekitar + tombol Scan Area.
@@ -218,149 +221,156 @@ class _JelajahiScreenState extends State<JelajahiScreen> {
     );
   }
 
+  void _push(Widget screen) =>
+      Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+
   @override
   Widget build(BuildContext context) {
-    final maxPanel = MediaQuery.sizeOf(context).height * 0.5;
     final selected = _selected;
     final user = _user;
+    final top = MediaQuery.paddingOf(context).top;
 
     return Scaffold(
       backgroundColor: AppColors.pageBg,
-      body: Column(
-        children: [
-          ScreenHeader(
-            title: 'Jelajahi',
-            subtitle: _user == null
-                ? AppDefaults.fallbackPlace
-                : LocationStore.instance.label,
-            leading: Material(
-              color: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-                side: const BorderSide(color: AppColors.border),
+      body: MapSheetView(
+        sheetFraction: 0.48,
+        map: UmkmMap(
+          controller: _map,
+          initialCenter: _initialCenter,
+          userPosition:
+              user == null ? null : LatLng(user.latitude, user.longitude),
+          markers: _markers,
+          onMapReady: _onMapReady,
+          onLocate: _onLocate,
+          overlay: _buildOverlay(),
+          controlsTop: top + 76,
+          bottomInset: MapSheetView.overlap,
+        ),
+        top: Padding(
+          padding: EdgeInsets.fromLTRB(20, top + 14, 20, 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SearchPill(),
+              const SizedBox(height: 10),
+              Padding(
+                padding: const EdgeInsets.only(right: 52), // tombol zoom
+                child: _MapChip(
+                  icon: Icons.location_on_outlined,
+                  label: user == null
+                      ? AppDefaults.fallbackPlace
+                      : LocationStore.instance.label,
+                  trailingIcon: Icons.keyboard_arrow_down,
+                  onTap: _changeLocation,
+                ),
               ),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(14),
-                onTap: _changeLocation,
-                child: const SizedBox(
-                  width: 48,
-                  height: 48,
-                  child: Icon(Icons.location_on_outlined,
-                      color: AppColors.primary),
+            ],
+          ),
+        ),
+        children: [
+          if (selected != null)
+            UmkmCard.highlighted(
+              umkm: selected,
+              onTap: () => _push(DetailLapakScreen(umkm: selected)),
+              onRouteTap: () => _push(RouteScreen(umkm: selected)),
+            )
+          else
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              child: Text(
+                _loadingData
+                    ? 'Mencari lapak di sekitarmu...'
+                    : (_dataError ??
+                        (_user == null
+                            ? 'Aktifkan lokasi untuk melihat lapak di sekitarmu.'
+                            : 'Belum ada lapak di sekitar lokasi ini.')),
+                style: const TextStyle(
+                  fontSize: 13.5,
+                  color: AppColors.textSecondary,
                 ),
               ),
             ),
-            trailing: const LalangLogoMark(),
+          const SizedBox(height: 14),
+          PrimaryButton(
+            label: 'Scan Area',
+            trailingIcon: Icons.radar,
+            onPressed: () => _push(const ScanAreaScreen()),
           ),
-          Expanded(
-            child: UmkmMap(
-              controller: _map,
-              initialCenter: _initialCenter,
-              userPosition:
-                  user == null ? null : LatLng(user.latitude, user.longitude),
-              markers: _markers,
-              onMapReady: _onMapReady,
-              onLocate: _onLocate,
-              overlay: _buildOverlay(),
+          const SizedBox(height: 22),
+          if (_umkms.isNotEmpty) ...[
+            _PanelHeading(
+              title: '${_umkms.length} usaha di sekitarmu',
+              // Sama dengan batas server.
+              note: 'Radius ${SessionStore.instance.isLoggedIn ? '10 km' : Formatters.meters(GuestLimits.scanRadiusMeters)}',
             ),
+            const SizedBox(height: 12),
+            for (final u in _umkms)
+              if (u.id != _selectedId)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: UmkmCard.row(
+                    umkm: u,
+                    onTap: () => _push(DetailLapakScreen(umkm: u)),
+                  ),
+                ),
+            const SizedBox(height: 10),
+          ],
+          const _PanelHeading(
+            title: 'Kenali usaha di sekitarmu',
+            note: 'Jenis usaha',
           ),
-          Container(
-            width: double.infinity,
-            color: Colors.white,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: maxPanel),
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 16,
+            runSpacing: 8,
+            children: [
+              for (final c in _legend)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Kenali usaha di sekitarmu',
-                          style: TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.navy,
-                          ),
-                        ),
-                        Text(
-                          'Jenis usaha',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 16,
-                      runSpacing: 8,
-                      children: [
-                        for (final c in _legend)
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              CategoryIcon(c, size: 18, color: AppColors.primary),
-                              const SizedBox(width: 5),
-                              Text(
-                                c.label,
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  color: AppColors.navy,
-                                ),
-                              ),
-                            ],
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    if (selected != null)
-                      UmkmCard.row(
-                        umkm: selected,
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => DetailLapakScreen(umkm: selected),
-                          ),
-                        ),
-                      )
-                    else
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        child: Text(
-                          _loadingData
-                              ? 'Mencari lapak di sekitarmu...'
-                              : (_dataError ??
-                                  (_user == null
-                                      ? 'Aktifkan lokasi untuk melihat lapak di sekitarmu.'
-                                      : 'Belum ada lapak di sekitar lokasi ini.')),
-                          style: const TextStyle(
-                            fontSize: 13.5,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ),
-                    const SizedBox(height: 14),
-                    PrimaryButton(
-                      label: 'Scan Area',
-                      leadingIcon: Icons.radar,
-                      onPressed: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const ScanAreaScreen(),
-                        ),
-                      ),
+                    CategoryIcon(c, size: 18, color: AppColors.primary),
+                    const SizedBox(width: 5),
+                    Text(
+                      c.label,
+                      style:
+                          const TextStyle(fontSize: 13, color: AppColors.navy),
                     ),
                   ],
                 ),
-              ),
-            ),
+            ],
           ),
         ],
       ),
+    );
+  }
+}
+
+class _PanelHeading extends StatelessWidget {
+  const _PanelHeading({required this.title, required this.note});
+
+  final String title;
+  final String note;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            title,
+            style: const TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
+              color: AppColors.navy,
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Text(
+          note,
+          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+        ),
+      ],
     );
   }
 }
@@ -371,12 +381,14 @@ class _MapChip extends StatelessWidget {
     required this.label,
     this.onTap,
     this.loading = false,
+    this.trailingIcon,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback? onTap;
   final bool loading;
+  final IconData? trailingIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -402,14 +414,22 @@ class _MapChip extends StatelessWidget {
               else
                 Icon(icon, size: 18, color: AppColors.primary),
               const SizedBox(width: 8),
-              Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.navy,
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.navy,
+                  ),
                 ),
               ),
+              if (trailingIcon != null) ...[
+                const SizedBox(width: 4),
+                Icon(trailingIcon, size: 18, color: AppColors.navy),
+              ],
             ],
           ),
         ),

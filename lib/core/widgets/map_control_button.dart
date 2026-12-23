@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 
-/// Tombol bulat-persegi putih untuk kontrol peta (zoom, lokasi saya).
+/// Tombol bulat putih untuk kontrol peta (zoom, lokasi saya).
 class MapControlButton extends StatelessWidget {
   const MapControlButton({super.key, required this.icon, this.onTap});
 
@@ -15,9 +15,9 @@ class MapControlButton extends StatelessWidget {
       color: Colors.white,
       elevation: 2,
       shadowColor: Colors.black26,
-      borderRadius: BorderRadius.circular(14),
+      shape: const CircleBorder(),
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        customBorder: const CircleBorder(),
         onTap: onTap,
         child: SizedBox(
           width: 44,

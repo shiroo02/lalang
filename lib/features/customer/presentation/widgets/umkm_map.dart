@@ -4,6 +4,7 @@ import 'package:latlong2/latlong.dart';
 
 import '../../../../core/config/map_config.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/map_control_button.dart';
 import 'category_icon.dart';
 
 class UmkmMapMarker {
@@ -50,6 +51,8 @@ class UmkmMap extends StatelessWidget {
     this.onMapReady,
     this.onLocate,
     this.overlay,
+    this.controlsTop = 12,
+    this.bottomInset = 0,
   });
 
   final MapController controller;
@@ -69,6 +72,12 @@ class UmkmMap extends StatelessWidget {
 
   /// Widget kiri-bawah peta (mis. chip status lokasi).
   final Widget? overlay;
+
+  /// Jarak tombol zoom/lokasi dari atas (di bawah kontrol yang melayang).
+  final double controlsTop;
+
+  /// Bagian bawah yang tertutup panel; atribusi dan [overlay] naik sejauh ini.
+  final double bottomInset;
 
   void _zoom(double delta) {
     final camera = controller.camera;
@@ -121,6 +130,8 @@ class UmkmMap extends StatelessWidget {
                     points: routePoints,
                     strokeWidth: 6,
                     color: AppColors.primary,
+                    borderStrokeWidth: 3,
+                    borderColor: AppColors.primary.withValues(alpha: 0.25),
                   ),
                 ],
               ),
@@ -142,24 +153,27 @@ class UmkmMap extends StatelessWidget {
                   ),
               ],
             ),
-            MapConfig.attribution(),
+            Padding(
+              padding: EdgeInsets.only(bottom: bottomInset),
+              child: MapConfig.attribution(),
+            ),
           ],
         ),
         Positioned(
-          top: 12,
+          top: controlsTop,
           right: 12,
           child: Column(
             children: [
-              _MapButton(icon: Icons.add, onTap: () => _zoom(1)),
+              MapControlButton(icon: Icons.add, onTap: () => _zoom(1)),
               const SizedBox(height: 8),
-              _MapButton(icon: Icons.remove, onTap: () => _zoom(-1)),
+              MapControlButton(icon: Icons.remove, onTap: () => _zoom(-1)),
               const SizedBox(height: 8),
-              _MapButton(icon: Icons.my_location, onTap: onLocate),
+              MapControlButton(icon: Icons.my_location, onTap: onLocate),
             ],
           ),
         ),
         if (overlay != null)
-          Positioned(left: 12, bottom: 40, child: overlay!),
+          Positioned(left: 12, bottom: 40 + bottomInset, child: overlay!),
       ],
     );
   }
@@ -230,7 +244,9 @@ class _UmkmMarkerView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final selected = marker.selected;
+    final accent = marker.selected ? AppColors.accentOrange : AppColors.primary;
+    // Ikon unggahan admin punya warna sendiri, jadi latarnya tetap putih.
+    final uploaded = marker.iconUrl != null;
 
     return Stack(
       alignment: Alignment.center,
@@ -238,11 +254,15 @@ class _UmkmMarkerView extends StatelessWidget {
         GestureDetector(
           onTap: marker.onTap,
           child: Container(
-            width: 52,
-            height: 52,
+            width: marker.selected ? 48 : 40,
+            height: marker.selected ? 48 : 40,
             decoration: BoxDecoration(
-              color: selected ? AppColors.primary : Colors.white,
-              borderRadius: BorderRadius.circular(16),
+              color: uploaded ? Colors.white : accent,
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: uploaded ? accent : Colors.white,
+                width: 2.5,
+              ),
               boxShadow: [
                 BoxShadow(
                   color: AppColors.navy.withValues(alpha: 0.2),
@@ -255,8 +275,8 @@ class _UmkmMarkerView extends StatelessWidget {
               child: CategoryIcon.raw(
                 marker.icon,
                 marker.iconUrl,
-                size: 24,
-                color: selected ? Colors.white : AppColors.primary,
+                size: 20,
+                color: uploaded ? accent : Colors.white,
               ),
             ),
           ),
@@ -293,32 +313,6 @@ class _UmkmMarkerView extends StatelessWidget {
             ),
           ),
       ],
-    );
-  }
-}
-
-class _MapButton extends StatelessWidget {
-  const _MapButton({required this.icon, this.onTap});
-
-  final IconData icon;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.white,
-      elevation: 2,
-      shadowColor: Colors.black26,
-      borderRadius: BorderRadius.circular(14),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: onTap,
-        child: SizedBox(
-          width: 44,
-          height: 44,
-          child: Icon(icon, size: 22, color: AppColors.primary),
-        ),
-      ),
     );
   }
 }

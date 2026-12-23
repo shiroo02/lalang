@@ -248,7 +248,6 @@ class _HomeCustomerScreenState extends State<HomeCustomerScreen> {
         children: [
           // Satu Column: di ListView, bagian yang menimpa hero tidak bisa diketuk.
           Column(children: [_buildHero(), _buildSearchAndCategories()]),
-          const SizedBox(height: 24),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
             child: _buildBanner(),
@@ -270,9 +269,12 @@ class _HomeCustomerScreenState extends State<HomeCustomerScreen> {
               Icon(Icons.pin_drop_outlined,
                   size: 18, color: AppColors.textSecondary),
               SizedBox(width: 6),
-              Text(
-                'Dibuat untuk kamu dan lingkunganmu.',
-                style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+              Flexible(
+                child: Text(
+                  'Dibuat untuk kamu dan lingkunganmu.',
+                  style:
+                      TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                ),
               ),
             ],
           ),

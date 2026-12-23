@@ -74,7 +74,11 @@ class PrimaryButton extends StatelessWidget {
           padding: trailingIcon == null
               ? null
               : const EdgeInsets.symmetric(horizontal: 12),
-          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          // Dari tema, agar tetap memakai Inter.
+          textStyle: Theme.of(context)
+              .textTheme
+              .labelLarge
+              ?.copyWith(fontSize: 16, fontWeight: FontWeight.w600),
         ),
         child: isLoading
             ? const SizedBox(
