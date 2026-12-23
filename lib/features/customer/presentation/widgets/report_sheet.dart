@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/backend/auth_service.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/app_text_field.dart';
+import '../../../../core/widgets/option_card.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../admin/data/admin_models.dart' show ReportKind;
 import '../../data/report_repository.dart';
@@ -45,16 +47,9 @@ class ReportSheet {
   }) async {
     final messenger = ScaffoldMessenger.of(context);
 
-    final draft = await showModalBottomSheet<_ReportDraft>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: Colors.white,
-      barrierColor: AppColors.navy.withValues(alpha: 0.45),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
-      ),
-      builder: (_) => _ReportForm(
+    final draft = await AppSheet.show<_ReportDraft>(
+      context,
+      _ReportForm(
         isNews: kind == ReportKind.news,
         targetName: targetName,
         reasons: kind == ReportKind.news ? _newsReasons : _reviewReasons,
@@ -112,119 +107,56 @@ class _ReportFormState extends State<_ReportForm> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 12, 24, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: AppColors.border,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                widget.isNews ? 'Laporkan kabar' : 'Laporkan ulasan',
-                style: const TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.navy,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                widget.targetName,
-                style: const TextStyle(
-                  fontSize: 14.5,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 10),
-              const Text(
-                'Laporanmu akan ditinjau admin. Kritik yang wajar tidak akan '
-                'dihapus; hanya konten yang melanggar pedoman yang disembunyikan.',
-                style: TextStyle(
-                  fontSize: 13,
-                  height: 1.45,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 12),
-              const Text(
-                'Alasan laporan',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.navy,
-                ),
-              ),
-              for (var i = 0; i < widget.reasons.length; i++)
-                InkWell(
-                  onTap: () => setState(() => _selected = i),
-                  borderRadius: BorderRadius.circular(12),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 10),
-                    child: Row(
-                      children: [
-                        Icon(
-                          _selected == i
-                              ? Icons.radio_button_checked
-                              : Icons.radio_button_unchecked,
-                          color: _selected == i
-                              ? AppColors.primary
-                              : AppColors.textSecondary,
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            widget.reasons[i],
-                            style: const TextStyle(
-                              fontSize: 15,
-                              color: AppColors.navy,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              const SizedBox(height: 8),
-              AppTextField(
-                hint: 'Tambahkan keterangan (opsional, maks. 200 huruf)',
-                controller: _note,
-                keyboardType: TextInputType.multiline,
-                minLines: 2,
-                maxLines: 4,
-              ),
-              const SizedBox(height: 16),
-              PrimaryButton(
-                label: 'Kirim Laporan',
-                leadingIcon: Icons.flag_outlined,
-                onPressed: _selected == null ? null : _submit,
-              ),
-              const SizedBox(height: 4),
-              Center(
-                child: TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text(
-                    'Batal',
-                    style: TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                ),
-              ),
-            ],
+    return AppSheet(
+      title: widget.isNews ? 'Laporkan kabar' : 'Laporkan ulasan',
+      subtitle: widget.targetName,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Laporanmu akan ditinjau admin. Kritik yang wajar tidak akan '
+            'dihapus; hanya konten yang melanggar pedoman yang disembunyikan.',
+            style: TextStyle(
+              fontSize: 13,
+              height: 1.45,
+              color: AppColors.textSecondary,
+            ),
           ),
-        ),
+          const SizedBox(height: 16),
+          const Text(
+            'Alasan laporan',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              color: AppColors.navy,
+            ),
+          ),
+          const SizedBox(height: 10),
+          for (final (i, reason) in widget.reasons.indexed)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: OptionCard(
+                title: reason,
+                selected: _selected == i,
+                onTap: () => setState(() => _selected = i),
+              ),
+            ),
+          const SizedBox(height: 8),
+          AppTextField(
+            hint: 'Tambahkan keterangan (opsional, maks. 200 huruf)',
+            controller: _note,
+            keyboardType: TextInputType.multiline,
+            minLines: 2,
+            maxLines: 4,
+          ),
+          const SizedBox(height: 20),
+          PrimaryButton(
+            label: 'Kirim Laporan',
+            trailingIcon: Icons.flag_outlined,
+            danger: true,
+            onPressed: _selected == null ? null : _submit,
+          ),
+        ],
       ),
     );
   }

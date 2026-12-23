@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/backend/auth_service.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../data/umkm_repository.dart';
 import '../../models/umkm.dart';
@@ -32,26 +32,18 @@ class _SharedLapakScreenState extends State<SharedLapakScreen> {
         if (lapak != null) return DetailLapakScreen(umkm: lapak);
         final error = snap.error;
         return Scaffold(
-          backgroundColor: AppColors.pageBg,
+          backgroundColor: Colors.white,
           body: Center(
             child: snap.connectionState != ConnectionState.done
                 ? const CircularProgressIndicator()
-                : Padding(
+                : SingleChildScrollView(
                     padding: const EdgeInsets.all(28),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          error == null
-                              ? 'Lapak ini sudah tidak tersedia.'
-                              : AuthService.messageFor(error),
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 15,
-                            color: AppColors.navy,
-                          ),
-                        ),
-                        const SizedBox(height: 20),
+                    child: EmptyState(
+                      icon: Icons.storefront_outlined,
+                      title: error == null
+                          ? 'Lapak ini sudah tidak tersedia.'
+                          : AuthService.messageFor(error),
+                      actions: [
                         PrimaryButton(
                           label: 'Buka Lalang',
                           onPressed: () => Navigator.maybePop(context),

@@ -4,7 +4,7 @@ import 'package:latlong2/latlong.dart';
 
 import '../../../../core/lbs/location_service.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/app_back_button.dart';
+import '../../../../core/widgets/circle_icon_button.dart';
 import '../../../../core/widgets/map_control_button.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/config/app_defaults.dart';
@@ -134,7 +134,7 @@ class _PickLocationScreenState extends State<PickLocationScreen> {
                 child: const Icon(
                   Icons.location_on,
                   size: 52,
-                  color: AppColors.primary,
+                  color: AppColors.accentOrange,
                 ),
               ),
             ),
@@ -146,7 +146,7 @@ class _PickLocationScreenState extends State<PickLocationScreen> {
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
               child: Row(
                 children: [
-                  const AppBackButton(),
+                  CircleIconButton.back(context),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Container(
@@ -156,7 +156,7 @@ class _PickLocationScreenState extends State<PickLocationScreen> {
                       ),
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(24),
                         boxShadow: [
                           BoxShadow(
                             color: AppColors.navy.withValues(alpha: 0.12),
@@ -182,7 +182,7 @@ class _PickLocationScreenState extends State<PickLocationScreen> {
           // Kontrol zoom & lokasi
           Positioned(
             right: 16,
-            top: MediaQuery.paddingOf(context).top + 84,
+            top: MediaQuery.paddingOf(context).top + 96,
             child: Column(
               children: [
                 MapControlButton(icon: Icons.add, onTap: () => _zoom(1)),
@@ -221,28 +221,47 @@ class _PickLocationScreenState extends State<PickLocationScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Titik lokasi ${widget.subject}',
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.navy,
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: AppColors.fieldFill,
+                        borderRadius: BorderRadius.circular(24),
+                        border: Border.all(color: AppColors.border),
                       ),
-                    ),
-                    const SizedBox(height: 6),
-                    ValueListenableBuilder<LatLng>(
-                      valueListenable: _center,
-                      builder: (context, point, _) => Row(
+                      child: Row(
                         children: [
-                          const Icon(Icons.location_on_outlined,
-                              size: 18, color: AppColors.primary),
-                          const SizedBox(width: 6),
-                          Text(
-                            '${point.latitude.toStringAsFixed(5)}, '
-                            '${point.longitude.toStringAsFixed(5)}',
-                            style: const TextStyle(
-                              fontSize: 14,
-                              color: AppColors.textSecondary,
+                          const CircleAvatar(
+                            radius: 20,
+                            backgroundColor: AppColors.primaryLight,
+                            child: Icon(Icons.location_on_outlined,
+                                size: 20, color: AppColors.primary),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Titik lokasi ${widget.subject}',
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.navy,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                ValueListenableBuilder<LatLng>(
+                                  valueListenable: _center,
+                                  builder: (context, point, _) => Text(
+                                    '${point.latitude.toStringAsFixed(5)}, '
+                                    '${point.longitude.toStringAsFixed(5)}',
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
@@ -262,7 +281,7 @@ class _PickLocationScreenState extends State<PickLocationScreen> {
                     const SizedBox(height: 14),
                     PrimaryButton(
                       label: 'Pilih Titik Ini',
-                      leadingIcon: Icons.check,
+                      trailingIcon: Icons.check,
                       onPressed: () => Navigator.pop(context, _center.value),
                     ),
                   ],

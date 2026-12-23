@@ -4,9 +4,14 @@ import '../../../../core/session/session_store.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/utils/whatsapp.dart';
-import '../../../../core/widgets/centered_header.dart';
+import '../../../../core/widgets/circle_icon_button.dart';
+import '../../../../core/widgets/elevated_form_card.dart';
+import '../../../../core/widgets/info_banner.dart';
+import '../../../../core/widgets/lalang_hero.dart';
 import '../../../../core/widgets/photo_thumb.dart';
 import '../../../../core/widgets/primary_button.dart';
+import '../../../../core/widgets/secondary_button.dart';
+import '../../../../core/widgets/status_chip.dart';
 import '../../../admin/data/admin_models.dart' show ReportKind;
 import '../../../news/data/news_store.dart';
 import '../../../customer/data/favorites_store.dart';
@@ -85,7 +90,8 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
       context,
       icon: Icons.flag_outlined,
       title: 'Masuk untuk melaporkan',
-      message: 'Hanya pengguna yang sudah login yang bisa melaporkan konten. '
+      message:
+          'Hanya pengguna yang sudah login yang bisa melaporkan konten. '
           'Masuk atau daftar untuk melanjutkan.',
     );
     if (!ok || !mounted) return;
@@ -105,7 +111,10 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
     final count = news.photoCount;
 
     return ListenableBuilder(
-      listenable: Listenable.merge([FavoritesStore.instance, NewsStore.instance]),
+      listenable: Listenable.merge([
+        FavoritesStore.instance,
+        NewsStore.instance,
+      ]),
       builder: (context, _) {
         final loggedIn = SessionStore.instance.isLoggedIn;
         final saved = FavoritesStore.instance.isFavorite(news.umkmId);
@@ -120,264 +129,220 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
           infoText = 'Beginilah kabar ini akan terlihat oleh pelanggan.';
         } else if (saved && muted) {
           infoTitle = 'Notifikasi dibisukan';
-          infoText = 'Kamu tidak menerima notifikasi dari lapak ini. Kabarnya '
+          infoText =
+              'Kamu tidak menerima notifikasi dari lapak ini. Kabarnya '
               'tetap bisa dibaca di halaman lapak.';
         } else if (saved) {
           infoTitle = 'Dari lapak yang kamu simpan';
-          infoText = 'Ingin lebih tenang? Pilih Atur kabar untuk membisukan '
+          infoText =
+              'Ingin lebih tenang? Pilih Atur kabar untuk membisukan '
               'notifikasi dari lapak ini.';
         } else {
           infoTitle = 'Kabar dari lapak';
-          infoText = 'Simpan lapak ini agar kamu mendapat notifikasi kabar '
+          infoText =
+              'Simpan lapak ini agar kamu mendapat notifikasi kabar '
               'berikutnya.';
         }
 
+        final top = MediaQuery.paddingOf(context).top;
+
         return Scaffold(
-          backgroundColor: AppColors.pageBg,
-          bottomNavigationBar: Container(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              border: Border(top: BorderSide(color: AppColors.border)),
-            ),
-            child: SafeArea(
-              top: false,
-              child: Row(
+          backgroundColor: Colors.white,
+          body: SafeArea(
+            top: false, // foto / hero mengisi area status bar
+            child: SingleChildScrollView(
+              child: Column(
                 children: [
-                  Expanded(
-                    child: SizedBox(
-                      height: 54,
-                      child: OutlinedButton(
-                        onPressed: actionsEnabled
-                            ? () {
-                                UmkmRepository.track(_news.umkmId, 'wa');
-                                WhatsAppLauncher.open(
-                                  context,
-                                  number: umkm.waNumber,
-                                  message: WhatsAppTemplates.news(
-                                    news.lapakName,
-                                    news.title,
-                                  ),
-                                );
-                              }
-                            : null,
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.primary,
-                          side: BorderSide(
-                            color: actionsEnabled
-                                ? AppColors.primary
-                                : AppColors.border,
+                  if (count == 0)
+                    const LalangHero(
+                      height: 0,
+                      showBack: true,
+                      title: Text('Kabar Lapak'),
+                    )
+                  else
+                    SizedBox(
+                      height: 280 + top,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          _photo(_index.clamp(0, count - 1), radius: 0),
+                          Positioned(
+                            top: top + 16,
+                            left: 16,
+                            child: CircleIconButton.back(context),
                           ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(18),
-                          ),
-                          textStyle: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        child: const Text('Hubungi via WA'),
+                        ],
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: PrimaryButton(
-                      label: 'Lihat Lapak',
-                      height: 54,
-                      onPressed: actionsEnabled
-                          ? () => Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => DetailLapakScreen(umkm: umkm),
-                                ),
-                              )
-                          : null,
+                  ElevatedFormCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (count > 1) ...[
+                          _buildThumbs(count),
+                          const SizedBox(height: 16),
+                        ],
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: StatusChip(
+                            icon: Icons.storefront_outlined,
+                            label: news.lapakName,
+                            background: AppColors.primaryLight,
+                            foreground: AppColors.primary,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        _buildSavedRow(saved: saved, canMute: canMute),
+                        const SizedBox(height: 10),
+                        Text(
+                          news.title,
+                          style: const TextStyle(
+                            fontSize: 24,
+                            height: 1.25,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.navy,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          '${Formatters.timeAgo(news.publishedAt)} · Kabar usaha',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          news.body,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            height: 1.5,
+                            color: AppColors.navy,
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        InfoBanner(title: infoTitle, text: infoText),
+                        const SizedBox(height: 20),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: SecondaryButton(
+                                label: 'Hubungi via WA',
+                                leadingIcon: Icons.chat_outlined,
+                                height: 48,
+                                onPressed: actionsEnabled
+                                    ? () {
+                                        UmkmRepository.track(
+                                          _news.umkmId,
+                                          'wa',
+                                        );
+                                        WhatsAppLauncher.open(
+                                          context,
+                                          number: umkm.waNumber,
+                                          message: WhatsAppTemplates.news(
+                                            news.lapakName,
+                                            news.title,
+                                          ),
+                                        );
+                                      }
+                                    : null,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: PrimaryButton(
+                                label: 'Lihat Lapak',
+                                height: 48,
+                                onPressed: actionsEnabled
+                                    ? () => Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) =>
+                                              DetailLapakScreen(umkm: umkm),
+                                        ),
+                                      )
+                                    : null,
+                              ),
+                            ),
+                          ],
+                        ),
+                        if (!widget.preview) ...[
+                          const SizedBox(height: 10),
+                          Center(
+                            child: TextButton.icon(
+                              onPressed: _reportNews,
+                              icon: const Icon(Icons.flag_outlined, size: 18),
+                              label: const Text('Laporkan kabar ini'),
+                              style: TextButton.styleFrom(
+                                foregroundColor: AppColors.textSecondary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
                 ],
               ),
             ),
           ),
-          body: Column(
-            children: [
-              const CenteredHeader(title: 'Kabar Lapak'),
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-                  children: [
-                    Text(
-                      news.lapakName,
-                      style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.navy,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        Icon(
-                          saved ? Icons.favorite : Icons.favorite_border,
-                          size: 17,
-                          color: saved
-                              ? AppColors.primary
-                              : AppColors.textSecondary,
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          saved ? 'Tersimpan' : 'Belum disimpan',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: saved
-                                ? AppColors.primary
-                                : AppColors.textSecondary,
-                          ),
-                        ),
-                        const Spacer(),
-                        if (canMute)
-                          InkWell(
-                            onTap: _openMute,
-                            borderRadius: BorderRadius.circular(8),
-                            child: const Padding(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 4,
-                                vertical: 4,
-                              ),
-                              child: Text(
-                                'Atur kabar',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.primary,
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                    if (count > 0) ...[
-                      const SizedBox(height: 14),
-                      AspectRatio(
-                        aspectRatio: 1.4,
-                        child: _photo(_index.clamp(0, count - 1).toInt(), radius: 24),
-                      ),
-                      const SizedBox(height: 10),
-                      Row(
-                        children: [
-                          for (var i = 0; i < count; i++)
-                            Padding(
-                              padding: const EdgeInsets.only(right: 10),
-                              child: GestureDetector(
-                                onTap: () => setState(() => _index = i),
-                                child: Container(
-                                  padding: const EdgeInsets.all(2),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(18),
-                                    border: Border.all(
-                                      color: i == _index
-                                          ? AppColors.primary
-                                          : Colors.transparent,
-                                      width: 2,
-                                    ),
-                                  ),
-                                  child: _photo(i, size: 58, radius: 14),
-                                ),
-                              ),
-                            ),
-                          Text(
-                            '${_index.clamp(0, count - 1) + 1} / $count foto',
-                            style: const TextStyle(
-                              fontSize: 13,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                    const SizedBox(height: 18),
-                    Text(
-                      news.title,
-                      style: const TextStyle(
-                        fontSize: 28,
-                        height: 1.2,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.navy,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      '${Formatters.timeAgo(news.publishedAt)} · Kabar usaha',
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      news.body,
-                      style: const TextStyle(
-                        fontSize: 17,
-                        height: 1.5,
-                        color: AppColors.navy,
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryLight,
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            infoTitle,
-                            style: const TextStyle(
-                              fontSize: 14.5,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.primary,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            infoText,
-                            style: const TextStyle(
-                              fontSize: 13.5,
-                              height: 1.45,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (!widget.preview) ...[
-                      const SizedBox(height: 10),
-                      Center(
-                        child: TextButton.icon(
-                          onPressed: _reportNews,
-                          icon: const Icon(Icons.flag_outlined, size: 18),
-                          label: const Text('Laporkan kabar ini'),
-                          style: TextButton.styleFrom(
-                            foregroundColor: AppColors.textSecondary,
-                            textStyle: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ],
-          ),
         );
       },
+    );
+  }
+
+  Widget _buildThumbs(int count) {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        for (var i = 0; i < count; i++)
+          GestureDetector(
+            onTap: () => setState(() => _index = i),
+            child: Container(
+              padding: const EdgeInsets.all(2),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: i == _index ? AppColors.primary : Colors.transparent,
+                  width: 2,
+                ),
+              ),
+              child: _photo(i, size: 52, radius: 12),
+            ),
+          ),
+        Text(
+          '${_index.clamp(0, count - 1) + 1} / $count foto',
+          style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSavedRow({required bool saved, required bool canMute}) {
+    final color = saved ? AppColors.primary : AppColors.textSecondary;
+    return Row(
+      children: [
+        Icon(
+          saved ? Icons.favorite : Icons.favorite_border,
+          size: 17,
+          color: color,
+        ),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            saved ? 'Tersimpan' : 'Belum disimpan',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: color,
+            ),
+          ),
+        ),
+        if (canMute)
+          TextButton(onPressed: _openMute, child: const Text('Atur kabar')),
+      ],
     );
   }
 }

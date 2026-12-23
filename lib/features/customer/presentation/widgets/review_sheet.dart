@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_sheet.dart';
+import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../models/umkm.dart';
 import 'umkm_image.dart';
@@ -19,21 +22,8 @@ class ReviewSheet extends StatefulWidget {
 
   final Umkm umkm;
 
-  static Future<ReviewDraft?> show(
-    BuildContext context, {
-    required Umkm umkm,
-  }) {
-    return showModalBottomSheet<ReviewDraft>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: Colors.white,
-      barrierColor: AppColors.navy.withValues(alpha: 0.45),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
-      ),
-      builder: (_) => ReviewSheet(umkm: umkm),
-    );
+  static Future<ReviewDraft?> show(BuildContext context, {required Umkm umkm}) {
+    return AppSheet.show<ReviewDraft>(context, ReviewSheet(umkm: umkm));
   }
 
   @override
@@ -76,204 +66,150 @@ class _ReviewSheetState extends State<ReviewSheet> {
   Widget build(BuildContext context) {
     final umkm = widget.umkm;
 
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: AppColors.border,
-                    borderRadius: BorderRadius.circular(2),
+    return AppSheet(
+      title: 'Beri Ulasan',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Lapak yang diulas
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppColors.fieldFill,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Row(
+              children: [
+                UmkmImage(
+                  url: umkm.coverUrl,
+                  category: umkm.category,
+                  width: 60,
+                  height: 60,
+                  radius: 14,
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        umkm.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.navy,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        [umkm.tagline, ?umkm.address].join(' · '),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ),
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  const Expanded(
-                    child: Text(
-                      'Beri Ulasan',
-                      style: TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.navy,
-                      ),
-                    ),
-                  ),
-                  Material(
-                    color: AppColors.fieldFill,
-                    shape: const CircleBorder(),
-                    child: InkWell(
-                      customBorder: const CircleBorder(),
-                      onTap: () => Navigator.pop(context),
-                      child: const SizedBox(
-                        width: 42,
-                        height: 42,
-                        child: Icon(Icons.close, size: 20, color: AppColors.navy),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 18),
-
-              // Lapak yang diulas
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: AppColors.fieldFill,
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                child: Row(
-                  children: [
-                    UmkmImage(
-                      url: umkm.coverUrl,
-                      category: umkm.category,
-                      width: 60,
-                      height: 60,
-                      radius: 14,
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            umkm.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.navy,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            [umkm.tagline, ?umkm.address].join(' · '),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 22),
-
-              const Center(
-                child: Text(
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            decoration: BoxDecoration(
+              color: AppColors.fieldFill,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Column(
+              children: [
+                const Text(
                   'Bagaimana pengalaman kamu?',
                   style: TextStyle(fontSize: 15, color: AppColors.navy),
                 ),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  for (var i = 1; i <= 5; i++)
-                    GestureDetector(
-                      onTap: () => setState(() => _rating = i),
-                      behavior: HitTestBehavior.opaque,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 5),
-                        child: Icon(
+                const SizedBox(height: 4),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (var i = 1; i <= 5; i++)
+                      IconButton(
+                        tooltip: '$i bintang',
+                        onPressed: () => setState(() => _rating = i),
+                        padding: EdgeInsets.zero,
+                        icon: Icon(
                           i <= _rating
                               ? Icons.star_rounded
                               : Icons.star_border_rounded,
-                          size: 48,
-                          color: AppColors.star,
+                          size: 40,
+                          color: i <= _rating
+                              ? AppColors.accentOrange
+                              : AppColors.switchOff,
                         ),
                       ),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              Center(
-                child: Text(
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
                   _rating == 0
                       ? 'Ketuk bintang untuk menilai'
                       : '$_rating dari 5 · ${_labels[_rating]}',
                   style: TextStyle(
                     fontSize: 14,
-                    fontWeight: _rating == 0 ? FontWeight.w400 : FontWeight.w700,
+                    fontWeight: _rating == 0
+                        ? FontWeight.w400
+                        : FontWeight.w600,
                     color: _rating == 0
                         ? AppColors.textSecondary
-                        : AppColors.primary,
+                        : AppColors.navy,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 18),
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'Ceritakan pengalamanmu',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.navy,
                   ),
                 ),
               ),
-              const SizedBox(height: 22),
-
-              const Text(
-                'Ceritakan pengalamanmu',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.navy,
+              Text(
+                '${_controller.text.length} / $_maxChars',
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppColors.textSecondary,
                 ),
-              ),
-              const SizedBox(height: 8),
-              Container(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
-                decoration: BoxDecoration(
-                  color: AppColors.fieldFill,
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                child: Column(
-                  children: [
-                    TextField(
-                      controller: _controller,
-                      minLines: 4,
-                      maxLines: 6,
-                      maxLength: _maxChars,
-                      style: const TextStyle(fontSize: 15, color: AppColors.navy),
-                      decoration: const InputDecoration(
-                        hintText: 'Tulis ulasan Anda...',
-                        hintStyle: TextStyle(
-                          fontSize: 15,
-                          color: AppColors.textSecondary,
-                        ),
-                        border: InputBorder.none,
-                        isDense: true,
-                        counterText: '',
-                        contentPadding: EdgeInsets.zero,
-                      ),
-                    ),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: Text(
-                        '${_controller.text.length} / $_maxChars',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
-              PrimaryButton(
-                label: 'Kirim Ulasan',
-                onPressed: _rating == 0 ? null : _submit,
               ),
             ],
           ),
-        ),
+          const SizedBox(height: 8),
+          AppTextField(
+            hint: 'Tulis ulasan Anda...',
+            controller: _controller,
+            keyboardType: TextInputType.multiline,
+            inputFormatters: [LengthLimitingTextInputFormatter(_maxChars)],
+            minLines: 4,
+            maxLines: 6,
+          ),
+          const SizedBox(height: 20),
+          PrimaryButton(
+            label: 'Kirim Ulasan',
+            trailingIcon: Icons.send_outlined,
+            onPressed: _rating == 0 ? null : _submit,
+          ),
+        ],
       ),
     );
   }

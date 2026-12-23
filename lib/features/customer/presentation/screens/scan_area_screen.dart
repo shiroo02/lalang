@@ -210,18 +210,23 @@ class _ScanAreaScreenState extends State<ScanAreaScreen> {
     if (!hasLocation) {
       return Scaffold(
         backgroundColor: Colors.white,
-        body: Column(
-          children: [
-            header,
-            Expanded(
-              child: LocationOffView(
-                errorMessage: _locationError,
-                onActivateGps: () =>
-                    _resolveLocation(openSettingsOnFailure: true),
-                onManualPoint: _pickManualPoint,
-              ),
+        body: SafeArea(
+          top: false, // hero mengisi area status bar
+          child: SingleChildScrollView(
+            child: Column(
+              children: [
+                header,
+                ElevatedFormCard(
+                  child: LocationOffView(
+                    errorMessage: _locationError,
+                    onActivateGps: () =>
+                        _resolveLocation(openSettingsOnFailure: true),
+                    onManualPoint: _pickManualPoint,
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       );
     }
