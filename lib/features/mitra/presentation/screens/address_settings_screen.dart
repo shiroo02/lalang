@@ -6,10 +6,14 @@ import '../../../../core/session/profile_store.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/app_text_field.dart';
+import '../../../../core/widgets/elevated_form_card.dart';
+import '../../../../core/widgets/info_banner.dart';
+import '../../../../core/widgets/lalang_hero.dart';
 import '../../../../core/widgets/primary_button.dart';
-import '../../../../core/widgets/screen_header.dart';
 import '../../../../core/config/app_defaults.dart';
+import '../widgets/bottom_action_bar.dart';
 import '../widgets/location_preview_map.dart';
+import '../widgets/section_card.dart';
 import 'pick_location_screen.dart';
 
 /// Alamat & titik lokasi bawaan Mitra: dipakai sebagai titik awal saat
@@ -78,81 +82,32 @@ class _AddressSettingsScreenState extends State<AddressSettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
-
     return Scaffold(
-      backgroundColor: AppColors.pageBg,
-      bottomNavigationBar: keyboardOpen
-          ? null
-          : Container(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                border: Border(top: BorderSide(color: AppColors.border)),
+      backgroundColor: Colors.white,
+      bottomNavigationBar: BottomActionBar(
+        child: PrimaryButton(
+          label: 'Simpan',
+          trailingIcon: Icons.check,
+          isLoading: _saving,
+          onPressed: _save,
+        ),
+      ),
+      body: SingleChildScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        child: Form(
+          key: _formKey,
+          child: Column(
+            children: [
+              const LalangHero(
+                height: 0,
+                showBack: true,
+                title: Text('Alamat & Titik Lokasi'),
+                subtitle: 'Lalang · Titik awal lapak baru',
               ),
-              child: SafeArea(
-                top: false,
-                child: PrimaryButton(
-                  label: 'Simpan',
-                  isLoading: _saving,
-                  onPressed: _save,
-                ),
-              ),
-            ),
-      body: Column(
-        children: [
-          const ScreenHeader(
-            showBack: true,
-            title: 'Alamat & Titik Lokasi',
-            subtitle: 'Lalang · Titik awal lapak baru',
-          ),
-          Expanded(
-            child: SingleChildScrollView(
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-              child: Form(
-                key: _formKey,
+              ElevatedFormCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryLight,
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                      child: const Row(
-                        children: [
-                          Icon(Icons.info_outline, color: AppColors.primary),
-                          SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              'Alamat dan titik ini dipakai sebagai titik '
-                              'awal saat kamu menambah lapak baru. Masing-'
-                              'masing lapak tetap bisa punya titik sendiri.',
-                              style: TextStyle(
-                                fontSize: 13,
-                                height: 1.45,
-                                color: AppColors.navy,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    AppTextField(
-                      label: 'Alamat Bawaan',
-                      hint: 'Contoh: Jl. Sekeloa No. 12, Tapalang Barat',
-                      controller: _address,
-                      keyboardType: TextInputType.streetAddress,
-                      minLines: 3,
-                      maxLines: 5,
-                      fillColor: Colors.white,
-                      borderColor: AppColors.border,
-                      validator: (v) => Validators.required(v, field: 'Alamat'),
-                    ),
-                    const SizedBox(height: 20),
                     const Text(
                       'Titik Lokasi Bawaan',
                       style: TextStyle(
@@ -163,7 +118,7 @@ class _AddressSettingsScreenState extends State<AddressSettingsScreen> {
                     ),
                     const SizedBox(height: 10),
                     LocationPreviewMap(point: _point, onTap: _pickLocation),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 12),
                     Row(
                       children: [
                         const Icon(Icons.location_on_outlined,
@@ -184,9 +139,34 @@ class _AddressSettingsScreenState extends State<AddressSettingsScreen> {
                   ],
                 ),
               ),
-            ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                child: Column(
+                  children: [
+                    SectionCard(
+                      child: AppTextField(
+                        label: 'Alamat Bawaan',
+                        hint: 'Contoh: Jl. Sekeloa No. 12, Tapalang Barat',
+                        controller: _address,
+                        keyboardType: TextInputType.streetAddress,
+                        minLines: 3,
+                        maxLines: 5,
+                        validator: (v) =>
+                            Validators.required(v, field: 'Alamat'),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    const InfoBanner(
+                      text: 'Alamat dan titik ini dipakai sebagai titik awal '
+                          'saat kamu menambah lapak baru. Masing-masing lapak '
+                          'tetap bisa punya titik sendiri.',
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

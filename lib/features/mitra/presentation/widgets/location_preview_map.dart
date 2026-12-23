@@ -38,9 +38,18 @@ class LocationPreviewMap extends StatelessWidget {
               ),
               children: [
                 MapConfig.tileLayer(),
-                const SimpleAttributionWidget(
-                  source: Text(MapConfig.attributionText),
+                const Align(
                   alignment: Alignment.topRight,
+                  child: ColoredBox(
+                    color: Colors.white70,
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      child: Text(
+                        MapConfig.attributionText,
+                        style: TextStyle(fontSize: 11, color: AppColors.navy),
+                      ),
+                    ),
+                  ),
                 ),
                 MarkerLayer(
                   markers: [
@@ -52,7 +61,7 @@ class LocationPreviewMap extends StatelessWidget {
                       child: const Icon(
                         Icons.location_on,
                         size: 52,
-                        color: AppColors.primary,
+                        color: AppColors.accentOrange,
                       ),
                     ),
                   ],

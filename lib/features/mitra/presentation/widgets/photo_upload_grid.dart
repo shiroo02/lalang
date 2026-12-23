@@ -2,11 +2,13 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/backend/storage_urls.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/status_chip.dart';
 
 /// Grid 3 kolom untuk unggah foto. `photos[i] == null` berarti slot kosong.
-/// Slot terisi menampilkan foto + tombol hapus (x).
+/// Slot terisi (selalu rapat di depan) menampilkan foto + tombol hapus (x);
+/// hanya satu slot kosong yang tampil.
 class PhotoUploadGrid extends StatelessWidget {
   const PhotoUploadGrid({
     super.key,
@@ -31,10 +33,14 @@ class PhotoUploadGrid extends StatelessWidget {
       padding: EdgeInsets.zero,
       physics: const NeverScrollableScrollPhysics(),
       children: [
-        for (var i = 0; i < photos.length; i++)
-          photos[i] == null
-              ? _EmptySlot(onTap: onAdd)
-              : _PhotoSlot(photo: photos[i]!, onRemove: () => onRemove(i)),
+        for (final (i, photo) in photos.indexed)
+          if (photo != null)
+            _PhotoSlot(
+              photo: photo,
+              cover: i == 0,
+              onRemove: () => onRemove(i),
+            ),
+        if (photos.contains(null)) _EmptySlot(onTap: onAdd),
       ],
     );
   }
@@ -54,7 +60,7 @@ class _EmptySlot extends StatelessWidget {
         painter: _DashedRRectPainter(color: AppColors.border, radius: 18),
         child: Container(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.fieldFill,
             borderRadius: BorderRadius.circular(18),
           ),
           alignment: Alignment.center,
@@ -67,12 +73,16 @@ class _EmptySlot extends StatelessWidget {
                 color: AppColors.primary,
               ),
               SizedBox(height: 6),
-              Text(
-                'Tambah foto',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.primary,
+              Flexible(
+                child: FittedBox(
+                  child: Text(
+                    'Tambah foto',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.primary,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -84,9 +94,16 @@ class _EmptySlot extends StatelessWidget {
 }
 
 class _PhotoSlot extends StatelessWidget {
-  const _PhotoSlot({required this.photo, required this.onRemove});
+  const _PhotoSlot({
+    required this.photo,
+    required this.cover,
+    required this.onRemove,
+  });
 
   final Object photo;
+
+  /// Foto pertama = sampul lapak atau kabar.
+  final bool cover;
   final VoidCallback onRemove;
 
   Widget _broken() => Container(
@@ -127,20 +144,31 @@ class _PhotoSlot extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           _image(),
-          Positioned(
-            top: 8,
-            right: 8,
-            child: GestureDetector(
-              onTap: onRemove,
-              child: Container(
-                width: 28,
-                height: 28,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(Icons.close, size: 16, color: AppColors.navy),
+          if (cover)
+            const Positioned(
+              left: 6,
+              bottom: 6,
+              child: StatusChip(
+                label: 'Sampul',
+                background: Colors.white,
+                foreground: AppColors.primary,
               ),
+            ),
+          Positioned(
+            top: 2,
+            right: 2,
+            child: IconButton(
+              tooltip: 'Hapus foto',
+              onPressed: onRemove,
+              iconSize: 16,
+              style: IconButton.styleFrom(
+                backgroundColor: Colors.white,
+                foregroundColor: AppColors.navy,
+                fixedSize: const Size.square(28),
+                minimumSize: const Size.square(28),
+                padding: EdgeInsets.zero,
+              ),
+              icon: const Icon(Icons.close),
             ),
           ),
         ],
