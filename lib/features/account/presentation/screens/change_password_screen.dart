@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_text_field.dart';
+import '../../../../core/widgets/elevated_form_card.dart';
+import '../../../../core/widgets/lalang_hero.dart';
 import '../../../../core/widgets/primary_button.dart';
-import '../../../../core/widgets/screen_header.dart';
 import '../../../../core/backend/auth_service.dart';
 import '../../../../core/session/profile_store.dart';
 
@@ -57,87 +57,85 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.pageBg,
-      body: Column(
-        children: [
-          const ScreenHeader(
-            showBack: true,
-            title: 'Ubah Kata Sandi',
-            subtitle: 'Lalang · Jaga keamanan akunmu',
-          ),
-          Expanded(
-            child: SingleChildScrollView(
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  children: [
-                    AppTextField(
-                      label: 'Kata Sandi Saat Ini',
-                      hint: 'Masukkan kata sandi saat ini',
-                      prefixIcon: Icons.lock_outline,
-                      controller: _current,
-                      isPassword: true,
-                      textInputAction: TextInputAction.next,
-                      fillColor: Colors.white,
-                      borderColor: AppColors.border,
-                      validator: (v) => (v == null || v.isEmpty)
-                          ? 'Kata sandi saat ini wajib diisi'
-                          : null,
-                    ),
-                    const SizedBox(height: 16),
-                    AppTextField(
-                      label: 'Kata Sandi Baru',
-                      hint: 'Minimal 8 karakter',
-                      prefixIcon: Icons.lock_outline,
-                      controller: _new,
-                      isPassword: true,
-                      textInputAction: TextInputAction.next,
-                      fillColor: Colors.white,
-                      borderColor: AppColors.border,
-                      validator: (v) {
-                        if (v == null || v.isEmpty) {
-                          return 'Kata sandi baru wajib diisi';
-                        }
-                        if (v.length < 8) return 'Minimal 8 karakter';
-                        if (v == _current.text) {
-                          return 'Harus berbeda dari kata sandi saat ini';
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 16),
-                    AppTextField(
-                      label: 'Konfirmasi Kata Sandi Baru',
-                      hint: 'Masukkan ulang kata sandi baru',
-                      prefixIcon: Icons.lock_outline,
-                      controller: _confirm,
-                      isPassword: true,
-                      textInputAction: TextInputAction.done,
-                      fillColor: Colors.white,
-                      borderColor: AppColors.border,
-                      onFieldSubmitted: (_) => _save(),
-                      validator: (v) {
-                        if (v == null || v.isEmpty) {
-                          return 'Konfirmasi kata sandi wajib diisi';
-                        }
-                        if (v != _new.text) return 'Kata sandi tidak sama';
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 28),
-                    PrimaryButton(
-                      label: 'Ubah Kata Sandi',
-                      isLoading: _saving,
-                      onPressed: _save,
-                    ),
-                  ],
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        top: false, // hero mengisi area status bar
+        child: SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          child: Column(
+            children: [
+              const LalangHero(
+                height: 0,
+                showBack: true,
+                title: Text('Ubah Kata Sandi'),
+                subtitle: 'Lalang · Jaga keamanan akunmu',
+              ),
+              ElevatedFormCard(
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    children: [
+                      AppTextField(
+                        label: 'Kata Sandi Saat Ini',
+                        hint: 'Masukkan kata sandi saat ini',
+                        prefixIcon: Icons.lock_outline,
+                        controller: _current,
+                        isPassword: true,
+                        textInputAction: TextInputAction.next,
+                        validator: (v) => (v == null || v.isEmpty)
+                            ? 'Kata sandi saat ini wajib diisi'
+                            : null,
+                      ),
+                      const SizedBox(height: 16),
+                      AppTextField(
+                        label: 'Kata Sandi Baru',
+                        hint: 'Minimal 8 karakter',
+                        prefixIcon: Icons.lock_outline,
+                        controller: _new,
+                        isPassword: true,
+                        textInputAction: TextInputAction.next,
+                        validator: (v) {
+                          if (v == null || v.isEmpty) {
+                            return 'Kata sandi baru wajib diisi';
+                          }
+                          if (v.length < 8) return 'Minimal 8 karakter';
+                          if (v == _current.text) {
+                            return 'Harus berbeda dari kata sandi saat ini';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                      AppTextField(
+                        label: 'Konfirmasi Kata Sandi Baru',
+                        hint: 'Masukkan ulang kata sandi baru',
+                        prefixIcon: Icons.lock_outline,
+                        controller: _confirm,
+                        isPassword: true,
+                        textInputAction: TextInputAction.done,
+                        onFieldSubmitted: (_) => _save(),
+                        validator: (v) {
+                          if (v == null || v.isEmpty) {
+                            return 'Konfirmasi kata sandi wajib diisi';
+                          }
+                          if (v != _new.text) return 'Kata sandi tidak sama';
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 28),
+                      PrimaryButton(
+                        label: 'Ubah Kata Sandi',
+                        trailingIcon: Icons.check,
+                        isLoading: _saving,
+                        onPressed: _save,
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

@@ -4,7 +4,9 @@ import '../../../../core/backend/auth_service.dart';
 import '../../../../core/lbs/location_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
-import '../../../../core/widgets/screen_header.dart';
+import '../../../../core/widgets/elevated_form_card.dart';
+import '../../../../core/widgets/empty_state.dart';
+import '../../../../core/widgets/lalang_hero.dart';
 import '../../data/reviews_repository.dart';
 import '../../data/umkm_repository.dart';
 import '../../models/review.dart';
@@ -41,52 +43,59 @@ class _MyReviewsScreenState extends State<MyReviewsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.pageBg,
-      body: Column(
-        children: [
-          const ScreenHeader(
-            showBack: true,
-            title: 'Ulasan Saya',
-            subtitle: 'Lalang · Ulasan yang kamu posting',
-          ),
-          Expanded(
-            child: FutureBuilder(
-              future: _future,
-              builder: (context, snapshot) {
-                if (snapshot.hasError) {
-                  return Center(
-                    child: Text(AuthService.messageFor(snapshot.error!)),
-                  );
-                }
-                if (!snapshot.hasData) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-                final (reviews, lapak) = snapshot.data!;
-                if (reviews.isEmpty) return const _EmptyReviews();
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        top: false, // hero mengisi area status bar
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              const LalangHero(
+                height: 0,
+                showBack: true,
+                title: Text('Ulasan Saya'),
+                subtitle: 'Lalang · Ulasan yang kamu posting',
+              ),
+              ElevatedFormCard(
+                padding: const EdgeInsets.all(16),
+                child: FutureBuilder(
+                  future: _future,
+                  builder: (context, snapshot) {
+                    if (snapshot.hasError) {
+                      return Center(
+                        child: Text(AuthService.messageFor(snapshot.error!)),
+                      );
+                    }
+                    if (!snapshot.hasData) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+                    final (reviews, lapak) = snapshot.data!;
+                    if (reviews.isEmpty) return const _EmptyReviews();
 
-                return ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-                  children: [
-                    Text(
-                      '${reviews.length} ulasan',
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    for (final r in reviews)
-                      _MyReviewCard(
-                        umkm: lapak[r.umkmId],
-                        review: r,
-                        highlighted: r.umkmId == widget.highlightUmkmId,
-                      ),
-                  ],
-                );
-              },
-            ),
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${reviews.length} ulasan',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        for (final r in reviews)
+                          _MyReviewCard(
+                            umkm: lapak[r.umkmId],
+                            review: r,
+                            highlighted: r.umkmId == widget.highlightUmkmId,
+                          ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -125,11 +134,11 @@ class _MyReviewCard extends StatelessWidget {
             onTap: u == null
                 ? null
                 : () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => DetailLapakScreen(umkm: u),
-                      ),
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => DetailLapakScreen(umkm: u),
                     ),
+                  ),
             child: Padding(
               padding: const EdgeInsets.all(14),
               child: Row(
@@ -171,52 +180,54 @@ class _MyReviewCard extends StatelessWidget {
                     ),
                   ),
                   if (u != null)
-                    const Icon(Icons.chevron_right,
-                        color: AppColors.textSecondary),
+                    const Icon(
+                      Icons.chevron_right,
+                      color: AppColors.textSecondary,
+                    ),
                 ],
               ),
             ),
           ),
           const Divider(height: 1, color: AppColors.border),
           Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      for (var i = 1; i <= 5; i++)
-                        Icon(
-                          i <= r.rating
-                              ? Icons.star_rounded
-                              : Icons.star_border_rounded,
-                          size: 18,
-                          color: AppColors.star,
-                        ),
-                      const Spacer(),
-                      Text(
-                        Formatters.timeAgo(r.postedAt),
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                        ),
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    for (var i = 1; i <= 5; i++)
+                      Icon(
+                        i <= r.rating
+                            ? Icons.star_rounded
+                            : Icons.star_border_rounded,
+                        size: 18,
+                        color: AppColors.accentOrange,
                       ),
-                    ],
-                  ),
-                  if (r.text.isNotEmpty) ...[
-                    const SizedBox(height: 8),
+                    const Spacer(),
                     Text(
-                      r.text,
+                      Formatters.timeAgo(r.postedAt),
                       style: const TextStyle(
-                        fontSize: 14,
-                        height: 1.5,
-                        color: AppColors.navy,
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
                       ),
                     ),
                   ],
+                ),
+                if (r.text.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    r.text,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      height: 1.5,
+                      color: AppColors.navy,
+                    ),
+                  ),
                 ],
-              ),
+              ],
             ),
+          ),
         ],
       ),
     );
@@ -228,35 +239,13 @@ class _EmptyReviews extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
-      child: Padding(
-        padding: EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.rate_review_outlined,
-                size: 56, color: AppColors.textSecondary),
-            SizedBox(height: 16),
-            Text(
-              'Belum ada ulasan.',
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w800,
-                color: AppColors.navy,
-              ),
-            ),
-            SizedBox(height: 8),
-            Text(
-              'Ulasan yang kamu tulis untuk UMKM dan jasa akan muncul di sini.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 14,
-                height: 1.5,
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ],
-        ),
+    return const Padding(
+      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 32),
+      child: EmptyState(
+        icon: Icons.rate_review_outlined,
+        title: 'Belum ada ulasan.',
+        message:
+            'Ulasan yang kamu tulis untuk UMKM dan jasa akan muncul di sini.',
       ),
     );
   }

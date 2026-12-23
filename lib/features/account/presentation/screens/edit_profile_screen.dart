@@ -4,8 +4,11 @@ import '../../../../core/session/profile_store.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/app_text_field.dart';
+import '../../../../core/widgets/elevated_form_card.dart';
+import '../../../../core/widgets/lalang_hero.dart';
 import '../../../../core/widgets/primary_button.dart';
-import '../../../../core/widgets/screen_header.dart';
+import '../../../../core/widgets/profile_widgets.dart';
+import '../../../../core/widgets/secondary_button.dart';
 import '../../../auth/models/user_role.dart';
 import 'change_password_screen.dart';
 
@@ -22,10 +25,12 @@ class EditProfileScreen extends StatefulWidget {
 
 class _EditProfileScreenState extends State<EditProfileScreen> {
   final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _name =
-      TextEditingController(text: ProfileStore.instance.name);
-  late final TextEditingController _wa =
-      TextEditingController(text: ProfileStore.instance.whatsapp);
+  late final TextEditingController _name = TextEditingController(
+    text: ProfileStore.instance.name,
+  );
+  late final TextEditingController _wa = TextEditingController(
+    text: ProfileStore.instance.whatsapp,
+  );
 
   bool get _isProvider => widget.role == UserRole.provider;
 
@@ -44,21 +49,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     super.dispose();
   }
 
-  String get _initials {
-    final parts =
-        _name.text.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
-    final text = parts.take(2).map((p) => p[0].toUpperCase()).join();
-    return text.isEmpty ? '?' : text;
-  }
-
   Future<void> _save() async {
     if (_saving || !(_formKey.currentState?.validate() ?? false)) return;
     setState(() => _saving = true);
 
     final error = await ProfileStore.instance.save(
       name: _name.text.trim(),
-      whatsapp:
-          _isProvider ? _wa.text.replaceAll(RegExp(r'[^0-9]'), '') : null,
+      whatsapp: _isProvider ? _wa.text.replaceAll(RegExp(r'[^0-9]'), '') : null,
     );
     if (!mounted) return;
     setState(() => _saving = false);
@@ -76,184 +73,128 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
-
     return Scaffold(
-      backgroundColor: AppColors.pageBg,
-      bottomNavigationBar: keyboardOpen
-          ? null
-          : Container(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                border: Border(top: BorderSide(color: AppColors.border)),
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        top: false, // hero mengisi area status bar
+        child: SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          child: Column(
+            children: [
+              const LalangHero(
+                height: 0,
+                showBack: true,
+                title: Text('Edit Profil'),
+                subtitle: 'Lalang · Perbarui data akunmu',
               ),
-              child: SafeArea(
-                top: false,
-                child: PrimaryButton(
-                  label: 'Simpan Perubahan',
-                  isLoading: _saving,
-                  onPressed: _save,
-                ),
-              ),
-            ),
-      body: Column(
-        children: [
-          const ScreenHeader(
-            showBack: true,
-            title: 'Edit Profil',
-            subtitle: 'Lalang · Perbarui data akunmu',
-          ),
-          Expanded(
-            child: SingleChildScrollView(
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Center(
-                      child: Container(
-                        width: 88,
-                        height: 88,
-                        alignment: Alignment.center,
-                        decoration: const BoxDecoration(
-                          color: AppColors.primaryLight,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Text(
-                          _initials,
-                          style: const TextStyle(
-                            fontSize: 30,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.primary,
-                          ),
+              ElevatedFormCard(
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Center(child: InitialsAvatar(name: _name.text, size: 96)),
+                      const SizedBox(height: 24),
+                      AppTextField(
+                        label: 'Nama Lengkap',
+                        hint: 'Masukkan nama lengkap kamu',
+                        prefixIcon: Icons.person_outline,
+                        controller: _name,
+                        keyboardType: TextInputType.name,
+                        textInputAction: TextInputAction.next,
+                        validator: (v) =>
+                            Validators.required(v, field: 'Nama lengkap'),
+                      ),
+                      const SizedBox(height: 16),
+                      const Text(
+                        'Email',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.navy,
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 24),
-                    AppTextField(
-                      label: 'Nama Lengkap',
-                      hint: 'Masukkan nama lengkap kamu',
-                      prefixIcon: Icons.person_outline,
-                      controller: _name,
-                      keyboardType: TextInputType.name,
-                      textInputAction: TextInputAction.next,
-                      fillColor: Colors.white,
-                      borderColor: AppColors.border,
-                      validator: (v) =>
-                          Validators.required(v, field: 'Nama lengkap'),
-                    ),
-                    const SizedBox(height: 16),
-                    const Text(
-                      'Email',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.navy,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 18,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.fieldFill,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: AppColors.border),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.mail_outline,
-                              size: 22, color: AppColors.textSecondary),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              ProfileStore.instance.email,
-                              style: const TextStyle(
-                                fontSize: 15,
-                                color: AppColors.textSecondary,
+                      const SizedBox(height: 8),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 18,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.fieldFill,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: AppColors.border),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.mail_outline,
+                              size: 22,
+                              color: AppColors.textSecondary,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                ProfileStore.instance.email,
+                                style: const TextStyle(
+                                  fontSize: 15,
+                                  color: AppColors.textSecondary,
+                                ),
                               ),
                             ),
-                          ),
-                          const Icon(Icons.lock_outline,
-                              size: 18, color: AppColors.textSecondary),
-                        ],
+                            const Icon(
+                              Icons.lock_outline,
+                              size: 18,
+                              color: AppColors.textSecondary,
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 6),
-                    const Text(
-                      'Email dipakai untuk masuk dan tidak bisa diubah di sini.',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: AppColors.textSecondary,
+                      const SizedBox(height: 6),
+                      const Text(
+                        'Email dipakai untuk masuk dan tidak bisa diubah di sini.',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textSecondary,
+                        ),
                       ),
-                    ),
-                    if (_isProvider) ...[
-                      const SizedBox(height: 16),
-                      AppTextField(
-                        label: 'Nomor WhatsApp aktif',
-                        hint: '08xxxxxxxxxx',
-                        prefixIcon: Icons.chat_outlined,
-                        controller: _wa,
-                        keyboardType: TextInputType.phone,
-                        fillColor: Colors.white,
-                        borderColor: AppColors.border,
-                        validator: Validators.phone,
+                      if (_isProvider) ...[
+                        const SizedBox(height: 16),
+                        AppTextField(
+                          label: 'Nomor WhatsApp aktif',
+                          hint: '08xxxxxxxxxx',
+                          prefixIcon: Icons.chat_outlined,
+                          controller: _wa,
+                          keyboardType: TextInputType.phone,
+                          validator: Validators.phone,
+                        ),
+                      ],
+                      const SizedBox(height: 28),
+                      PrimaryButton(
+                        label: 'Simpan Perubahan',
+                        trailingIcon: Icons.check,
+                        isLoading: _saving,
+                        onPressed: _save,
                       ),
-                    ],
-                    const SizedBox(height: 24),
-                    Material(
-                      color: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(18),
-                        side: const BorderSide(color: AppColors.border),
-                      ),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(18),
-                        onTap: () => Navigator.push(
+                      const SizedBox(height: 12),
+                      SecondaryButton(
+                        label: 'Ubah Kata Sandi',
+                        leadingIcon: Icons.lock_reset,
+                        onPressed: () => Navigator.push(
                           context,
                           MaterialPageRoute(
                             builder: (_) => const ChangePasswordScreen(),
                           ),
                         ),
-                        child: const Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 18,
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(Icons.lock_reset,
-                                  color: AppColors.textSecondary),
-                              SizedBox(width: 14),
-                              Expanded(
-                                child: Text(
-                                  'Ubah Kata Sandi',
-                                  style: TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.navy,
-                                  ),
-                                ),
-                              ),
-                              Icon(Icons.chevron_right,
-                                  color: AppColors.textSecondary),
-                            ],
-                          ),
-                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
