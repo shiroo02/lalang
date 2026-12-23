@@ -71,6 +71,33 @@ class AdminRepository {
       _c.rpc<void>('admin_delete_user',
           params: {'p_user': id, 'p_reason': reason});
 
+  /// Menghapus semua foto akun yang sudah dihapus (folder pertama = id akun).
+  /// Boleh diulang: hanya berkas yang masih tersisa yang diproses.
+  static Future<void> deleteUserPhotos(String userId,
+      {SupabaseStorageClient? storage}) async {
+    // Tanpa id, daftar berkas akan berisi folder SEMUA akun.
+    if (userId.isEmpty) throw ArgumentError.value(userId, 'userId');
+    for (final name in const ['lapak-photos', 'news-photos']) {
+      final bucket = (storage ?? _c.storage).from(name);
+      // Daftar dibatasi per halaman; ulangi sampai folder akun kosong.
+      while (true) {
+        final folders = await bucket.list(path: userId);
+        if (folders.isEmpty) break;
+        final paths = <String>[
+          for (final f in folders)
+            for (final file in await bucket.list(path: '$userId/${f.name}'))
+              '$userId/${f.name}/${file.name}',
+        ];
+        // Tanpa izin, Storage tidak memberi galat, hanya tidak menghapus.
+        if (paths.isEmpty || (await bucket.remove(paths)).isEmpty) {
+          throw const AuthFailure(
+              'Foto tidak bisa dihapus. Pastikan migrasi 012 sudah '
+              'dijalankan di Supabase.');
+        }
+      }
+    }
+  }
+
   static const String infoTable = 'info_items';
   static const String categoryTable = 'categories';
 

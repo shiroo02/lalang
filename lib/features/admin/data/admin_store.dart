@@ -273,6 +273,16 @@ class AdminStore extends ChangeNotifier {
   Future<String?> deleteUser(String id, String reason) =>
       _run(() => AdminRepository.deleteUser(id, reason.trim()));
 
+  /// Dipanggil setelah [deleteUser] berhasil. `null` = semua foto terhapus.
+  Future<String?> deleteUserPhotos(String id) async {
+    try {
+      await AdminRepository.deleteUserPhotos(id);
+      return null;
+    } catch (e) {
+      return AuthService.messageFor(e);
+    }
+  }
+
   Future<String?> setRestricted(String id,
           {required bool restricted, String reason = ''}) =>
       _run(() => AdminRepository.setRestricted(id, restricted, reason.trim()));

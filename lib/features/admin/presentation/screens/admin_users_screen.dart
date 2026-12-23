@@ -158,6 +158,39 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
       _selectedId = null;
     });
     _snack('Akun ${u.name} dihapus permanen');
+    await _deletePhotos(u);
+  }
+
+  /// Akunnya sudah terhapus; bila fotonya gagal dihapus, tawarkan coba lagi.
+  Future<void> _deletePhotos(AdminUser u) async {
+    while (true) {
+      final error = await _store.deleteUserPhotos(u.id);
+      if (error == null || !mounted) return;
+      final retry = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Foto belum terhapus'),
+          content: SelectableText(
+            'Akun ${u.name} sudah dihapus, tetapi sebagian fotonya masih '
+            'tersimpan di server.\n\n$error\n\n'
+            'Jika ditutup, hapus folder ini lewat Storage di Supabase '
+            '(lapak-photos dan news-photos):\n${u.id}',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Tutup'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Coba Lagi'),
+            ),
+          ],
+        ),
+      );
+      if (retry != true || !mounted) return;
+    }
   }
 
   Future<void> _restore(AdminUser u) async {
