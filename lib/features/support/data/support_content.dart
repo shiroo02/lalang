@@ -1,5 +1,8 @@
-/// Isi Kebijakan Privasi & Pusat Bantuan. Ubah teks di sini tanpa menyentuh
-/// kode layar.
+import '../../admin/data/admin_models.dart' show InfoItem;
+
+/// Isi panduan, Kebijakan Privasi, dan Pusat Bantuan. Yang utama adalah
+/// informasi terbit dari admin; teks di sini hanya cadangan bila server kosong
+/// atau gagal dimuat.
 ///
 /// CATATAN: ini DRAF awal. Sesuaikan dengan pengolahan data yang sebenarnya
 /// dan periksa kembali (termasuk aspek hukum) sebelum aplikasi dirilis.
@@ -26,6 +29,31 @@ class FaqGroup {
 
 class SupportContent {
   SupportContent._();
+
+  static List<ContentSection> _sections(List<InfoItem> items, String type) => [
+        for (final i in items)
+          if (i.type == type) ContentSection(i.title, [i.body]),
+      ];
+
+  static List<ContentSection> guideFrom(List<InfoItem> items,
+      {required bool mitra}) {
+    final server = _sections(items, 'Panduan');
+    if (server.isNotEmpty) return server;
+    return mitra ? mitraGuide : customerGuide;
+  }
+
+  static List<ContentSection> privacyFrom(List<InfoItem> items) {
+    final server = _sections(items, 'Kebijakan');
+    return server.isEmpty ? privacy : server;
+  }
+
+  static List<FaqGroup> faqFrom(List<InfoItem> items) {
+    final server = [
+      for (final i in items)
+        if (i.type == 'Bantuan') FaqItem(i.title, i.body),
+    ];
+    return server.isEmpty ? faq : [FaqGroup('Bantuan', server)];
+  }
 
   // TODO: ganti dengan kontak admin yang sebenarnya.
   static const String adminWhatsApp = '6281234567890';
@@ -180,6 +208,25 @@ class SupportContent {
             'pelanggan selama fitur ini menyala dan diperbarui setiap 2-3 '
             'menit.',
       ),
+    ]),
+  ];
+
+  static const List<ContentSection> customerGuide = [
+    ContentSection('Temukan usaha di sekitarmu', [
+      'Aktifkan lokasi, lalu lihat Beranda atau buka Jelajahi untuk melihat '
+          'toko, UMKM, dan jasa terdekat di peta.',
+    ]),
+    ContentSection('Pakai Scan Area', [
+      'Pilih jenis usaha dan radius, lalu mulai scan. Hasilnya diurutkan dari '
+          'yang terdekat. Tanpa akun, radius dibatasi 1 km.',
+    ]),
+    ContentSection('Hubungi dan kunjungi', [
+      'Di halaman detail lapak kamu bisa melihat jam buka, meminta rute, atau '
+          'menghubungi pemiliknya lewat WhatsApp.',
+    ]),
+    ContentSection('Simpan dan beri ulasan', [
+      'Dengan akun, kamu bisa menyimpan lapak favorit dan menulis satu ulasan '
+          'untuk tiap lapak.',
     ]),
   ];
 

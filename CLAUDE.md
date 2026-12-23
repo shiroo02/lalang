@@ -51,7 +51,7 @@ Tujuan: **ganti SEMUA data/kode dummy dengan data Supabase asli.**
 | 2 | Mitra: lapak, foto, jam, status buka, GPS langsung, statistik, buat kabar | selesai, diuji (uji "kabar" no. 5 belum) |
 | 3A | Pelanggan: Beranda, Jelajahi, Scan Area, kategori, pencarian, Tersimpan, Detail Lapak, rute, statistik | selesai, diuji Adit (kekurangan diperbaiki bersama kalau ditemukan) |
 | 3B | Pelanggan: ulasan, laporan, notifikasi, kabar lapak, bisukan kabar, riwayat pencarian dari server | selesai, diuji |
-| 4 | Admin: verifikasi, moderasi, pengguna (+hapus akun), informasi, kategori (+ikon), tren, ekspor | kode selesai, belum diuji Adit (jalankan migrasi 011 dulu) |
+| 4 | Admin: verifikasi, moderasi, pengguna (+hapus akun), informasi, kategori (+ikon), tren, ekspor | selesai, diuji |
 | 5 | Bersih-bersih dummy, penyedia peta/rute produksi, domain tautan bagikan, SMTP | belum |
 
 ### Rincian 3B

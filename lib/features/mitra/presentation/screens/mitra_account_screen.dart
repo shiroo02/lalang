@@ -11,7 +11,7 @@ import '../../../auth/models/user_role.dart';
 import '../../../support/presentation/screens/help_center_screen.dart';
 import '../../../support/presentation/screens/privacy_policy_screen.dart';
 import 'address_settings_screen.dart';
-import 'mitra_guide_screen.dart';
+import '../../../support/presentation/screens/guide_screen.dart';
 
 /// Tab "Akun" untuk Mitra.
 class MitraAccountScreen extends StatelessWidget {
@@ -75,7 +75,7 @@ class MitraAccountScreen extends StatelessWidget {
                               icon: Icons.description_outlined,
                               title: 'Panduan Menjadi Mitra',
                               onTap: () =>
-                                  _open(context, const MitraGuideScreen()),
+                                  _open(context, const GuideScreen()),
                             ),
                             MenuItemData(
                               icon: Icons.shield_outlined,

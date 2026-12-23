@@ -11,6 +11,7 @@ import '../../../../core/widgets/screen_header.dart';
 import '../../../account/presentation/screens/edit_profile_screen.dart';
 import '../../../auth/models/user_role.dart';
 import '../../../auth/presentation/widgets/auth_link_row.dart';
+import '../../../support/presentation/screens/guide_screen.dart';
 import '../../../support/presentation/screens/help_center_screen.dart';
 import '../../../support/presentation/screens/privacy_policy_screen.dart';
 import 'my_reviews_screen.dart';
@@ -100,6 +101,11 @@ class CustomerAccountScreen extends StatelessWidget {
                                     _open(context, const MyReviewsScreen()),
                               ),
                             ],
+                            MenuItemData(
+                              icon: Icons.description_outlined,
+                              title: 'Panduan Memakai Lalang',
+                              onTap: () => _open(context, const GuideScreen()),
+                            ),
                             MenuItemData(
                               icon: Icons.shield_outlined,
                               title: 'Kebijakan Privasi',

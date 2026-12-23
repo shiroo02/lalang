@@ -3,7 +3,9 @@ import 'package:flutter/services.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/screen_header.dart';
+import '../../../admin/data/admin_models.dart' show InfoItem;
 import '../../data/support_content.dart';
+import '../widgets/info_loader.dart';
 
 /// Pusat Bantuan di dalam aplikasi: FAQ (bisa dicari) + kontak admin.
 /// TODO: buka WhatsApp/email langsung (url_launcher) — sementara salin kontak.
@@ -29,11 +31,11 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
     super.dispose();
   }
 
-  List<FaqGroup> get _groups {
+  List<FaqGroup> _groups(List<FaqGroup> all) {
     final q = _search.text.trim().toLowerCase();
-    if (q.isEmpty) return SupportContent.faq;
+    if (q.isEmpty) return all;
     return [
-      for (final g in SupportContent.faq)
+      for (final g in all)
         if (g.items.any(
           (i) =>
               i.question.toLowerCase().contains(q) ||
@@ -51,15 +53,13 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
   Future<void> _copy(String label, String value) async {
     await Clipboard.setData(ClipboardData(text: value));
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('$label disalin')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text('$label disalin')));
   }
 
   @override
   Widget build(BuildContext context) {
-    final groups = _groups;
-
     return Scaffold(
       backgroundColor: AppColors.pageBg,
       body: Column(
@@ -70,138 +70,133 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
             subtitle: 'Lalang · Jawaban cepat untuk pertanyaanmu',
           ),
           Expanded(
-            child: SafeArea(
-              top: false,
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+            child: SafeArea(top: false, child: InfoLoader(builder: _content)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _content(BuildContext context, List<InfoItem> items) {
+    final groups = _groups(SupportContent.faqFrom(items));
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+      children: [
+        TextField(
+          controller: _search,
+          textInputAction: TextInputAction.search,
+          style: const TextStyle(fontSize: 15, color: AppColors.navy),
+          decoration: InputDecoration(
+            hintText: 'Cari pertanyaan...',
+            hintStyle: const TextStyle(
+              fontSize: 15,
+              color: AppColors.textSecondary,
+            ),
+            prefixIcon: const Icon(Icons.search, color: AppColors.primary),
+            filled: true,
+            fillColor: Colors.white,
+            contentPadding: const EdgeInsets.symmetric(vertical: 16),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: const BorderSide(color: AppColors.border),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: const BorderSide(color: AppColors.border),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: const BorderSide(
+                color: AppColors.primary,
+                width: 1.5,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 20),
+        if (groups.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 24),
+            child: Center(
+              child: Text(
+                'Tidak ada pertanyaan yang cocok.\n'
+                'Coba kata lain atau hubungi admin di bawah.',
+                textAlign: TextAlign.center,
+                style: TextStyle(height: 1.5, color: AppColors.textSecondary),
+              ),
+            ),
+          ),
+        for (final g in groups) ...[
+          Text(
+            g.title,
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+              color: AppColors.navy,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Container(
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Theme(
+              data: Theme.of(
+                context,
+              ).copyWith(dividerColor: Colors.transparent),
+              child: Column(
                 children: [
-                  TextField(
-                    controller: _search,
-                    textInputAction: TextInputAction.search,
-                    style: const TextStyle(fontSize: 15, color: AppColors.navy),
-                    decoration: InputDecoration(
-                      hintText: 'Cari pertanyaan...',
-                      hintStyle: const TextStyle(
-                        fontSize: 15,
-                        color: AppColors.textSecondary,
+                  for (var i = 0; i < g.items.length; i++) ...[
+                    ExpansionTile(
+                      key: PageStorageKey('${g.title}-${g.items[i].question}'),
+                      shape: const Border(),
+                      collapsedShape: const Border(),
+                      iconColor: AppColors.primary,
+                      collapsedIconColor: AppColors.textSecondary,
+                      tilePadding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 2,
                       ),
-                      prefixIcon:
-                          const Icon(Icons.search, color: AppColors.primary),
-                      filled: true,
-                      fillColor: Colors.white,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 16),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        borderSide: const BorderSide(color: AppColors.border),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        borderSide: const BorderSide(color: AppColors.border),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        borderSide: const BorderSide(
-                          color: AppColors.primary,
-                          width: 1.5,
+                      childrenPadding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
+                      expandedCrossAxisAlignment: CrossAxisAlignment.start,
+                      title: Text(
+                        g.items[i].question,
+                        style: const TextStyle(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.navy,
                         ),
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  if (groups.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 24),
-                      child: Center(
-                        child: Text(
-                          'Tidak ada pertanyaan yang cocok.\n'
-                          'Coba kata lain atau hubungi admin di bawah.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            height: 1.5,
+                      children: [
+                        Text(
+                          g.items[i].answer,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            height: 1.55,
                             color: AppColors.textSecondary,
                           ),
                         ),
-                      ),
+                      ],
                     ),
-                  for (final g in groups) ...[
-                    Text(
-                      g.title,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.navy,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Container(
-                      clipBehavior: Clip.antiAlias,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: AppColors.border),
-                      ),
-                      child: Theme(
-                        data: Theme.of(context).copyWith(
-                          dividerColor: Colors.transparent,
-                        ),
-                        child: Column(
-                          children: [
-                            for (var i = 0; i < g.items.length; i++) ...[
-                              ExpansionTile(
-                                key: PageStorageKey('${g.title}-${g.items[i].question}'),
-                                shape: const Border(),
-                                collapsedShape: const Border(),
-                                iconColor: AppColors.primary,
-                                collapsedIconColor: AppColors.textSecondary,
-                                tilePadding: const EdgeInsets.symmetric(
-                                  horizontal: 18,
-                                  vertical: 2,
-                                ),
-                                childrenPadding:
-                                    const EdgeInsets.fromLTRB(18, 0, 18, 16),
-                                expandedCrossAxisAlignment:
-                                    CrossAxisAlignment.start,
-                                title: Text(
-                                  g.items[i].question,
-                                  style: const TextStyle(
-                                    fontSize: 14.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.navy,
-                                  ),
-                                ),
-                                children: [
-                                  Text(
-                                    g.items[i].answer,
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                      height: 1.55,
-                                      color: AppColors.textSecondary,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              if (i < g.items.length - 1)
-                                const Divider(height: 1, color: AppColors.border),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 22),
+                    if (i < g.items.length - 1)
+                      const Divider(height: 1, color: AppColors.border),
                   ],
-                  _ContactCard(
-                    onCopyWhatsApp: () => _copy(
-                      'Nomor WhatsApp',
-                      '+${SupportContent.adminWhatsApp}',
-                    ),
-                    onCopyEmail: () => _copy('Email', SupportContent.adminEmail),
-                  ),
                 ],
               ),
             ),
           ),
+          const SizedBox(height: 22),
         ],
-      ),
+        _ContactCard(
+          onCopyWhatsApp: () =>
+              _copy('Nomor WhatsApp', '+${SupportContent.adminWhatsApp}'),
+          onCopyEmail: () => _copy('Email', SupportContent.adminEmail),
+        ),
+      ],
     );
   }
 }

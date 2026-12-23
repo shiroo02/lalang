@@ -194,6 +194,7 @@ class InfoItem {
     required this.audience,
     required this.body,
     this.published = false,
+    this.publishedAt,
   });
 
   factory InfoItem.fromRow(Map<String, dynamic> r) => InfoItem(
@@ -203,6 +204,8 @@ class InfoItem {
         audience: _capitalize(r['audience'] as String),
         body: r['body'] as String,
         published: r['published'] as bool,
+        publishedAt: DateTime.tryParse(r['published_at'] as String? ?? '')
+            ?.toLocal(),
       );
 
   final String id; // kosong = belum tersimpan
@@ -211,6 +214,8 @@ class InfoItem {
   final String audience; // Semua | Pelanggan | Mitra
   final String body;
   final bool published;
+
+  final DateTime? publishedAt;
 
   String get statusLabel => published ? 'Terbit' : 'Draf';
 }
