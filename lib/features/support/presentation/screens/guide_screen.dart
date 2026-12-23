@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/screen_header.dart';
+import '../../../../core/widgets/elevated_form_card.dart';
+import '../../../../core/widgets/lalang_hero.dart';
 import '../../../../core/session/profile_store.dart';
 import '../../../admin/data/admin_models.dart' show InfoItem;
 import '../../data/support_content.dart';
 import '../widgets/info_loader.dart';
-import 'help_center_screen.dart';
+import '../widgets/sections_view.dart';
 
 /// Panduan untuk Pelanggan atau Mitra (sesuai peran), ditambah artikel dan
 /// pengumuman dari admin.
@@ -18,20 +19,29 @@ class GuideScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.pageBg,
-      body: Column(
-        children: [
-          ScreenHeader(
-            showBack: true,
-            title: _mitra ? 'Panduan Menjadi Mitra' : 'Panduan Memakai Lalang',
-            subtitle: _mitra
-                ? 'Lalang · Tips mengelola lapak'
-                : 'Lalang · Cara menemukan usaha terdekat',
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        top: false, // hero mengisi area status bar
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              LalangHero(
+                height: 0,
+                showBack: true,
+                title: Text(
+                  _mitra ? 'Panduan Menjadi Mitra' : 'Panduan Memakai Lalang',
+                ),
+                subtitle: _mitra
+                    ? 'Lalang · Tips mengelola lapak'
+                    : 'Lalang · Cara menemukan usaha terdekat',
+              ),
+              ElevatedFormCard(
+                padding: const EdgeInsets.all(16),
+                child: InfoLoader(builder: _content),
+              ),
+            ],
           ),
-          Expanded(
-            child: SafeArea(top: false, child: InfoLoader(builder: _content)),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -43,8 +53,8 @@ class GuideScreen extends StatelessWidget {
         if (i.type == 'Pengumuman' || i.type == 'Artikel') i,
     ];
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (var i = 0; i < guide.length; i++)
           _InfoCard(
@@ -52,8 +62,8 @@ class GuideScreen extends StatelessWidget {
             badge: Text(
               '${i + 1}',
               style: const TextStyle(
-                fontWeight: FontWeight.w800,
-                color: AppColors.primary,
+                fontWeight: FontWeight.w700,
+                color: Colors.white,
               ),
             ),
           ),
@@ -77,38 +87,10 @@ class GuideScreen extends StatelessWidget {
                   ? Icons.campaign_outlined
                   : Icons.article_outlined,
               size: 18,
-              color: AppColors.primary,
+              color: Colors.white,
             ),
           ),
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: AppColors.primaryLight,
-            borderRadius: BorderRadius.circular(18),
-          ),
-          child: Row(
-            children: [
-              const Icon(Icons.headset_mic_outlined, color: AppColors.primary),
-              const SizedBox(width: 12),
-              const Expanded(
-                child: Text(
-                  'Masih bingung? Tanya admin.',
-                  style: TextStyle(fontSize: 13.5, color: AppColors.navy),
-                ),
-              ),
-              TextButton(
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const HelpCenterScreen()),
-                ),
-                child: const Text(
-                  'Pusat Bantuan',
-                  style: TextStyle(fontWeight: FontWeight.w700),
-                ),
-              ),
-            ],
-          ),
-        ),
+        const HelpCenterLink('Masih bingung? Tanya admin.'),
       ],
     );
   }
@@ -123,10 +105,10 @@ class _InfoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 14),
-      padding: const EdgeInsets.all(18),
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.fieldFill,
         borderRadius: BorderRadius.circular(22),
         border: Border.all(color: AppColors.border),
       ),
@@ -134,11 +116,11 @@ class _InfoCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 34,
-            height: 34,
+            width: 30,
+            height: 30,
             alignment: Alignment.center,
             decoration: const BoxDecoration(
-              color: AppColors.primaryLight,
+              color: AppColors.primary,
               shape: BoxShape.circle,
             ),
             child: badge,

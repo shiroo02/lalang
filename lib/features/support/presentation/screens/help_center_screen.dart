@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/screen_header.dart';
+import '../../../../core/widgets/elevated_form_card.dart';
+import '../../../../core/widgets/lalang_hero.dart';
 import '../../../admin/data/admin_models.dart' show InfoItem;
 import '../../data/support_content.dart';
 import '../widgets/info_loader.dart';
@@ -61,18 +62,23 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.pageBg,
-      body: Column(
-        children: [
-          const ScreenHeader(
-            showBack: true,
-            title: 'Pusat Bantuan',
-            subtitle: 'Lalang · Jawaban cepat untuk pertanyaanmu',
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        top: false, // hero mengisi area status bar
+        child: SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          child: Column(
+            children: [
+              const LalangHero(
+                height: 0,
+                showBack: true,
+                title: Text('Pusat Bantuan'),
+                subtitle: 'Lalang · Jawaban cepat untuk pertanyaanmu',
+              ),
+              InfoLoader(builder: _content),
+            ],
           ),
-          Expanded(
-            child: SafeArea(top: false, child: InfoLoader(builder: _content)),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -80,121 +86,129 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
   Widget _content(BuildContext context, List<InfoItem> items) {
     final groups = _groups(SupportContent.faqFrom(items));
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+    return Column(
       children: [
-        TextField(
-          controller: _search,
-          textInputAction: TextInputAction.search,
-          style: const TextStyle(fontSize: 15, color: AppColors.navy),
-          decoration: InputDecoration(
-            hintText: 'Cari pertanyaan...',
-            hintStyle: const TextStyle(
-              fontSize: 15,
-              color: AppColors.textSecondary,
-            ),
-            prefixIcon: const Icon(Icons.search, color: AppColors.primary),
-            filled: true,
-            fillColor: Colors.white,
-            contentPadding: const EdgeInsets.symmetric(vertical: 16),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: const BorderSide(color: AppColors.border),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: const BorderSide(color: AppColors.border),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: const BorderSide(
-                color: AppColors.primary,
-                width: 1.5,
+        ElevatedFormCard(
+          padding: const EdgeInsets.all(12),
+          child: TextField(
+            controller: _search,
+            textInputAction: TextInputAction.search,
+            style: const TextStyle(fontSize: 15, color: AppColors.navy),
+            decoration: InputDecoration(
+              hintText: 'Cari pertanyaan...',
+              hintStyle: const TextStyle(
+                fontSize: 15,
+                color: AppColors.textSecondary,
+              ),
+              prefixIcon: const Icon(Icons.search, color: AppColors.primary),
+              filled: true,
+              fillColor: AppColors.fieldFill,
+              contentPadding: const EdgeInsets.symmetric(vertical: 16),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: const BorderSide(color: AppColors.border),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: const BorderSide(color: AppColors.border),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: const BorderSide(
+                  color: AppColors.primary,
+                  width: 1.5,
+                ),
               ),
             ),
           ),
         ),
-        const SizedBox(height: 20),
-        if (groups.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 24),
-            child: Center(
-              child: Text(
-                'Tidak ada pertanyaan yang cocok.\n'
-                'Coba kata lain atau hubungi admin di bawah.',
-                textAlign: TextAlign.center,
-                style: TextStyle(height: 1.5, color: AppColors.textSecondary),
-              ),
-            ),
-          ),
-        for (final g in groups) ...[
-          Text(
-            g.title,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
-              color: AppColors.navy,
-            ),
-          ),
-          const SizedBox(height: 10),
-          Container(
-            clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppColors.border),
-            ),
-            child: Theme(
-              data: Theme.of(
-                context,
-              ).copyWith(dividerColor: Colors.transparent),
-              child: Column(
-                children: [
-                  for (var i = 0; i < g.items.length; i++) ...[
-                    ExpansionTile(
-                      key: PageStorageKey('${g.title}-${g.items[i].question}'),
-                      shape: const Border(),
-                      collapsedShape: const Border(),
-                      iconColor: AppColors.primary,
-                      collapsedIconColor: AppColors.textSecondary,
-                      tilePadding: const EdgeInsets.symmetric(
-                        horizontal: 18,
-                        vertical: 2,
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (groups.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 24),
+                  child: Center(
+                    child: Text(
+                      'Tidak ada pertanyaan yang cocok.\n'
+                      'Coba kata lain atau hubungi admin di bawah.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        height: 1.5,
+                        color: AppColors.textSecondary,
                       ),
-                      childrenPadding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
-                      expandedCrossAxisAlignment: CrossAxisAlignment.start,
-                      title: Text(
-                        g.items[i].question,
-                        style: const TextStyle(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.navy,
+                    ),
+                  ),
+                ),
+              for (final g in groups) ...[
+                Text(
+                  g.title,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.navy,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                for (final item in g.items)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Material(
+                      color: Colors.white,
+                      clipBehavior: Clip.antiAlias,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(24),
+                        side: const BorderSide(color: AppColors.border),
+                      ),
+                      child: ExpansionTile(
+                        key: PageStorageKey('${g.title}-${item.question}'),
+                        shape: const Border(),
+                        collapsedShape: const Border(),
+                        iconColor: AppColors.primary,
+                        collapsedIconColor: AppColors.textSecondary,
+                        tilePadding: const EdgeInsets.symmetric(
+                          horizontal: 18,
+                          vertical: 2,
                         ),
-                      ),
-                      children: [
-                        Text(
-                          g.items[i].answer,
+                        childrenPadding: const EdgeInsets.fromLTRB(
+                          18,
+                          0,
+                          18,
+                          16,
+                        ),
+                        expandedCrossAxisAlignment: CrossAxisAlignment.start,
+                        title: Text(
+                          item.question,
                           style: const TextStyle(
-                            fontSize: 14,
-                            height: 1.55,
-                            color: AppColors.textSecondary,
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.navy,
                           ),
                         ),
-                      ],
+                        children: [
+                          Text(
+                            item.answer,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              height: 1.55,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    if (i < g.items.length - 1)
-                      const Divider(height: 1, color: AppColors.border),
-                  ],
-                ],
+                  ),
+                const SizedBox(height: 12),
+              ],
+              _ContactCard(
+                onCopyWhatsApp: () =>
+                    _copy('Nomor WhatsApp', '+${SupportContent.adminWhatsApp}'),
+                onCopyEmail: () => _copy('Email', SupportContent.adminEmail),
               ),
-            ),
+            ],
           ),
-          const SizedBox(height: 22),
-        ],
-        _ContactCard(
-          onCopyWhatsApp: () =>
-              _copy('Nomor WhatsApp', '+${SupportContent.adminWhatsApp}'),
-          onCopyEmail: () => _copy('Email', SupportContent.adminEmail),
         ),
       ],
     );
@@ -214,6 +228,7 @@ class _ContactCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.primaryLight,
         borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

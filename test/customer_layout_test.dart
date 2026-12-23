@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../lib/features/customer/models/home_category.dart';
@@ -57,42 +57,10 @@ void main() {
     'Rute': (() => RouteScreen(umkm: lapaks[2]), 'Kembali ke hasil scan'),
   };
 
-  // Galat overflow otomatis menggagalkan tes.
   for (final MapEntry(key: name, value: (build, text)) in screens.entries) {
     testWidgets('$name memuat data dan muat di HP kecil dengan teks besar',
         (tester) async {
-      tester.view.physicalSize = const Size(320, 568);
-      tester.view.devicePixelRatio = 1;
-      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
-      addTearDown(tester.view.reset);
-      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-
-      await tester.pumpWidget(MaterialApp(
-        theme: ThemeData(fontFamily: 'Roboto'),
-        home: build(),
-      ));
-      for (var i = 0; i < 5; i++) {
-        // Jawaban server tiruan diurai di isolate, jadi butuh waktu nyata.
-        await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 20)));
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      final list = find.byWidgetPredicate((w) =>
-          w is Scrollable && w.axisDirection == AxisDirection.down);
-      final target = find.textContaining(text).hitTestable();
-      var found = false;
-      // Gulir sampai bawah agar seluruh isi ikut ditata.
-      for (var i = 0; i < 20; i++) {
-        found = found || target.evaluate().isNotEmpty;
-        if (list.evaluate().isEmpty) break;
-        await tester.drag(list.first, const Offset(0, -150),
-            warnIfMissed: false);
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      expect(found, isTrue, reason: '"$text" tidak tampil');
-
-      await tester.pumpWidget(const SizedBox());
-      await tester.pump(const Duration(minutes: 1));
+      await expectFitsSmallPhone(tester, build(), text);
     });
   }
 }

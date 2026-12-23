@@ -1,8 +1,8 @@
 # Desain "Mood A"
 
-Status: tahap A (layar auth) dan B1 (navigasi, Beranda, Jelajahi, Detail Lapak, Scan, Pencarian, Kategori, Rute)
-selesai. Sisa layar pelanggan, lalu mitra dan admin, menyusul; tombol, isian, dan peta di sana sudah ikut berubah
-karena komponennya dipakai bersama.
+Status: tahap A (layar auth), B1, dan B2 selesai. **Peran pelanggan selesai**, termasuk layar bersama (profil, kata
+sandi, bantuan, panduan, privasi, ketentuan, detail kabar, pilih titik di peta). Mitra dan admin menyusul; komponen
+yang dipakai bersama (tombol, isian, peta, dialog, snackbar, menu akun) di sana sudah ikut berubah.
 
 ## Warna (`core/theme/app_colors.dart`)
 
@@ -19,16 +19,25 @@ karena komponennya dipakai bersama.
 
 Font: Inter (dari tema). Radius: kartu dan sheet 28, isian 16, tombol pil.
 
+Gaya snackbar (navy, melayang) dan bentuk dialog diatur sekali di `core/theme/app_theme.dart`; pemanggil cukup
+`SnackBar(content: Text(...))`.
+
 ## Komponen (`core/widgets/`)
 
 | Komponen | Cara pakai |
 |---|---|
 | `LalangHero` | Paling atas, di luar `SafeArea` atas. `title` (widget, otomatis putih tebal), `subtitle`, `height` (minimum), `showBack`, `showMap` (peta hias dan chip lokasi), `leading`/`trailing` (pengganti tombol kembali/logo). Tanpa kartu di bawahnya pakai `height: 0`. |
-| `ElevatedFormCard` | Tepat setelah hero dalam satu `Column`; naik menimpa hero 24 px. |
-| `PrimaryButton` | Satu aksi utama per layar. `trailingIcon` tampil dalam lingkaran putih, `isLoading` untuk memuat. |
+| `HeroChip` | Chip transparan di atas hero, mis. jumlah lapak (`trailing`). |
+| `ElevatedFormCard` | Tepat setelah hero dalam satu `Column`; naik menimpa hero 24 px. `padding` 16 bila isinya kartu lagi. |
+| `PrimaryButton` | Satu aksi utama per layar. `trailingIcon` tampil dalam lingkaran putih, `isLoading` untuk memuat, `danger` merah untuk keluar/melaporkan/menghapus. |
 | `SecondaryButton` | Tombol pil bergaris tepi, pendamping tombol utama. |
 | `AppTextField` | Isian dengan label di atas dan `prefixIcon` biru. |
-| `AppSheet` | Isi bottom sheet (pegangan, judul, X). Buka dengan `AppSheet.show(context, const SheetKu())`. |
+| `AppSheet` | Isi bottom sheet (pegangan, judul, X). Buka dengan `AppSheet.show(context, const SheetKu())`. Tanpa `title` hanya pegangan (untuk `EmptyState`). |
+| `OptionCard` | Pilihan radio di dalam sheet. |
+| `EmptyState` | Keadaan kosong, terkunci, atau lokasi mati: ikon, judul, penjelasan, `actions`. |
+| `showConfirmDialog` | Dialog konfirmasi; `danger: true` untuk tindakan yang merugikan. |
+| `InfoBanner` | Kotak info biru, `title` opsional. |
+| `InitialsAvatar`, `ProfileSummary`, `MenuListCard` | Avatar inisial, ringkasan akun, dan daftar menu layar Akun. |
 | `LalangBrand` | Logo di kotak putih + nama putih, hanya di atas latar biru. |
 | `CircleIconButton` | Tombol ikon bulat di atas hero, foto, atau peta. `CircleIconButton.back(context)` untuk kembali; `flat: true` di latar putih. |
 | `AppBottomNav` | Navigasi bawah, tab aktif berupa pil biru. |
@@ -38,7 +47,7 @@ Khusus pelanggan (`features/customer/presentation/widgets/`):
 | Komponen | Cara pakai |
 |---|---|
 | `MapSheetView` | Peta + panel putih yang bisa ditarik. Isi `UmkmMap.bottomInset` dengan `MapSheetView.overlap` agar atribusi peta tidak tertutup. |
-| `UmkmCard.row` / `.vertical` / `.highlighted` | Kartu usaha; `highlighted` punya tombol detail dan rute. |
+| `UmkmCard.row` / `.vertical` / `.highlighted` / `.saved` | Kartu usaha; `highlighted` punya tombol detail dan rute, `saved` tombol hati dan rute. |
 | `OpenStatusChip` | Chip "Buka"/"Tutup". |
 | `SearchPill` | Kolom cari palsu yang membuka halaman pencarian. |
 
@@ -63,6 +72,7 @@ Peta hias (`LalangHero(showMap: true)`) bergerak terus; matikan dengan `animate:
 `disableAnimations` (contoh: `test/auth_flow_test.dart`) agar `pumpAndSettle` bisa selesai.
 
 Bagian yang naik menimpa hero harus satu `Column` dengan heronya; sebagai anak `ListView` tepi atasnya tidak bisa
-diketuk. Tes layar pelanggan memakai server tiruan di `test/customer_fixture.dart`.
+diketuk. Tes layar pelanggan memakai server tiruan di `test/customer_fixture.dart`; layar baru cukup
+ditambahkan ke daftar di `test/customer_layout_test.dart` atau `test/customer_account_layout_test.dart`.
 
 "Daftar" selalu lewat `showRegisterRoleSheet(context)`; dari layar Masuk pakai `replace: true`.

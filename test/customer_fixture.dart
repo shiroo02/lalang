@@ -1,19 +1,26 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../lib/core/backend/remote_profile.dart';
 import '../lib/core/lbs/location_service.dart';
+import '../lib/core/session/profile_store.dart';
+import '../lib/core/session/session_store.dart';
 import '../lib/features/customer/data/category_store.dart';
+import '../lib/features/customer/data/favorites_store.dart';
+import '../lib/features/customer/data/notifications_store.dart';
 import '../lib/features/customer/data/umkm_repository.dart';
 import '../lib/features/customer/models/scan_params.dart';
 import '../lib/features/customer/models/umkm.dart';
 
 /// Server tiruan berisi beberapa lapak, untuk tes layar pelanggan.
+const _email = 'adit.pratama@contoh.id';
 const _lat = -2.8528, _lon = 118.8032;
 
 const _categories = [
@@ -74,11 +81,12 @@ http.Response _reply(http.Request request) {
   } else if (path.endsWith('/nearby_lapak')) {
     body = _lapaks;
   } else if (path.endsWith('/lapak')) {
-    final id = request.url.queryParameters['id'];
-    body = [for (final l in _lapaks) if (id == 'eq.${l['id']}') l];
+    // `id=eq.l1` atau `id=in.(l1,l3)`
+    final id = request.url.queryParameters['id'] ?? '';
+    body = [for (final l in _lapaks) if (id.contains(l['id'] as String)) l];
   } else if (path.endsWith('/lapak_ratings')) {
     body = [
-      {'avg_rating': 4.8, 'review_count': 24},
+      {'lapak_id': 'l3', 'avg_rating': 4.8, 'review_count': 24},
     ];
   } else if (path.endsWith('/reviews')) {
     body = [
@@ -104,6 +112,43 @@ http.Response _reply(http.Request request) {
         'lapak': {'name': 'Kopi & Kue Pesisir'},
         'photos': <Object>[],
       },
+    ];
+  } else if (path.endsWith('/token')) {
+    body = {
+      'access_token': 'token-tes',
+      'token_type': 'bearer',
+      'refresh_token': 'token-tes',
+      'user': {
+        'id': 'u1',
+        'aud': 'authenticated',
+        'email': _email,
+        'app_metadata': <String, Object>{},
+        'user_metadata': <String, Object>{},
+        'created_at': '2026-01-01T00:00:00Z',
+      },
+    };
+  } else if (path.endsWith('/favorites')) {
+    body = [
+      {'lapak_id': 'l1'},
+      {'lapak_id': 'l3'},
+    ];
+  } else if (path.endsWith('/notifications')) {
+    body = [
+      for (final (i, read) in [false, true].indexed)
+        {
+          'id': 'n$i',
+          'title': 'Kabar dari Kopi & Kue Pesisir',
+          'body': 'Promo kopi susu gula aren dan kue tradisional hangat '
+              'tersedia hingga pukul 18.00!',
+          'lapak_id': 'l3',
+          'news_id': 'n1',
+          'read': read,
+          'created_at': DateTime.now()
+              .toUtc()
+              .subtract(Duration(days: i * 2))
+              .toIso8601String(),
+          'news': null,
+        },
     ];
   }
   return http.Response.bytes(
@@ -179,4 +224,82 @@ Future<(List<Umkm>, ScanParams)> startFakeServer() async {
       userLon: _lon,
     ),
   );
+}
+
+/// Masuk sebagai pelanggan "u1" (setelah [startFakeServer]).
+Future<void> signInFakeCustomer() async {
+  await Supabase.instance.client.auth
+      .signInWithPassword(email: _email, password: 'kata-sandi-tes');
+  ProfileStore.instance.applyRemote(const RemoteProfile(
+    id: 'u1',
+    role: 'customer',
+    status: 'active',
+    fullName: 'Adit Pratama',
+    email: _email,
+  ));
+  SessionStore.instance.signIn();
+  await FavoritesStore.instance.load();
+  await NotificationsStore.instance.load();
+}
+
+/// Membuka sheet atau dialog begitu tampil.
+class OpenOnStart extends StatefulWidget {
+  const OpenOnStart(this.open, {super.key});
+
+  final void Function(BuildContext context) open;
+
+  @override
+  State<OpenOnStart> createState() => _OpenOnStartState();
+}
+
+class _OpenOnStartState extends State<OpenOnStart> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => widget.open(context));
+  }
+
+  @override
+  Widget build(BuildContext context) => const Scaffold();
+}
+
+/// Menampilkan [screen] di HP kecil dengan teks besar, menggulir sampai bawah,
+/// dan memastikan [text] tampil. Galat overflow otomatis menggagalkan tes.
+Future<void> expectFitsSmallPhone(
+  WidgetTester tester,
+  Widget screen,
+  String text,
+) async {
+  tester.view.physicalSize = const Size(320, 568);
+  tester.view.devicePixelRatio = 1;
+  tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+  addTearDown(tester.view.reset);
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+  await tester.pumpWidget(MaterialApp(
+    theme: ThemeData(fontFamily: 'Roboto'),
+    home: screen,
+  ));
+  for (var i = 0; i < 5; i++) {
+    // Jawaban server tiruan diurai di isolate, jadi butuh waktu nyata.
+    await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)));
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+  final list = find.byWidgetPredicate((w) =>
+      w is Scrollable && w.axisDirection == AxisDirection.down);
+  final target = find.textContaining(text).hitTestable();
+  var found = false;
+  // Gulir sampai bawah agar seluruh isi ikut ditata.
+  for (var i = 0; i < 20; i++) {
+    found = found || target.evaluate().isNotEmpty;
+    if (list.evaluate().isEmpty) break;
+    await tester.drag(list.first, const Offset(0, -300),
+        warnIfMissed: false);
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+  expect(found, isTrue, reason: '"$text" tidak tampil');
+
+  await tester.pumpWidget(const SizedBox());
+  await tester.pump(const Duration(minutes: 1));
 }

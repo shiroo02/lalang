@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/screen_header.dart';
+import '../../../../core/widgets/elevated_form_card.dart';
+import '../../../../core/widgets/lalang_hero.dart';
 import '../../../admin/data/admin_format.dart';
 import '../../../admin/data/admin_models.dart' show InfoItem;
 import '../../data/support_content.dart';
@@ -15,18 +15,22 @@ class PrivacyPolicyScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.pageBg,
-      body: Column(
-        children: [
-          const ScreenHeader(
-            showBack: true,
-            title: 'Kebijakan Privasi',
-            subtitle: 'Lalang · Cara kami menjaga datamu',
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        top: false, // hero mengisi area status bar
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              const LalangHero(
+                height: 0,
+                showBack: true,
+                title: Text('Kebijakan Privasi'),
+                subtitle: 'Lalang · Cara kami menjaga datamu',
+              ),
+              ElevatedFormCard(child: InfoLoader(builder: _content)),
+            ],
           ),
-          Expanded(
-            child: SafeArea(top: false, child: InfoLoader(builder: _content)),
-          ),
-        ],
+        ),
       ),
     );
   }

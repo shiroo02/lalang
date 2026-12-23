@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/screen_header.dart';
+import '../../../../core/widgets/elevated_form_card.dart';
+import '../../../../core/widgets/lalang_hero.dart';
 import '../../data/support_content.dart';
 import '../widgets/sections_view.dart';
 
@@ -12,24 +12,27 @@ class TermsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Scaffold(
-      backgroundColor: AppColors.pageBg,
-      body: Column(
-        children: [
-          ScreenHeader(
-            showBack: true,
-            title: 'Ketentuan Layanan',
-            subtitle: 'Lalang · Aturan memakai aplikasi',
-          ),
-          Expanded(
-            child: SafeArea(
-              top: false,
-              child: SectionsView(
-                updated: SupportContent.termsUpdated,
-                sections: SupportContent.terms,
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        top: false, // hero mengisi area status bar
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              LalangHero(
+                height: 0,
+                showBack: true,
+                title: Text('Ketentuan Layanan'),
+                subtitle: 'Lalang · Aturan memakai aplikasi',
               ),
-            ),
+              ElevatedFormCard(
+                child: SectionsView(
+                  updated: SupportContent.termsUpdated,
+                  sections: SupportContent.terms,
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
