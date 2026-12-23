@@ -231,12 +231,12 @@ class _MemoryStorage extends GotrueAsyncStorage {
 }
 
 /// Huruf bawaan tes selebar kotak; Roboto membuat ukuran teks realistis.
+/// Berkasnya disimpan di repo: nama di cache Flutter SDK berbeda huruf
+/// besar/kecilnya antara Windows dan Linux.
 Future<void> loadRoboto() async {
-  final dir = '${Platform.environment['FLUTTER_ROOT']}'
-      '/bin/cache/artifacts/material_fonts';
   final loader = FontLoader('Roboto');
   for (final weight in ['regular', 'medium', 'bold', 'black']) {
-    final bytes = File('$dir/roboto-$weight.ttf').readAsBytesSync();
+    final bytes = File('test/fonts/roboto-$weight.ttf').readAsBytesSync();
     loader.addFont(Future.value(ByteData.sublistView(bytes)));
   }
   await loader.load();
