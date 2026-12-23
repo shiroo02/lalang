@@ -149,6 +149,7 @@ class LapakActions {
       message: '${lapak.name} akan dihapus dan tidak bisa dikembalikan. '
           'Lanjutkan?',
       confirmLabel: 'Ya, Hapus Lapak',
+      danger: true,
     );
     if (!confirmed || !context.mounted) return;
 

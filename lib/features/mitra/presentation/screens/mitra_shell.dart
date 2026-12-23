@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../widgets/mitra_bottom_nav.dart';
+import '../../../../core/widgets/app_bottom_nav.dart';
 import 'mitra_account_screen.dart';
 import 'mitra_dashboard_screen.dart';
 import 'mitra_home_screen.dart';
@@ -34,7 +34,16 @@ class _MitraShellState extends State<MitraShell> {
           const MitraAccountScreen(),
         ],
       ),
-      bottomNavigationBar: MitraBottomNav(currentIndex: _index, onTap: _go),
+      bottomNavigationBar: AppBottomNav(
+        currentIndex: _index,
+        onTap: _go,
+        items: const [
+          AppNavItem(icon: Icons.home_outlined, label: 'Home'),
+          AppNavItem(icon: Icons.storefront_outlined, label: 'Lapak Saya'),
+          AppNavItem(icon: Icons.bar_chart, label: 'Statistik'),
+          AppNavItem(icon: Icons.person_outline, label: 'Akun'),
+        ],
+      ),
     );
   }
 }

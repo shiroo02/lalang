@@ -1,9 +1,8 @@
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_switch.dart';
+import '../../../../core/widgets/photo_thumb.dart';
 import '../../../../core/widgets/status_chip.dart';
 import '../../models/lapak.dart';
 
@@ -35,26 +34,25 @@ class LapakCard extends StatelessWidget {
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
 
-
   Widget _statusChip() {
     switch (lapak.status) {
       case LapakStatus.approved:
-        return const StatusChip(
-          label: 'Disetujui',
+        return StatusChip(
+          label: lapak.status.label,
           icon: Icons.check_circle_outline,
           background: AppColors.successLight,
           foreground: AppColors.success,
         );
       case LapakStatus.rejected:
-        return const StatusChip(
-          label: 'Ditolak',
+        return StatusChip(
+          label: lapak.status.label,
           icon: Icons.error_outline,
           background: AppColors.errorLight,
           foreground: AppColors.error,
         );
       case LapakStatus.pending:
-        return const StatusChip(
-          label: 'Menunggu verifikasi',
+        return StatusChip(
+          label: lapak.status.label,
           icon: Icons.schedule,
           background: AppColors.warningLight,
           foreground: AppColors.warning,
@@ -70,30 +68,27 @@ class LapakCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(28),
         border: Border.all(color: AppColors.border),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.navy.withValues(alpha: 0.04),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
       ),
       child: Column(
         children: [
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _Photo(
-                bytes: lapak.photos.isNotEmpty ? lapak.photos.first : null,
+              PhotoThumb(
+                bytes: lapak.photos.firstOrNull,
                 url: lapak.coverUrl,
+                size: 72,
+                radius: 20,
               ),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    _statusChip(),
+                    const SizedBox(height: 8),
                     Text(
                       lapak.name,
                       maxLines: 2,
@@ -112,8 +107,6 @@ class LapakCard extends StatelessWidget {
                         color: AppColors.textSecondary,
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    _statusChip(),
                   ],
                 ),
               ),
@@ -121,6 +114,7 @@ class LapakCard extends StatelessWidget {
                 padding: EdgeInsets.zero,
                 iconSize: 22,
                 icon: const Icon(Icons.more_vert, color: AppColors.textSecondary),
+                tooltip: 'Menu lapak',
                 onSelected: (action) {
                   switch (action) {
                     case _LapakAction.edit:
@@ -232,12 +226,12 @@ class LapakCard extends StatelessWidget {
                               ? Icons.local_shipping_outlined
                               : Icons.location_on_outlined,
                           size: 18,
-                          color: AppColors.textSecondary,
+                          color: AppColors.primary,
                         ),
                         const SizedBox(width: 8),
                         Flexible(
                           child: Text(
-                            isRoaming ? 'Mode keliling' : 'Lokasi tetap',
+                            lapak.type.label,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               fontSize: 14,
@@ -270,59 +264,14 @@ class LapakCard extends StatelessWidget {
           ),
           Row(
             children: [
-              _Stat(icon: Icons.visibility, text: '${lapak.views} Dilihat'),
+              _Stat(icon: Icons.visibility_outlined, text: '${lapak.views} Dilihat'),
               _Stat(icon: Icons.alt_route, text: '${lapak.routeClicks} Klik Rute'),
               // Material tidak punya ikon WhatsApp; ganti dengan SVG/PNG resmi.
-              _Stat(icon: Icons.chat, text: '${lapak.waClicks} Klik WA'),
+              _Stat(icon: Icons.chat_outlined, text: '${lapak.waClicks} Klik WA'),
             ],
           ),
         ],
       ),
-    );
-  }
-}
-
-class _Photo extends StatelessWidget {
-  const _Photo({this.bytes, this.url});
-
-  final Uint8List? bytes;
-  final String? url;
-
-  @override
-  Widget build(BuildContext context) {
-    Widget placeholder() => Container(
-          color: AppColors.primaryLight,
-          alignment: Alignment.center,
-          child: const Icon(
-            Icons.storefront_outlined,
-            color: AppColors.primary,
-            size: 32,
-          ),
-        );
-
-    final Widget image;
-    if (bytes != null) {
-      image = Image.memory(
-        bytes!,
-        fit: BoxFit.cover,
-        gaplessPlayback: true,
-        errorBuilder: (_, __, ___) => placeholder(),
-      );
-    } else if (url != null) {
-      image = Image.network(
-        url!,
-        fit: BoxFit.cover,
-        loadingBuilder: (context, child, progress) =>
-            progress == null ? child : placeholder(),
-        errorBuilder: (_, __, ___) => placeholder(),
-      );
-    } else {
-      image = placeholder();
-    }
-
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(18),
-      child: SizedBox(width: 80, height: 80, child: image),
     );
   }
 }

@@ -3,9 +3,24 @@ import 'dart:typed_data';
 import '../../../core/backend/storage_urls.dart';
 import 'day_schedule.dart';
 
-enum LapakStatus { approved, pending, rejected }
+enum LapakStatus {
+  approved('Disetujui'),
+  pending('Menunggu verifikasi'),
+  rejected('Ditolak');
 
-enum LapakType { fixed, roaming }
+  const LapakStatus(this.label);
+
+  final String label;
+}
+
+enum LapakType {
+  fixed('Lokasi tetap'),
+  roaming('Mode keliling');
+
+  const LapakType(this.label);
+
+  final String label;
+}
 
 class Lapak {
   const Lapak({
