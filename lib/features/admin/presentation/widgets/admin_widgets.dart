@@ -323,6 +323,32 @@ class SelectableTile extends StatelessWidget {
   }
 }
 
+/// Peringatan di bawah setiap kolom catatan admin: catatan terlihat oleh
+/// mitra/pengguna, tersimpan di riwayat, dan bisa ikut diekspor.
+class NotePrivacyHint extends StatelessWidget {
+  const NotePrivacyHint({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.only(top: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.privacy_tip_outlined, size: 16, color: AppColors.warning),
+          SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              'Jangan menulis nomor telepon atau data pribadi.',
+              style: TextStyle(fontSize: 12.5, color: AppColors.warning),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 enum AdminTone { info, warning, danger }
 
 /// Kotak informasi berwarna (biru / kuning / merah muda).

@@ -103,6 +103,38 @@ void main() {
       expect(find(all, 'Pengguna').note, contains('DATA PRIBADI'));
     });
 
+    test('nomor telepon di teks catatan disamarkan', () {
+      const mask = '[nomor disamarkan]';
+      for (final n in [
+        '081234567890',
+        '0812-3456-7890',
+        '0812 3456 789',
+        '+62 812 3456 7890',
+        '6281234567890',
+        '+62(812)34567890',
+        '81234567890',
+        '0426-21234',
+        '(0426) 212345',
+      ]) {
+        expect(AdminExportBuilder.maskPhones('WA $n ya'), 'WA $mask ya',
+            reason: n);
+      }
+      // Bukan nomor telepon: jangan dirusak.
+      for (final s in [
+        'LP-0001 ditolak 2026-12-23, 09.45',
+        'Buka 08.00-20.00',
+        'Rp 850.000.000',
+        'RP-071: konten disembunyikan.',
+        'Pasal 27 ayat 3',
+      ]) {
+        expect(AdminExportBuilder.maskPhones(s), s);
+      }
+      final cells =
+          [for (final t in all) for (final r in t.rows) ...r].join('|');
+      expect(cells, isNot(contains('9999')));
+      expect(mask.allMatches(cells).length, 3);
+    });
+
     test('setiap baris selebar judul kolomnya', () {
       for (final t in all) {
         for (final r in t.rows) {

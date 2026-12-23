@@ -34,6 +34,20 @@ class AdminExportBuilder {
     return tables;
   }
 
+  // Nomor HP (+62/62/0 lalu 8..., boleh berpemisah), HP tanpa awalan, dan
+  // telepon rumah (kode area 0xxx lalu nomor).
+  static final RegExp _phone = RegExp(
+    r'(?<!\d)(?:'
+    r'(?:\+?62|0)[\s.()-]*8(?:[\s.()-]*\d){7,11}'
+    r'|8\d{8,11}'
+    r'|\(?0\d{2,3}\)?[\s.-]*\d{5,8}'
+    r')(?!\d)',
+  );
+
+  /// Menyamarkan nomor telepon yang terlanjur ditulis admin di teks bebas.
+  static String maskPhones(String text) =>
+      text.replaceAll(_phone, '[nomor disamarkan]');
+
   static String submissionStatusLabel(SubmissionStatus s) => switch (s) {
         SubmissionStatus.pending => 'Menunggu',
         SubmissionStatus.approved => 'Disetujui',
@@ -201,7 +215,7 @@ class AdminExportBuilder {
             AdminFormat.long(x.submittedAt),
             submissionStatusLabel(x.status),
             x.decidedAt == null ? '' : AdminFormat.long(x.decidedAt!),
-            x.note ?? '',
+            maskPhones(x.note ?? ''),
           ],
       ],
     );
@@ -231,7 +245,7 @@ class AdminExportBuilder {
             u.kindLabel,
             u.restricted ? 'Dibatasi' : 'Aktif',
             u.kind == AccountKind.mitra ? s.lapaksOf(u).length : 0,
-            u.restrictionReason ?? '',
+            maskPhones(u.restrictionReason ?? ''),
           ],
       ],
     );
@@ -260,7 +274,7 @@ class AdminExportBuilder {
             r.reasonTitle,
             AdminFormat.long(r.reportedAt),
             reportStatusLabel(r.status),
-            r.decisionNote ?? '',
+            maskPhones(r.decisionNote ?? ''),
           ],
       ],
     );
@@ -297,7 +311,7 @@ class AdminExportBuilder {
       headers: const ['Waktu', 'Aktivitas'],
       flex: const [3, 8],
       rows: [
-        for (final a in s.activity) [AdminFormat.long(a.time), a.text],
+        for (final a in s.activity) [AdminFormat.long(a.time), maskPhones(a.text)],
       ],
     );
   }

@@ -357,6 +357,7 @@ class _ReportDetail extends StatelessWidget {
             minLines: 3,
             maxLines: 5,
           ),
+          const NotePrivacyHint(),
           const SizedBox(height: 8),
           Text(
             'Alasan wajib jika konten disembunyikan.',

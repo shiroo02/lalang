@@ -525,6 +525,7 @@ class _AccountDetail extends StatelessWidget {
                   fillColor: Colors.white,
                   borderColor: AppColors.border,
                 ),
+                const NotePrivacyHint(),
                 if (reasonError) ...[
                   const SizedBox(height: 6),
                   const Text(

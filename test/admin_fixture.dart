@@ -18,7 +18,7 @@ AdminStore fixtureStore() {
         address: 'Jalan Rahasia No. 1',
         submittedAt: t,
         status: status,
-        note: status == SubmissionStatus.rejected ? 'Foto buram' : null,
+        note: status == SubmissionStatus.rejected ? 'Hubungi 0812-9999-8888' : null,
         decidedAt: status == SubmissionStatus.pending ? null : t,
       );
 
@@ -56,7 +56,7 @@ AdminStore fixtureStore() {
         email: 'fajar@contoh.id',
         kind: AccountKind.customer,
         restricted: true,
-        restrictionReason: 'spam',
+        restrictionReason: 'spam dari +62 812 9999 8888',
       ),
     ],
     infos: const [
@@ -72,7 +72,7 @@ AdminStore fixtureStore() {
       CategoryItem(id: 'c1', name: 'Servis Elektronik', group: 'Jasa'),
       CategoryItem(id: 'c2', name: 'Kopi', group: 'UMKM', active: false),
     ],
-    activity: [ActivityEntry(t, 'Lapak disetujui.')],
+    activity: [ActivityEntry(t, 'Akun dihapus. Alasan: 081299998888')],
     stats: const {
       'customers': 1200,
       'mitra': 34,
