@@ -6,17 +6,17 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/config/map_config.dart';
 
 /// Pratinjau peta (tidak bisa digeser) dengan pin di titik terpilih.
-/// Diketuk → membuka layar pilih titik.
+/// Diketuk → membuka layar pilih titik; tanpa [onTap] hanya untuk dilihat.
 class LocationPreviewMap extends StatelessWidget {
   const LocationPreviewMap({
     super.key,
     required this.point,
-    required this.onTap,
+    this.onTap,
     this.height = 220,
   });
 
   final LatLng point;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final double height;
 
   @override
@@ -33,8 +33,9 @@ class LocationPreviewMap extends StatelessWidget {
               options: MapOptions(
                 initialCenter: point,
                 initialZoom: 16,
-                interactionOptions:
-                    const InteractionOptions(flags: InteractiveFlag.none),
+                interactionOptions: const InteractionOptions(
+                  flags: InteractiveFlag.none,
+                ),
               ),
               children: [
                 MapConfig.tileLayer(),
@@ -69,45 +70,53 @@ class LocationPreviewMap extends StatelessWidget {
               ],
             ),
             // Lapisan penangkap ketukan
-            Positioned.fill(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: onTap,
-              ),
-            ),
-            Positioned(
-              right: 12,
-              bottom: 12,
-              child: Material(
-                color: Colors.white,
-                elevation: 2,
-                shadowColor: Colors.black26,
-                borderRadius: BorderRadius.circular(20),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(20),
+            if (onTap != null)
+              Positioned.fill(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
                   onTap: onTap,
-                  child: const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.edit_location_alt_outlined,
-                            size: 18, color: AppColors.primary),
-                        SizedBox(width: 6),
-                        Text(
-                          'Ubah titik',
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
+                ),
+              ),
+            if (onTap != null)
+              Positioned(
+                right: 12,
+                bottom: 12,
+                child: Material(
+                  color: Colors.white,
+                  elevation: 2,
+                  shadowColor: Colors.black26,
+                  borderRadius: BorderRadius.circular(20),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(20),
+                    onTap: onTap,
+                    child: const Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 9,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.edit_location_alt_outlined,
+                            size: 18,
                             color: AppColors.primary,
                           ),
-                        ),
-                      ],
+                          SizedBox(width: 6),
+                          Text(
+                            'Ubah titik',
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
           ],
         ),
       ),

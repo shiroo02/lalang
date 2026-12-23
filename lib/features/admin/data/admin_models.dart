@@ -1,3 +1,5 @@
+import 'package:latlong2/latlong.dart';
+
 import '../../news/models/lapak_news.dart';
 
 enum SubmissionStatus { pending, approved, rejected }
@@ -16,6 +18,7 @@ class LapakSubmission {
     required this.whatsapp,
     required this.address,
     required this.submittedAt,
+    this.point,
     this.photoPaths = const [],
     this.status = SubmissionStatus.pending,
     this.isOpen = false,
@@ -41,6 +44,7 @@ class LapakSubmission {
       address: '${address.isEmpty ? 'Tanpa alamat' : address} '
           '(${r['lat']}, ${r['lon']})',
       submittedAt: DateTime.parse(r['created_at'] as String).toLocal(),
+      point: LatLng((r['lat'] as num).toDouble(), (r['lon'] as num).toDouble()),
       photoPaths: LapakNews.pathsFrom(r['photos']),
       status: SubmissionStatus.values.byName(r['status'] as String),
       isOpen: r['is_open'] as bool,
@@ -61,6 +65,7 @@ class LapakSubmission {
   final String whatsapp;
   final String address;
   final DateTime submittedAt;
+  final LatLng? point;
   final List<String> photoPaths;
   final SubmissionStatus status;
   final bool isOpen;
