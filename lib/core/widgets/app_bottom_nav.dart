@@ -9,7 +9,7 @@ class AppNavItem {
   final String label;
 }
 
-/// Bottom navigation generik (dipakai role Pelanggan).
+/// Navigasi bawah (dipakai peran Pelanggan). Tab aktif berupa pil biru.
 class AppBottomNav extends StatelessWidget {
   const AppBottomNav({
     super.key,
@@ -24,38 +24,59 @@ class AppBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: AppColors.border)),
-      ),
-      child: NavigationBar(
-        selectedIndex: currentIndex,
-        onDestinationSelected: onTap,
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        height: 72,
-        indicatorColor: AppColors.primaryLight,
-        labelTextStyle: WidgetStateProperty.resolveWith(
-          (states) => TextStyle(
-            fontSize: 12,
-            fontWeight: states.contains(WidgetState.selected)
-                ? FontWeight.w700
-                : FontWeight.w500,
-            color: states.contains(WidgetState.selected)
-                ? AppColors.primary
-                : AppColors.textSecondary,
+    return Material(
+      color: Colors.white,
+      shape: const Border(top: BorderSide(color: AppColors.border)),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: Row(
+            children: [
+              for (final (i, item) in items.indexed)
+                Expanded(child: _tab(item, i)),
+            ],
           ),
         ),
-        destinations: [
-          for (final item in items)
-            NavigationDestination(
-              icon: Icon(item.icon, color: AppColors.textSecondary),
-              selectedIcon: Icon(item.icon, color: AppColors.primary),
-              label: item.label,
+      ),
+    );
+  }
+
+  Widget _tab(AppNavItem item, int index) {
+    final selected = index == currentIndex;
+    final color = selected ? Colors.white : AppColors.textSecondary;
+
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: selected ? AppColors.primary : Colors.transparent,
+        shape: const StadiumBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => onTap(index),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(item.icon, size: 22, color: color),
+                const SizedBox(height: 2),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    item.label,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                      color: color,
+                    ),
+                  ),
+                ),
+              ],
             ),
-        ],
+          ),
+        ),
       ),
     );
   }

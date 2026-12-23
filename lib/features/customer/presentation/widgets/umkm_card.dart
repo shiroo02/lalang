@@ -3,22 +3,22 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/primary_button.dart';
+import '../../../../core/widgets/secondary_button.dart';
 import '../../models/umkm.dart';
 import 'category_icon.dart';
+import 'open_status_chip.dart';
 
 enum UmkmCardStyle { row, vertical, highlighted }
 
 /// Komponen UMKM Card tunggal dengan 3 varian:
 /// - `UmkmCard.row`         : baris ringkas (Home "Toko"/"Jasa", daftar hasil scan)
 /// - `UmkmCard.vertical`    : kartu foto di atas (Home "UMKM pilihan")
-/// - `UmkmCard.highlighted` : kartu terpilih + tombol "Lihat rute" (hasil scan)
+/// - `UmkmCard.highlighted` : kartu terpilih + tombol detail dan rute (peta)
 class UmkmCard extends StatelessWidget {
   const UmkmCard.row({
     super.key,
     required this.umkm,
     this.onTap,
-    this.showRating = true,
-    this.leadingSize = 72,
   })  : style = UmkmCardStyle.row,
         onRouteTap = null,
         onFavoriteTap = null,
@@ -31,9 +31,7 @@ class UmkmCard extends StatelessWidget {
     this.onFavoriteTap,
     this.isFavorite = false,
   })  : style = UmkmCardStyle.vertical,
-        onRouteTap = null,
-        showRating = true,
-        leadingSize = 72;
+        onRouteTap = null;
 
   const UmkmCard.highlighted({
     super.key,
@@ -42,9 +40,7 @@ class UmkmCard extends StatelessWidget {
     this.onRouteTap,
   })  : style = UmkmCardStyle.highlighted,
         onFavoriteTap = null,
-        isFavorite = false,
-        showRating = true,
-        leadingSize = 88;
+        isFavorite = false;
 
   final Umkm umkm;
   final UmkmCardStyle style;
@@ -52,10 +48,6 @@ class UmkmCard extends StatelessWidget {
   final VoidCallback? onRouteTap;
   final VoidCallback? onFavoriteTap;
   final bool isFavorite;
-
-  /// Khusus varian row: tampilkan baris rating, atau ringkasan jarak langsung.
-  final bool showRating;
-  final double leadingSize;
 
   @override
   Widget build(BuildContext context) {
@@ -72,67 +64,62 @@ class UmkmCard extends StatelessWidget {
   Widget _shell({
     required Widget child,
     required double radius,
-    Color borderColor = AppColors.border,
-    double borderWidth = 1,
   }) {
     return Material(
       color: Colors.white,
+      elevation: 1,
+      shadowColor: AppColors.navy.withValues(alpha: 0.2),
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(radius),
-        side: BorderSide(color: borderColor, width: borderWidth),
+        side: const BorderSide(color: AppColors.border),
       ),
       child: InkWell(onTap: onTap, child: child),
     );
   }
 
+  Widget _name(double size) => Text(
+        umkm.name,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          fontSize: size,
+          fontWeight: FontWeight.w700,
+          color: AppColors.navy,
+        ),
+      );
+
+  Widget _subtitle(String text) => Text(
+        text,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+      );
+
   // ---------- row ----------
   Widget _buildRow() {
     return _shell(
-      radius: 20,
+      radius: 24,
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Row(
           children: [
-            _UmkmImage(umkm: umkm, width: leadingSize, height: leadingSize, radius: 16),
-            const SizedBox(width: 14),
+            _UmkmImage(umkm: umkm, width: 64, height: 64, radius: 16),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    umkm.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: showRating ? 16 : 15,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.navy,
-                    ),
+                  Row(
+                    children: [
+                      Expanded(child: _name(16)),
+                      const SizedBox(width: 8),
+                      OpenStatusChip(umkm),
+                    ],
                   ),
-                  const SizedBox(height: 2),
-                  if (showRating) ...[
-                    Text(
-                      umkm.tagline,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    _MetaLine(umkm: umkm, showStatus: true),
-                  ] else
-                    Text(
-                      '${umkm.tagline} · ${Formatters.meters(umkm.distanceMeters)} langsung',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 12.5,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
+                  _subtitle(umkm.tagline),
+                  const SizedBox(height: 4),
+                  _MetaLine(umkm: umkm),
                 ],
               ),
             ),
@@ -151,7 +138,7 @@ class UmkmCard extends StatelessWidget {
         : '${umkm.tagline} · ${umkm.priceFrom}';
 
     return _shell(
-      radius: 22,
+      radius: 24,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -160,7 +147,7 @@ class UmkmCard extends StatelessWidget {
               _UmkmImage(
                 umkm: umkm,
                 width: double.infinity,
-                height: 130,
+                height: 128,
                 radius: 0,
               ),
               Positioned(
@@ -190,28 +177,11 @@ class UmkmCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  umkm.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.navy,
-                  ),
-                ),
+                _name(16),
                 const SizedBox(height: 4),
-                Text(
-                  subtitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
+                _subtitle(subtitle),
                 const SizedBox(height: 8),
-                _MetaLine(umkm: umkm, showStatus: false),
+                _MetaLine(umkm: umkm),
               ],
             ),
           ),
@@ -228,91 +198,56 @@ class UmkmCard extends StatelessWidget {
 
     return _shell(
       radius: 24,
-      borderColor: AppColors.primary,
-      borderWidth: 1.5,
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(
           children: [
             Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _UmkmImage(
-                  umkm: umkm,
-                  width: leadingSize,
-                  height: leadingSize,
-                  radius: 16,
-                ),
-                const SizedBox(width: 14),
+                _UmkmImage(umkm: umkm, width: 64, height: 64, radius: 16),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        umkm.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.navy,
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        subtitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
                       Row(
                         children: [
-                          const Icon(Icons.star_rounded,
-                              size: 16, color: AppColors.star),
-                          const SizedBox(width: 4),
-                          Text(
-                            Formatters.rating(umkm.rating),
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.navy,
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Text(
-                            umkm.statusLabel,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              color: AppColors.success,
-                            ),
-                          ),
+                          Expanded(child: _name(17)),
+                          const SizedBox(width: 8),
+                          OpenStatusChip(umkm),
                         ],
                       ),
+                      _subtitle(subtitle),
                       const SizedBox(height: 4),
-                      Text(
-                        '${Formatters.meters(umkm.distanceMeters)} dari kamu · jarak langsung',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          color: AppColors.primary,
-                        ),
+                      _MetaLine(
+                        umkm: umkm,
+                        distanceSuffix: ' dari kamu · jarak langsung',
                       ),
                     ],
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 14),
-            PrimaryButton(
-              label: 'Lihat rute',
-              leadingIcon: Icons.alt_route,
-              height: 52,
-              onPressed: onRouteTap,
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: PrimaryButton(
+                    label: 'Lihat detail',
+                    height: 46,
+                    onPressed: onTap,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: SecondaryButton(
+                    label: 'Lihat rute',
+                    leadingIcon: Icons.directions_outlined,
+                    height: 46,
+                    onPressed: onRouteTap,
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -322,45 +257,37 @@ class UmkmCard extends StatelessWidget {
 }
 
 class _MetaLine extends StatelessWidget {
-  const _MetaLine({required this.umkm, required this.showStatus});
+  const _MetaLine({required this.umkm, this.distanceSuffix = ''});
 
   final Umkm umkm;
-  final bool showStatus;
+  final String distanceSuffix;
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
-        const Icon(Icons.star_border_rounded, size: 17, color: AppColors.star),
-        const SizedBox(width: 4),
+        const Icon(Icons.star_border_rounded,
+            size: 17, color: AppColors.accentOrange),
+        const SizedBox(width: 3),
+        Text(
+          Formatters.rating(umkm.rating),
+          style: const TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w600,
+            color: AppColors.navy,
+          ),
+        ),
         Flexible(
           child: Text(
-            '${Formatters.rating(umkm.rating)} · ${Formatters.meters(umkm.distanceMeters)}',
+            '  •  ${Formatters.meters(umkm.distanceMeters)}$distanceSuffix',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               fontSize: 12.5,
-              fontWeight: FontWeight.w500,
-              color: AppColors.navy,
+              color: AppColors.textSecondary,
             ),
           ),
         ),
-        if (showStatus) ...[
-          const SizedBox(width: 8),
-          Container(
-            width: 5,
-            height: 5,
-            decoration: const BoxDecoration(
-              color: AppColors.success,
-              shape: BoxShape.circle,
-            ),
-          ),
-          const SizedBox(width: 4),
-          Text(
-            umkm.statusLabel,
-            style: const TextStyle(fontSize: 12, color: AppColors.success),
-          ),
-        ],
       ],
     );
   }

@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_bottom_nav.dart';
-import '../../../../core/widgets/lalang_logo_mark.dart';
+import '../../../../core/widgets/circle_icon_button.dart';
+import '../../../../core/widgets/lalang_hero.dart';
 import '../../../../core/lbs/location_service.dart';
 import '../../data/discovery_store.dart';
 import '../../data/favorites_store.dart';
@@ -13,9 +14,9 @@ import '../../../../core/session/profile_store.dart';
 import '../../../../core/session/session_store.dart';
 import '../widgets/atur_lokasi_sheet.dart';
 import '../widgets/login_required_sheet.dart';
+import '../widgets/search_pill.dart';
 import '../widgets/umkm_card.dart';
 import 'category_list_screen.dart';
-import 'customer_search_screen.dart';
 import 'detail_lapak_screen.dart';
 import 'notifications_screen.dart';
 import 'scan_area_screen.dart';
@@ -93,7 +94,6 @@ class _HomeCustomerScreenState extends State<HomeCustomerScreen> {
     required List<Umkm> items,
     required String emptyText,
     required bool featured,
-    required double featuredWidth,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -106,7 +106,7 @@ class _HomeCustomerScreenState extends State<HomeCustomerScreen> {
         const SizedBox(height: 14),
         if (items.isEmpty)
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
+            padding: const EdgeInsets.symmetric(horizontal: 24),
             child: Text(
               emptyText,
               style: const TextStyle(
@@ -118,13 +118,13 @@ class _HomeCustomerScreenState extends State<HomeCustomerScreen> {
         else if (featured)
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 20),
+            padding: const EdgeInsets.symmetric(horizontal: 24),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 for (final u in items) ...[
                   SizedBox(
-                    width: featuredWidth,
+                    width: 222,
                     child: UmkmCard.vertical(
                       umkm: u,
                       isFavorite: FavoritesStore.instance.isFavorite(u.id),
@@ -139,7 +139,7 @@ class _HomeCustomerScreenState extends State<HomeCustomerScreen> {
           )
         else
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
+            padding: const EdgeInsets.symmetric(horizontal: 24),
             child: Column(
               children: [
                 for (final u in items)
@@ -156,7 +156,7 @@ class _HomeCustomerScreenState extends State<HomeCustomerScreen> {
   }
 
   /// Toko, UMKM, dan Jasa terdekat dari server.
-  Widget _buildFeed(double featuredWidth) {
+  Widget _buildFeed() {
     final feed = DiscoveryStore.instance;
     final radius = SessionStore.instance.isLoggedIn
         ? '${DiscoveryStore.feedRadiusM ~/ 1000} km'
@@ -196,7 +196,6 @@ class _HomeCustomerScreenState extends State<HomeCustomerScreen> {
               items: feed.toko,
               emptyText: 'Belum ada toko dalam radius $radius.',
               featured: false,
-              featuredWidth: featuredWidth,
             ),
             _section(
               title: 'UMKM pilihan',
@@ -205,7 +204,6 @@ class _HomeCustomerScreenState extends State<HomeCustomerScreen> {
               items: feed.umkm,
               emptyText: 'Belum ada UMKM dalam radius $radius.',
               featured: true,
-              featuredWidth: featuredWidth,
             ),
             _section(
               title: 'Jasa andalan',
@@ -214,7 +212,6 @@ class _HomeCustomerScreenState extends State<HomeCustomerScreen> {
               items: feed.jasa,
               emptyText: 'Belum ada jasa dalam radius $radius.',
               featured: false,
-              featuredWidth: featuredWidth,
             ),
           ],
         );
@@ -232,11 +229,8 @@ class _HomeCustomerScreenState extends State<HomeCustomerScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.sizeOf(context).width;
-    final featuredWidth = (width - 40 - 12) / 2;
-
     return Scaffold(
-      backgroundColor: AppColors.pageBg,
+      backgroundColor: Colors.white,
       bottomNavigationBar: widget.embedded
           ? null
           : AppBottomNav(
@@ -245,17 +239,18 @@ class _HomeCustomerScreenState extends State<HomeCustomerScreen> {
               items: const [
                 AppNavItem(icon: Icons.home_outlined, label: 'Home'),
                 AppNavItem(icon: Icons.explore_outlined, label: 'Jelajahi'),
-                AppNavItem(icon: Icons.favorite_border, label: 'Tersimpan'),
+                AppNavItem(icon: Icons.bookmark_border, label: 'Tersimpan'),
                 AppNavItem(icon: Icons.person_outline, label: 'Akun'),
               ],
             ),
       body: ListView(
         padding: EdgeInsets.zero,
         children: [
-          _buildHeader(),
-          const SizedBox(height: 20),
+          // Satu Column: di ListView, bagian yang menimpa hero tidak bisa diketuk.
+          Column(children: [_buildHero(), _buildSearchAndCategories()]),
+          const SizedBox(height: 24),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
+            padding: const EdgeInsets.symmetric(horizontal: 24),
             child: _buildBanner(),
           ),
           const SizedBox(height: 28),
@@ -266,7 +261,7 @@ class _HomeCustomerScreenState extends State<HomeCustomerScreen> {
               DiscoveryStore.instance,
               FavoritesStore.instance,
             ]),
-            builder: (context, _) => _buildFeed(featuredWidth),
+            builder: (context, _) => _buildFeed(),
           ),
           const SizedBox(height: 12),
           const Row(
@@ -287,250 +282,193 @@ class _HomeCustomerScreenState extends State<HomeCustomerScreen> {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHero() {
     final hour = DateTime.now().hour;
     final greetingIcon = (hour >= 18 || hour < 4)
         ? Icons.nights_stay_outlined
         : Icons.wb_sunny_outlined;
+    final name = SessionStore.instance.isLoggedIn
+        ? ProfileStore.instance.firstName
+        : 'Tamu';
 
-    return Container(
-      color: Colors.white,
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Custom AppBar
-              Row(
-                children: [
-                  const LalangLogoMark(size: 46),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(10),
-                      onTap: _changeLocation,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'LOKASI KAMU',
-                            style: TextStyle(
-                              fontSize: 11,
-                              letterSpacing: 0.6,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Row(
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  LocationStore.instance.label,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w800,
-                                    color: AppColors.navy,
-                                  ),
-                                ),
-                              ),
-                              const Icon(
-                                Icons.keyboard_arrow_down,
-                                size: 20,
-                                color: AppColors.navy,
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  ListenableBuilder(
-                    listenable: NotificationsStore.instance,
-                    builder: (context, _) => _BellButton(
-                      hasUnread: NotificationsStore.instance.unreadCount > 0,
-                      onTap: () => _push(const NotificationsScreen()),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 18),
-              Text.rich(
-                TextSpan(
-                  children: [
-                    TextSpan(
-                      text: 'Halo, ${SessionStore.instance.isLoggedIn ? ProfileStore.instance.firstName : 'Tamu'}! '
-                          '${_greeting()} ',
-                    ),
-                    WidgetSpan(
-                      alignment: PlaceholderAlignment.middle,
-                      child: Icon(
-                        greetingIcon,
-                        size: 16,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ],
+    return LalangHero(
+      height: 0,
+      leading: _LocationPill(onTap: _changeLocation),
+      trailing: ListenableBuilder(
+        listenable: NotificationsStore.instance,
+        builder: (context, _) => _BellButton(
+          hasUnread: NotificationsStore.instance.unreadCount > 0,
+          onTap: () => _push(const NotificationsScreen()),
+        ),
+      ),
+      title: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(text: 'Halo, $name! ${_greeting()} '),
+                WidgetSpan(
+                  alignment: PlaceholderAlignment.middle,
+                  child: Icon(greetingIcon, size: 16, color: Colors.white),
                 ),
-                style: const TextStyle(
-                  fontSize: 14,
-                  color: AppColors.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 4),
-              const Text(
-                'Ada apa di sekitarmu?',
-                style: TextStyle(
-                  fontSize: 28,
-                  height: 1.2,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.navy,
-                ),
-              ),
-              const SizedBox(height: 16),
-
-              // Search bar palsu: hanya tombol, membuka halaman pencarian
-              Material(
-                color: AppColors.fieldFill,
-                borderRadius: BorderRadius.circular(16),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(16),
-                  onTap: () => _push(const CustomerSearchScreen()),
-                  child: Container(
-                    height: 54,
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: const Row(
-                      children: [
-                        Icon(Icons.search, color: AppColors.primary, size: 22),
-                        SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            'Cari toko, jajanan, atau jasa...',
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 15,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: _CategoryButton(
-                      icon: Icons.storefront_outlined,
-                      label: 'Toko',
-                      onTap: () => _openCategory(HomeCategory.toko),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _CategoryButton(
-                      icon: Icons.coffee_outlined,
-                      label: 'UMKM',
-                      onTap: () => _openCategory(HomeCategory.umkm),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _CategoryButton(
-                      icon: Icons.handshake_outlined,
-                      label: 'Jasa',
-                      onTap: () => _openCategory(HomeCategory.jasa),
-                    ),
-                  ),
-                ],
-              ),
-            ],
+              ],
+            ),
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w400),
           ),
+          const SizedBox(height: 4),
+          const Text('Ada apa di sekitarmu?', style: TextStyle(fontSize: 28)),
+        ],
+      ),
+    );
+  }
+
+  /// Kolom cari menimpa tepi bawah hero.
+  Widget _buildSearchAndCategories() {
+    return Transform.translate(
+      offset: const Offset(0, -24),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Column(
+          children: [
+            const SearchPill(),
+            const SizedBox(height: 20),
+            Row(
+              children: [
+                for (final c in HomeCategory.values) ...[
+                  if (c != HomeCategory.values.first) const SizedBox(width: 12),
+                  Expanded(
+                    child: _CategoryButton(
+                      category: c,
+                      onTap: () => _openCategory(c),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ],
         ),
       ),
     );
   }
 
   Widget _buildBanner() {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(26),
-      child: Container(
-        width: double.infinity,
-        color: AppColors.primary,
-        child: Stack(
-          children: [
-            Positioned(
-              right: -50,
-              top: -40,
-              bottom: -40,
-              width: 210,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.white.withValues(alpha: 0.07),
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.primaryLight,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.15)),
+      ),
+      child: Row(
+        children: [
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'PILIH DEKAT, PILIH LOKAL',
+                  style: TextStyle(
+                    fontSize: 11,
+                    letterSpacing: 0.8,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.primary,
+                  ),
+                ),
+                SizedBox(height: 6),
+                Text(
+                  'Usaha tetangga,\nbanyak ceritanya.',
+                  style: TextStyle(
+                    fontSize: 18,
+                    height: 1.25,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.navy,
+                  ),
+                ),
+                SizedBox(height: 6),
+                Text(
+                  'Yuk, mulai dukung dari sekitar kita.',
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: const Icon(
+              Icons.storefront_outlined,
+              color: AppColors.primary,
+              size: 34,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LocationPill extends StatelessWidget {
+  const _LocationPill({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.primaryDark.withValues(alpha: 0.55),
+      shape: StadiumBorder(
+        side: BorderSide(color: Colors.white.withValues(alpha: 0.3)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 6, 12, 6),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.location_on_outlined,
+                  size: 20, color: AppColors.accentOrangeLight),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'LOKASI KAMU',
+                      style: TextStyle(
+                        fontSize: 11,
+                        letterSpacing: 0.6,
+                        color: Colors.white,
+                      ),
+                    ),
+                    Text(
+                      LocationStore.instance.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(22),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'PILIH DEKAT, PILIH LOKAL',
-                          style: TextStyle(
-                            fontSize: 11,
-                            letterSpacing: 0.8,
-                            color: Colors.white.withValues(alpha: 0.75),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        const Text(
-                          'Usaha tetangga,\nbanyak ceritanya.',
-                          style: TextStyle(
-                            fontSize: 22,
-                            height: 1.2,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.white,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Yuk, mulai dukung dari sekitar kita.',
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            color: Colors.white.withValues(alpha: 0.85),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Container(
-                    width: 64,
-                    height: 64,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.16),
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                    child: const Icon(
-                      Icons.storefront_outlined,
-                      color: Colors.white,
-                      size: 32,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+              const SizedBox(width: 4),
+              const Icon(Icons.keyboard_arrow_down,
+                  size: 18, color: Colors.white),
+            ],
+          ),
         ),
       ),
     );
@@ -547,31 +485,20 @@ class _BellButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        Material(
-          color: Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-            side: const BorderSide(color: AppColors.border),
-          ),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(14),
-            onTap: onTap,
-            child: const SizedBox(
-              width: 48,
-              height: 48,
-              child: Icon(Icons.notifications_none, color: AppColors.navy),
-            ),
-          ),
+        CircleIconButton(
+          icon: Icons.notifications_none,
+          tooltip: 'Notifikasi',
+          onPressed: onTap,
         ),
         if (hasUnread)
           Positioned(
-            top: 11,
+            top: 12,
             right: 13,
             child: Container(
               width: 9,
               height: 9,
               decoration: BoxDecoration(
-                color: AppColors.primary,
+                color: AppColors.error,
                 shape: BoxShape.circle,
                 border: Border.all(color: Colors.white, width: 1.5),
               ),
@@ -583,35 +510,48 @@ class _BellButton extends StatelessWidget {
 }
 
 class _CategoryButton extends StatelessWidget {
-  const _CategoryButton({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
+  const _CategoryButton({required this.category, required this.onTap});
 
-  final IconData icon;
-  final String label;
+  final HomeCategory category;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.primaryLight,
-      borderRadius: BorderRadius.circular(16),
+      color: Colors.white,
+      elevation: 1,
+      shadowColor: AppColors.navy.withValues(alpha: 0.2),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: const BorderSide(color: AppColors.border),
+      ),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
         onTap: onTap,
-        child: SizedBox(
-          height: 52,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+          child: Column(
             children: [
-              Icon(icon, size: 20, color: AppColors.primary),
-              const SizedBox(width: 8),
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: AppColors.primaryLight,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(
+                  category.icon,
+                  size: 24,
+                  color: category == HomeCategory.umkm
+                      ? AppColors.accentOrange
+                      : AppColors.primary,
+                ),
+              ),
+              const SizedBox(height: 8),
               Text(
-                label,
+                category.title,
                 style: const TextStyle(
-                  fontSize: 14,
+                  fontSize: 15,
                   fontWeight: FontWeight.w600,
                   color: AppColors.navy,
                 ),
@@ -638,7 +578,7 @@ class _SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -649,8 +589,8 @@ class _SectionHeader extends StatelessWidget {
                 Text(
                   title,
                   style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
                     color: AppColors.navy,
                   ),
                 ),
@@ -670,19 +610,13 @@ class _SectionHeader extends StatelessWidget {
             borderRadius: BorderRadius.circular(8),
             child: const Padding(
               padding: EdgeInsets.symmetric(vertical: 6, horizontal: 2),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'Lihat semua',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                  Icon(Icons.chevron_right, size: 18, color: AppColors.primary),
-                ],
+              child: Text(
+                'Lihat semua',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.primary,
+                ),
               ),
             ),
           ),
@@ -710,7 +644,7 @@ class _FeedNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.all(22),

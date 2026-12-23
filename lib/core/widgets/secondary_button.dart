@@ -8,16 +8,20 @@ class SecondaryButton extends StatelessWidget {
     super.key,
     required this.label,
     required this.onPressed,
+    this.leadingIcon,
+    this.height = 56,
   });
 
   final String label;
   final VoidCallback? onPressed;
+  final IconData? leadingIcon;
+  final double height;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       width: double.infinity,
-      height: 56,
+      height: height,
       child: OutlinedButton(
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
@@ -26,7 +30,19 @@ class SecondaryButton extends StatelessWidget {
           shape: const StadiumBorder(),
           textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
-        child: Text(label),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (leadingIcon != null) ...[
+              Icon(leadingIcon, size: 20, color: AppColors.primary),
+              const SizedBox(width: 8),
+            ],
+            // Mengecil bila tombol sempit (mis. dua tombol berdampingan).
+            Flexible(
+              child: FittedBox(fit: BoxFit.scaleDown, child: Text(label)),
+            ),
+          ],
+        ),
       ),
     );
   }

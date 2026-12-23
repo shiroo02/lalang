@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../config/app_defaults.dart';
 import '../theme/app_colors.dart';
+import 'circle_icon_button.dart';
 import 'lalang_brand.dart';
 
 /// Hero biru bertepi gelombang di puncak layar (termasuk area status bar).
@@ -17,6 +18,8 @@ class LalangHero extends StatefulWidget {
     this.subtitle,
     this.height = 220,
     this.showBack = false,
+    this.leading,
+    this.trailing,
     this.showMap = false,
     this.animate = true,
   });
@@ -25,6 +28,12 @@ class LalangHero extends StatefulWidget {
   final String? subtitle;
   final double height;
   final bool showBack;
+
+  /// Pengganti tombol kembali di kiri atas.
+  final Widget? leading;
+
+  /// Pengganti logo Lalang di kanan atas.
+  final Widget? trailing;
 
   /// Peta hias dengan pin, chip usaha, dan chip lokasi (hero besar).
   final bool showMap;
@@ -96,18 +105,12 @@ class _LalangHeroState extends State<LalangHero>
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        if (showBack)
-                          IconButton(
-                            tooltip: 'Kembali',
-                            onPressed: () => Navigator.maybePop(context),
-                            style: IconButton.styleFrom(
-                              backgroundColor: Colors.white,
-                              foregroundColor: AppColors.navy,
-                              fixedSize: const Size.square(44),
-                            ),
-                            icon: const Icon(Icons.arrow_back, size: 22),
-                          ),
-                        const LalangBrand(),
+                        if (widget.leading != null) ...[
+                          Flexible(child: widget.leading!),
+                          const SizedBox(width: 12),
+                        ] else if (showBack)
+                          CircleIconButton.back(context),
+                        widget.trailing ?? const LalangBrand(),
                         if (showMap) ...[
                           const SizedBox(width: 12),
                           const Flexible(child: _PlaceChip()),

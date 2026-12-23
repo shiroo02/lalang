@@ -39,7 +39,7 @@ class _CustomerShellState extends State<CustomerShell> {
         items: const [
           AppNavItem(icon: Icons.home_outlined, label: 'Home'),
           AppNavItem(icon: Icons.explore_outlined, label: 'Jelajahi'),
-          AppNavItem(icon: Icons.favorite_border, label: 'Tersimpan'),
+          AppNavItem(icon: Icons.bookmark_border, label: 'Tersimpan'),
           AppNavItem(icon: Icons.person_outline, label: 'Akun'),
         ],
       ),

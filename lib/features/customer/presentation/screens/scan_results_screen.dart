@@ -271,8 +271,6 @@ class _ScanResultsScreenState extends State<ScanResultsScreen> {
                           padding: const EdgeInsets.only(bottom: 12),
                           child: UmkmCard.row(
                             umkm: u,
-                            showRating: false,
-                            leadingSize: 48,
                             onTap: () => _select(u),
                           ),
                         ),
