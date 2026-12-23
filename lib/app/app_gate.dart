@@ -6,13 +6,13 @@ import '../core/config/app_config.dart';
 import '../core/theme/app_colors.dart';
 import '../core/widgets/primary_button.dart';
 import '../features/auth/auth_resolver.dart';
-import '../features/auth/presentation/screens/role_selection_screen.dart';
+import '../features/auth/presentation/screens/welcome_screen.dart';
 import 'app_navigator.dart';
 
 /// Layar pertama: memeriksa konfigurasi dan memulihkan sesi login.
 /// - Belum dikonfigurasi → petunjuk pengaturan.
 /// - Ada sesi → langsung ke layar sesuai peran dari server.
-/// - Tidak ada sesi → Pilih Peran.
+/// - Tidak ada sesi → layar awal.
 class AppGate extends StatefulWidget {
   const AppGate({super.key});
 
@@ -29,13 +29,13 @@ class _AppGateState extends State<AppGate> {
     }
 
     final session = AuthService.currentSession;
-    if (session == null) return const RoleSelectionScreen();
+    if (session == null) return const WelcomeScreen();
 
     try {
       final profile = await AuthService.fetchProfile(session.user.id);
       if (profile.isRestricted) {
         await AuthService.signOut();
-        return const RoleSelectionScreen();
+        return const WelcomeScreen();
       }
       return AppNavigator.openSession(
         profile,
@@ -50,7 +50,7 @@ class _AppGateState extends State<AppGate> {
             await AuthService.signOut();
           } catch (_) {}
           if (!mounted) return;
-          setState(() => _future = Future.value(const RoleSelectionScreen()));
+          setState(() => _future = Future.value(const WelcomeScreen()));
         },
       );
     }
@@ -67,7 +67,7 @@ class _AppGateState extends State<AppGate> {
             body: Center(child: CircularProgressIndicator()),
           );
         }
-        return snapshot.data ?? const RoleSelectionScreen();
+        return snapshot.data ?? const WelcomeScreen();
       },
     );
   }

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/validators.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/backend/auth_service.dart';
@@ -12,17 +12,7 @@ class ForgotPasswordSheet extends StatefulWidget {
   const ForgotPasswordSheet({super.key});
 
   static Future<void> show(BuildContext context) {
-    return showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true, // agar naik mengikuti keyboard
-      useSafeArea: true,
-      backgroundColor: Colors.white,
-      barrierColor: AppColors.navy.withValues(alpha: 0.45),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
-      ),
-      builder: (_) => const ForgotPasswordSheet(),
-    );
+    return AppSheet.show<void>(context, const ForgotPasswordSheet());
   }
 
   @override
@@ -70,65 +60,32 @@ class _ForgotPasswordSheetState extends State<ForgotPasswordSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: AppColors.border,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 24),
-                const Text(
-                  'Lupa Kata Sandi?',
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.navy,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                const Text(
-                  'Masukkan email yang terdaftar. Kami akan mengirimkan tautan '
-                  'untuk mengatur ulang kata sandi Anda.',
-                  style: TextStyle(
-                    fontSize: 15,
-                    height: 1.5,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 24),
-                AppTextField(
-                  controller: _emailController,
-                  hint: 'Masukkan email kamu',
-                  prefixIcon: Icons.mail_outline,
-                  keyboardType: TextInputType.emailAddress,
-                  textInputAction: TextInputAction.done,
-                  validator: Validators.email,
-                  onFieldSubmitted: (_) => _onSendResetLink(),
-                ),
-                const SizedBox(height: 20),
-                PrimaryButton(
-                  label: 'Kirim Tautan Reset',
-                  isLoading: _sending,
-                  onPressed: _onSendResetLink,
-                ),
-              ],
+    return AppSheet(
+      title: 'Lupa Kata Sandi?',
+      subtitle: 'Masukkan email yang terdaftar. Kami akan mengirimkan tautan '
+          'untuk mengatur ulang kata sandi Anda.',
+      child: Form(
+        key: _formKey,
+        child: Column(
+          children: [
+            AppTextField(
+              label: 'Email',
+              controller: _emailController,
+              hint: 'Masukkan email kamu',
+              prefixIcon: Icons.mail_outline,
+              keyboardType: TextInputType.emailAddress,
+              textInputAction: TextInputAction.done,
+              validator: Validators.email,
+              onFieldSubmitted: (_) => _onSendResetLink(),
             ),
-          ),
+            const SizedBox(height: 20),
+            PrimaryButton(
+              label: 'Kirim Tautan Reset',
+              trailingIcon: Icons.arrow_forward,
+              isLoading: _sending,
+              onPressed: _onSendResetLink,
+            ),
+          ],
         ),
       ),
     );

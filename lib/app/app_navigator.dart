@@ -11,7 +11,7 @@ import '../features/auth/auth_resolver.dart';
 import '../features/auth/models/user_role.dart';
 import '../features/auth/presentation/screens/login_screen.dart';
 import '../features/auth/presentation/screens/register_screen.dart';
-import '../features/auth/presentation/screens/role_selection_screen.dart';
+import '../features/auth/presentation/screens/welcome_screen.dart';
 import '../features/customer/data/notifications_store.dart';
 import '../features/customer/presentation/screens/customer_shell.dart';
 import '../features/mitra/data/lapak_store.dart';
@@ -172,7 +172,7 @@ class AppNavigator {
       // Tetap keluar secara lokal walau jaringan bermasalah.
     }
     if (!context.mounted) return;
-    _replaceAll(context, const RoleSelectionScreen());
+    _replaceAll(context, const WelcomeScreen());
   }
 
   /// Sesi berakhir dari sisi server (token kedaluwarsa / keluar di tempat
@@ -182,7 +182,7 @@ class AppNavigator {
     SessionStore.instance.signOut();
     _resetUserData();
     navigatorKey.currentState?.pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const RoleSelectionScreen()),
+      MaterialPageRoute(builder: (_) => const WelcomeScreen()),
       (route) => false,
     );
   }

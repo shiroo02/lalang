@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/validators.dart';
-import '../../../../core/widgets/app_back_button.dart';
 import '../../../../core/widgets/app_text_field.dart';
+import '../../../../core/widgets/elevated_form_card.dart';
+import '../../../../core/widgets/lalang_hero.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../auth/models/user_role.dart';
 import '../../../auth/presentation/screens/login_screen.dart';
@@ -102,140 +103,107 @@ class _MitraRegisterScreenState extends State<MitraRegisterScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
+        top: false, // hero mengisi area status bar
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+          child: Column(
+            children: [
+              const LalangHero(
+                showBack: true,
+                title: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const AppBackButton(),
-                    const Expanded(
-                      child: Center(
-                        child: Text(
-                          'Penyedia UMKM/Jasa',
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.primary,
-                          ),
-                        ),
-                      ),
+                    Text(
+                      'Penyedia UMKM/Jasa',
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                     ),
-                    SizedBox(
-                      width: 48,
-                      height: 48,
-                      child: Image.asset(
-                        'assets/images/lalang_logo.png',
-                        fit: BoxFit.contain,
-                        errorBuilder: (_, __, ___) => const Icon(
-                          Icons.pin_drop,
-                          color: AppColors.accentOrange,
-                          size: 34,
-                        ),
-                      ),
-                    ),
+                    SizedBox(height: 4),
+                    Text('Daftarkan Usaha Anda di Lalang'),
                   ],
                 ),
-                const SizedBox(height: 28),
-                const Text(
-                  'Daftarkan Usaha Anda di Lalang',
-                  style: TextStyle(
-                    fontSize: 30,
-                    height: 1.2,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.navy,
+                subtitle: 'Biar tetangga mudah menemukan usaha Anda.',
+              ),
+              ElevatedFormCard(
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      AppTextField(
+                        label: 'Nama Lengkap Pemilik',
+                        hint: 'Masukkan nama lengkap',
+                        controller: _nameController,
+                        keyboardType: TextInputType.name,
+                        textInputAction: TextInputAction.next,
+                        validator: (v) => Validators.required(v, field: 'Nama'),
+                      ),
+                      const SizedBox(height: 16),
+                      AppTextField(
+                        label: 'Email',
+                        hint: 'nama@email.com',
+                        controller: _emailController,
+                        keyboardType: TextInputType.emailAddress,
+                        textInputAction: TextInputAction.next,
+                        validator: Validators.email,
+                      ),
+                      const SizedBox(height: 16),
+                      AppTextField(
+                        label: 'Nomor WhatsApp aktif',
+                        hint: '08xxxxxxxxxx',
+                        controller: _waController,
+                        keyboardType: TextInputType.phone,
+                        textInputAction: TextInputAction.next,
+                        validator: Validators.phone,
+                      ),
+                      const SizedBox(height: 16),
+                      AppTextField(
+                        label: 'Kata Sandi',
+                        hint: 'Minimal 8 karakter',
+                        controller: _passwordController,
+                        isPassword: true,
+                        textInputAction: TextInputAction.done,
+                        validator: (v) {
+                          if (v == null || v.isEmpty) return 'Kata sandi wajib diisi';
+                          if (v.length < 8) return 'Kata sandi minimal 8 karakter';
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 22),
+                      const Text(
+                        'Pilih jenis usaha Anda',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.navy,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      for (final type in BusinessType.values) ...[
+                        _TypeCard(
+                          type: type,
+                          selected: _type == type,
+                          onTap: () => setState(() => _type = type),
+                        ),
+                        const SizedBox(height: 12),
+                      ],
+                      const SizedBox(height: 8),
+                      PrimaryButton(
+                        label: 'Lanjutkan Pendaftaran',
+                        isLoading: _loading,
+                        onPressed: _onContinue,
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Biar tetangga mudah menemukan usaha Anda.',
-                  style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+              ),
+              Center(
+                child: AuthLinkRow(
+                  prompt: 'Sudah punya akun?',
+                  actionLabel: 'Masuk',
+                  onTap: _onLogin,
                 ),
-                const SizedBox(height: 24),
-                AppTextField(
-                  label: 'Nama Lengkap Pemilik',
-                  hint: 'Masukkan nama lengkap',
-                  controller: _nameController,
-                  keyboardType: TextInputType.name,
-                  textInputAction: TextInputAction.next,
-                  fillColor: Colors.white,
-                  borderColor: AppColors.border,
-                  validator: (v) => Validators.required(v, field: 'Nama'),
-                ),
-                const SizedBox(height: 16),
-                AppTextField(
-                  label: 'Email',
-                  hint: 'nama@email.com',
-                  controller: _emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  textInputAction: TextInputAction.next,
-                  fillColor: Colors.white,
-                  borderColor: AppColors.border,
-                  validator: Validators.email,
-                ),
-                const SizedBox(height: 16),
-                AppTextField(
-                  label: 'Nomor WhatsApp aktif',
-                  hint: '08xxxxxxxxxx',
-                  controller: _waController,
-                  keyboardType: TextInputType.phone,
-                  textInputAction: TextInputAction.next,
-                  fillColor: Colors.white,
-                  borderColor: AppColors.border,
-                  validator: Validators.phone,
-                ),
-                const SizedBox(height: 16),
-                AppTextField(
-                  label: 'Kata Sandi',
-                  hint: 'Minimal 8 karakter',
-                  controller: _passwordController,
-                  isPassword: true,
-                  textInputAction: TextInputAction.done,
-                  fillColor: Colors.white,
-                  borderColor: AppColors.border,
-                  validator: (v) {
-                    if (v == null || v.isEmpty) return 'Kata sandi wajib diisi';
-                    if (v.length < 8) return 'Kata sandi minimal 8 karakter';
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 22),
-                const Text(
-                  'Pilih jenis usaha Anda',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.navy,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                for (final type in BusinessType.values) ...[
-                  _TypeCard(
-                    type: type,
-                    selected: _type == type,
-                    onTap: () => setState(() => _type = type),
-                  ),
-                  const SizedBox(height: 12),
-                ],
-                const SizedBox(height: 8),
-                PrimaryButton(
-                  label: 'Lanjutkan Pendaftaran',
-                  isLoading: _loading,
-                  onPressed: _onContinue,
-                ),
-                const SizedBox(height: 14),
-                Center(
-                  child: AuthLinkRow(
-                    prompt: 'Sudah punya akun?',
-                    actionLabel: 'Masuk',
-                    onTap: _onLogin,
-                  ),
-                ),
-              ],
-            ),
+              ),
+              const SizedBox(height: 24),
+            ],
           ),
         ),
       ),

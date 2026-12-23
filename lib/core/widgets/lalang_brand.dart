@@ -24,6 +24,7 @@ class LalangBrand extends StatelessWidget {
         const SizedBox(width: 10),
         const Text(
           'Lalang',
+          textScaler: TextScaler.noScaling, // bagian dari logo
           style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w800,

@@ -4,7 +4,7 @@ import '../../../app/app_navigator.dart';
 import '../../../core/session/session_store.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/confirm_dialog.dart';
-import '../../auth/presentation/screens/role_selection_screen.dart';
+import '../../auth/presentation/screens/welcome_screen.dart';
 import '../data/admin_store.dart';
 import 'screens/admin_dashboard_screen.dart';
 import 'screens/admin_export_screen.dart';
@@ -53,7 +53,7 @@ class _AdminShellState extends State<AdminShell> {
   @override
   Widget build(BuildContext context) {
     // Pengaman: area admin hanya untuk sesi admin.
-    if (!SessionStore.instance.isAdmin) return const RoleSelectionScreen();
+    if (!SessionStore.instance.isAdmin) return const WelcomeScreen();
 
     return Scaffold(
       backgroundColor: AppColors.pageBg,
