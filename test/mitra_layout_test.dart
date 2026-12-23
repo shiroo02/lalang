@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../lib/core/config/app_links.dart';
 import '../lib/features/mitra/data/lapak_store.dart';
 import '../lib/features/mitra/models/lapak.dart';
 import '../lib/features/mitra/presentation/screens/add_lapak_screen.dart';
@@ -119,6 +121,40 @@ void main() {
     await tester.pump();
     // Subjudul hero dan pil terpilih.
     expect(find.text(lapak(1).name), findsNWidgets(2));
+    await close(tester);
+  });
+
+  testWidgets('Bagikan membuka lembar sistem; bila tidak ada, tautan disalin',
+      (tester) async {
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') {
+        copied = (call.arguments as Map)['text'] as String;
+      }
+      return null;
+    });
+    addTearDown(() {
+      fakeShare.fails = false;
+      tester.binding.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, null);
+    });
+    final l = lapak(0);
+    final url = AppLinks.lapak(l.id);
+
+    await open(tester, const MitraShell());
+    await tester.tap(find.text('Bagikan'));
+    await tester.pump();
+    expect(fakeShare.shared.single.text,
+        'Yuk mampir ke ${l.name} (${l.category}) di Lalang!\n$url');
+    expect(copied, isNull);
+
+    fakeShare.fails = true;
+    await tester.tap(find.text('Bagikan'));
+    await tester.pump();
+    await tester.pump();
+    expect(copied, url);
+    expect(find.text('Tautan disalin'), findsOneWidget);
     await close(tester);
   });
 }

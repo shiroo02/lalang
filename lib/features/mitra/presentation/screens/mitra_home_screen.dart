@@ -7,6 +7,7 @@ import '../../../../core/config/app_links.dart';
 import '../../../../core/lbs/location_service.dart';
 import '../../../../core/session/profile_store.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/share_link.dart';
 import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/app_switch.dart';
 import '../../../../core/widgets/elevated_form_card.dart';
@@ -15,7 +16,6 @@ import '../../../../core/widgets/lalang_hero.dart';
 import '../../../../core/widgets/photo_thumb.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/secondary_button.dart';
-import '../../../../core/widgets/share_sheet.dart';
 import '../../../../core/widgets/status_chip.dart';
 import '../../../customer/data/reviews_store.dart';
 import '../../../customer/presentation/screens/detail_lapak_screen.dart';
@@ -82,9 +82,8 @@ class _MitraHomeScreenState extends State<MitraHomeScreen> {
   }
 
   Future<void> _share(Lapak lapak) async {
-    await ShareSheet.show(
+    await shareLink(
       context,
-      title: 'Bagikan lapak',
       subject: lapak.name,
       message: 'Yuk mampir ke ${lapak.name} (${lapak.category}) di Lalang!',
       url: AppLinks.lapak(LapakUmkmLink.umkmIdFor(lapak)),

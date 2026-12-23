@@ -5,7 +5,6 @@ import 'package:latlong2/latlong.dart';
 import '../lib/core/session/session_store.dart';
 import '../lib/core/widgets/confirm_dialog.dart';
 import '../lib/core/widgets/primary_button.dart';
-import '../lib/core/widgets/share_sheet.dart';
 import '../lib/features/account/presentation/screens/change_password_screen.dart';
 import '../lib/features/account/presentation/screens/edit_profile_screen.dart';
 import '../lib/features/admin/data/admin_models.dart' show ReportKind;
@@ -122,15 +121,6 @@ void main() {
       () => OpenOnStart((c) =>
           NewsMuteSheet.show(c, umkmId: 'l3', lapakName: 'Kopi & Kue Pesisir')),
       'Simpan Pengaturan'
-    ),
-    'Bagikan': (
-      () => OpenOnStart((c) => ShareSheet.show(
-            c,
-            title: 'Bagikan',
-            message: 'Lihat Kopi & Kue Pesisir di Lalang',
-            url: 'https://contoh.id/#/lapak/l3',
-          )),
-      'Salin tautan'
     ),
     'Dialog konfirmasi': (
       () => OpenOnStart((c) => showConfirmDialog(

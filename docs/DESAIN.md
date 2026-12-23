@@ -21,6 +21,9 @@ Font: Inter (dari tema). Radius: kartu dan sheet 28, isian 16, tombol pil.
 Gaya snackbar (navy, melayang) dan bentuk dialog diatur sekali di `core/theme/app_theme.dart`; pemanggil cukup
 `SnackBar(content: Text(...))`.
 
+Membagikan tautan selalu lewat `shareLink` (`core/utils/share_link.dart`): lembar bagikan bawaan sistem, tanpa sheet buatan
+sendiri. Bila tidak didukung (mis. sebagian browser), tautan disalin dan muncul snackbar.
+
 ## Komponen (`core/widgets/`)
 
 | Komponen | Cara pakai |

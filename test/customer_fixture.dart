@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+// ignore: depend_on_referenced_packages
+import 'package:share_plus_platform_interface/share_plus_platform_interface.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../lib/core/backend/remote_profile.dart';
@@ -216,6 +218,21 @@ http.Response _reply(http.Request request) {
   );
 }
 
+/// Lembar bagikan tiruan, dipasang oleh [startFakeServer].
+class FakeShare extends SharePlatform {
+  final shared = <ShareParams>[];
+  bool fails = false;
+
+  @override
+  Future<ShareResult> share(ShareParams params) async {
+    if (fails) throw Exception('tidak didukung');
+    shared.add(params);
+    return const ShareResult('ok', ShareResultStatus.success);
+  }
+}
+
+final fakeShare = FakeShare();
+
 class _MemoryStorage extends GotrueAsyncStorage {
   final _data = <String, String>{};
 
@@ -252,6 +269,7 @@ Future<(List<Umkm>, ScanParams)> startFakeServer() async {
         const MethodChannel('plugins.flutter.io/path_provider'),
         (_) async => cache,
       );
+  SharePlatform.instance = fakeShare;
   await Supabase.initialize(
     url: 'https://contoh.supabase.co',
     publishableKey: 'kunci-tes',
