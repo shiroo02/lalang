@@ -3,14 +3,15 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/confirm_dialog.dart';
+import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/primary_button.dart';
+import '../../../mitra/presentation/widgets/section_card.dart';
 import '../../data/admin_format.dart';
 import '../../data/admin_models.dart';
 import '../../data/admin_store.dart';
 import '../widgets/admin_widgets.dart';
 
-/// Moderasi Konten: tinjau laporan Kabar Lapak / ulasan, lalu pertahankan atau
-/// sembunyikan (dengan alasan). Kritik yang wajar tidak dihapus.
+/// Moderasi Konten: daftar laporan terbuka atas Kabar Lapak dan ulasan.
 class AdminModerationScreen extends StatefulWidget {
   const AdminModerationScreen({super.key});
 
@@ -19,21 +20,121 @@ class AdminModerationScreen extends StatefulWidget {
 }
 
 class _AdminModerationScreenState extends State<AdminModerationScreen> {
-  static const int _collapsedCount = 3;
-
-  final _note = TextEditingController();
   int _tab = 0; // 0 semua, 1 kabar, 2 ulasan
   bool _expanded = false;
-  String? _selectedId;
-  bool _noteError = false;
 
   AdminStore get _store => AdminStore.instance;
 
   ReportKind? get _kind => switch (_tab) {
-        1 => ReportKind.news,
-        2 => ReportKind.review,
-        _ => null,
-      };
+    1 => ReportKind.news,
+    2 => ReportKind.review,
+    _ => null,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _store,
+      builder: (context, _) {
+        final reports = _store.openReports(kind: _kind);
+        final long = reports.length > kAdminCollapsedCount;
+        final shown = long && !_expanded
+            ? reports.take(kAdminCollapsedCount).toList()
+            : reports;
+
+        return AdminPage(
+          title: 'Moderasi Konten',
+          subtitle: 'Tinjau laporan ulasan dan Kabar Lapak dari pelanggan.',
+          cardPadding: const EdgeInsets.all(12),
+          card: SegmentTabs(
+            labels: [
+              'Semua (${_store.openCount()})',
+              'Kabar (${_store.openCount(kind: ReportKind.news)})',
+              'Ulasan (${_store.openCount(kind: ReportKind.review)})',
+            ],
+            selected: _tab,
+            onChanged: (i) => setState(() {
+              _tab = i;
+              _expanded = false;
+            }),
+          ),
+          children: [
+            if (reports.isEmpty)
+              const EmptyState(
+                icon: Icons.shield_outlined,
+                title: 'Semua laporan sudah ditinjau.',
+              )
+            else
+              AdminListTitle(
+                title: 'Laporan perlu ditinjau',
+                subtitle: shown.length < reports.length
+                    ? '${shown.length} dari ${reports.length} laporan terbuka'
+                    : '${reports.length} laporan terbuka',
+              ),
+            for (final r in shown)
+              AdminListCard(
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => ReportDetailScreen(report: r),
+                  ),
+                ),
+                child: Column(
+                  children: [
+                    AdminTitleRow(
+                      title: '${r.kindLabel} · ${r.targetName}',
+                      subtitle: r.code,
+                      chip: ToneChip(r.reasonTitle, AdminTone.danger),
+                    ),
+                    const SizedBox(height: 12),
+                    AdminQuoteBox(
+                      child: Text(
+                        '“${r.reasonQuote}”',
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          height: 1.4,
+                          color: AppColors.navy,
+                        ),
+                      ),
+                    ),
+                    AdminCardFooter(
+                      note: AdminFormat.short(r.reportedAt),
+                      action: 'Tinjau laporan ›',
+                    ),
+                  ],
+                ),
+              ),
+            if (long)
+              ShowAllButton(
+                expanded: _expanded,
+                total: reports.length,
+                onTap: () => setState(() => _expanded = !_expanded),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Detail laporan: pertahankan atau sembunyikan konten (dengan alasan).
+/// Kritik yang wajar tidak dihapus.
+class ReportDetailScreen extends StatefulWidget {
+  const ReportDetailScreen({super.key, required this.report});
+
+  final ContentReport report;
+
+  @override
+  State<ReportDetailScreen> createState() => _ReportDetailScreenState();
+}
+
+class _ReportDetailScreenState extends State<ReportDetailScreen> {
+  final _note = TextEditingController();
+  bool _noteError = false;
+
+  AdminStore get _store => AdminStore.instance;
 
   @override
   void dispose() {
@@ -45,15 +146,8 @@ class _AdminModerationScreenState extends State<AdminModerationScreen> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
 
-  void _select(String id) {
-    setState(() {
-      _selectedId = id;
-      _note.clear();
-      _noteError = false;
-    });
-  }
-
-  Future<void> _keep(ContentReport r) async {
+  Future<void> _keep() async {
+    final r = widget.report;
     final ok = await showConfirmDialog(
       context,
       icon: Icons.check_circle_outline,
@@ -63,12 +157,15 @@ class _AdminModerationScreenState extends State<AdminModerationScreen> {
     );
     if (!ok || !mounted) return;
 
-    final error =
-        await _store.resolveReport(r.id, hide: false, note: _note.text);
+    final error = await _store.resolveReport(
+      r.id,
+      hide: false,
+      note: _note.text,
+    );
     _afterDecision(error, 'Konten dipertahankan');
   }
 
-  Future<void> _hide(ContentReport r) async {
+  Future<void> _hide() async {
     if (_note.text.trim().isEmpty) {
       setState(() => _noteError = true);
       _snack('Tulis alasan menyembunyikan konten terlebih dahulu');
@@ -78,306 +175,127 @@ class _AdminModerationScreenState extends State<AdminModerationScreen> {
       context,
       icon: Icons.visibility_off_outlined,
       title: 'Sembunyikan Konten?',
-      message: 'Konten tidak akan tampil lagi bagi pengguna. Alasanmu dicatat '
+      message:
+          'Konten tidak akan tampil lagi bagi pengguna. Alasanmu dicatat '
           'di riwayat moderasi.',
       confirmLabel: 'Ya, Sembunyikan',
+      danger: true,
     );
     if (!ok || !mounted) return;
 
-    final error =
-        await _store.resolveReport(r.id, hide: true, note: _note.text);
+    final error = await _store.resolveReport(
+      widget.report.id,
+      hide: true,
+      note: _note.text,
+    );
     _afterDecision(error, 'Konten disembunyikan');
   }
 
   void _afterDecision(String? error, String message) {
     if (!mounted) return;
-    if (error != null) return _snack(error); // catatan tetap ada
-    _note.clear();
-    setState(() {
-      _noteError = false;
-      _selectedId = null;
-    });
-    _snack(message);
+    _snack(error ?? message);
+    if (error == null) Navigator.pop(context); // gagal: catatan tetap ada
   }
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: _store,
-      builder: (context, _) {
-        final reports = _store.openReports(kind: _kind);
-        final shown = _expanded
-            ? reports
-            : reports.take(_collapsedCount).toList();
-        final selected =
-            reports.where((r) => r.id == _selectedId).firstOrNull ??
-                reports.firstOrNull;
-
-        return ListView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-          children: [
-            const AdminPageHeader(
-              title: 'Moderasi Konten',
-              subtitle: 'Tinjau laporan ulasan dan Kabar Lapak dari pelanggan.',
-            ),
-            const SizedBox(height: 16),
-            SegmentTabs(
-              labels: [
-                'Semua (${_store.openCount()})',
-                'Kabar (${_store.openCount(kind: ReportKind.news)})',
-                'Ulasan (${_store.openCount(kind: ReportKind.review)})',
-              ],
-              selected: _tab,
-              onChanged: (i) => setState(() {
-                _tab = i;
-                _selectedId = null;
-                _expanded = false;
-                _note.clear();
-                _noteError = false;
-              }),
-            ),
-            const SizedBox(height: 14),
-            AdminCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  AdminSectionHeader(
-                    title: 'Laporan perlu ditinjau',
-                    subtitle: reports.length > _collapsedCount && !_expanded
-                        ? '$_collapsedCount dari ${reports.length} laporan terbuka'
-                        : '${reports.length} laporan terbuka',
-                  ),
-                  const SizedBox(height: 14),
-                  if (reports.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 8),
-                      child: Text(
-                        'Semua laporan sudah ditinjau.',
-                        style: TextStyle(color: AppColors.textSecondary),
-                      ),
-                    )
-                  else
-                    for (final r in shown)
-                      SelectableTile(
-                        selected: r.id == selected?.id,
-                        onTap: () => _select(r.id),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              '${r.kindLabel} · ${r.targetName}',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w800,
-                                color: r.id == selected?.id
-                                    ? AppColors.primary
-                                    : AppColors.navy,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              r.reasonTitle,
-                              style: const TextStyle(
-                                fontSize: 13.5,
-                                color: AppColors.textSecondary,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              '${r.code} · ${AdminFormat.short(r.reportedAt)}',
-                              style: const TextStyle(
-                                fontSize: 12.5,
-                                color: AppColors.textSecondary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                  if (reports.length > _collapsedCount)
-                    ShowAllButton(
-                      expanded: _expanded,
-                      total: reports.length,
-                      onTap: () => setState(() => _expanded = !_expanded),
-                    ),
-                ],
-              ),
-            ),
-            if (selected != null) ...[
-              const SizedBox(height: 16),
-              _ReportDetail(
-                report: selected,
-                note: _note,
-                noteError: _noteError,
-                onKeep: () => _keep(selected),
-                onHide: () => _hide(selected),
-              ),
-            ],
-          ],
-        );
-      },
-    );
-  }
-}
-
-class _ReportDetail extends StatelessWidget {
-  const _ReportDetail({
-    required this.report,
-    required this.note,
-    required this.noteError,
-    required this.onKeep,
-    required this.onHide,
-  });
-
-  final ContentReport report;
-  final TextEditingController note;
-  final bool noteError;
-  final VoidCallback onKeep;
-  final VoidCallback onHide;
-
-  @override
-  Widget build(BuildContext context) {
-    final r = report;
+    final r = widget.report;
     final isNews = r.kind == ReportKind.news;
 
-    return AdminCard(
-      child: Column(
+    return AdminPage(
+      title: 'Detail laporan',
+      subtitle: '${r.code} · ${isNews ? 'Kabar Lapak' : 'Ulasan'}',
+      showBack: true,
+      card: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  '${r.code} · ${isNews ? 'Kabar Lapak' : 'Ulasan'}',
-                  style: const TextStyle(
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.navy,
-                  ),
-                ),
-              ),
-              const StatusPill(
-                text: 'Terbuka',
-                color: AppColors.warning,
-                background: AppColors.warningLight,
-              ),
-            ],
+          AdminTitleRow(
+            title: r.targetName,
+            subtitle:
+                'Dilaporkan pelanggan · ${AdminFormat.long(r.reportedAt)}',
+            chip: const ToneChip('Terbuka', AdminTone.warning),
+            large: true,
           ),
-          const SizedBox(height: 12),
-          Text(
-            r.targetName,
-            style: const TextStyle(
-              fontSize: 26,
-              height: 1.2,
-              fontWeight: FontWeight.w800,
-              color: AppColors.navy,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'Dilaporkan pelanggan · ${AdminFormat.long(r.reportedAt)}',
-            style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
-          ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           AdminInfoBox(
             title: r.reasonTitle,
             body: '“${r.reasonQuote}”',
-            tone: AdminTone.warning,
+            tone: AdminTone.danger,
           ),
           const SizedBox(height: 12),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: AppColors.fieldFill,
-              borderRadius: BorderRadius.circular(18),
-            ),
+          AdminQuoteBox(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  '${isNews ? 'KABAR' : 'ULASAN'} ASLI${r.contentHidden ? ' · SUDAH DISEMBUNYIKAN' : ''}',
-                  style: const TextStyle(
-                    fontSize: 10.5,
-                    letterSpacing: 0.6,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textSecondary,
-                  ),
+                AdminNote(
+                  '${isNews ? 'KABAR' : 'ULASAN'} ASLI'
+                  '${r.contentHidden ? ' · SUDAH DISEMBUNYIKAN' : ''}',
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 6),
                 Text(
                   r.contentTitle,
                   style: const TextStyle(
-                    fontSize: 19,
-                    fontWeight: FontWeight.w800,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
                     color: AppColors.navy,
                   ),
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  r.contentBody.isEmpty
-                      ? 'Tanpa teks.'
-                      : '“${r.contentBody}”',
+                  r.contentBody.isEmpty ? 'Tanpa teks.' : '“${r.contentBody}”',
                   style: const TextStyle(
-                    fontSize: 15,
+                    fontSize: 14.5,
                     height: 1.45,
                     color: AppColors.navy,
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text(
-                  'Diterbitkan ${AdminFormat.long(r.publishedAt)}',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
+                AdminNote('Diterbitkan ${AdminFormat.long(r.publishedAt)}'),
               ],
             ),
           ),
-          const SizedBox(height: 14),
-          const AdminInfoBox(
-            title: 'Tinjau konteks sebelum bertindak',
-            body: 'Laporan belum membuktikan pelanggaran. Kritik yang wajar tidak '
-                'dihapus; sembunyikan hanya konten yang melanggar pedoman.',
-          ),
-          const SizedBox(height: 16),
-          const Text(
-            'Catatan keputusan',
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w800,
-              color: AppColors.navy,
-            ),
-          ),
-          const SizedBox(height: 8),
-          AppTextField(
-            hint: 'Tulis hasil pemeriksaan dan alasan tindakan...',
-            controller: note,
-            keyboardType: TextInputType.multiline,
-            minLines: 3,
-            maxLines: 5,
-          ),
-          const NotePrivacyHint(),
-          const SizedBox(height: 8),
-          Text(
-            'Alasan wajib jika konten disembunyikan.',
-            style: TextStyle(
-              fontSize: 12.5,
-              fontWeight: noteError ? FontWeight.w800 : FontWeight.w500,
-              color: AppColors.error,
-            ),
-          ),
-          const SizedBox(height: 14),
-          PrimaryButton(label: 'Pertahankan konten', onPressed: onKeep),
-          const SizedBox(height: 10),
-          DangerOutlineButton(label: 'Sembunyikan konten', onPressed: onHide),
-          const SizedBox(height: 12),
-          const Text(
-            'Belum ada keputusan. Semua tindakan dicatat di riwayat moderasi.',
-            style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
-          ),
         ],
       ),
+      children: [
+        const AdminInfoBox(
+          title: 'Tinjau konteks sebelum bertindak',
+          body:
+              'Laporan belum membuktikan pelanggaran. Kritik yang wajar tidak '
+              'dihapus; sembunyikan hanya konten yang melanggar pedoman.',
+        ),
+        SectionCard(
+          title: 'Catatan keputusan',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AppTextField(
+                hint: 'Tulis hasil pemeriksaan dan alasan tindakan...',
+                controller: _note,
+                keyboardType: TextInputType.multiline,
+                minLines: 3,
+                maxLines: 5,
+              ),
+              const NotePrivacyHint(),
+              AdminFieldError(
+                'Alasan wajib jika konten disembunyikan.',
+                strong: _noteError,
+              ),
+              const SizedBox(height: 16),
+              PrimaryButton(label: 'Pertahankan konten', onPressed: _keep),
+              const SizedBox(height: 10),
+              DangerOutlineButton(
+                label: 'Sembunyikan konten',
+                onPressed: _hide,
+              ),
+              const SizedBox(height: 12),
+              const AdminNote(
+                'Belum ada keputusan. Semua tindakan dicatat di riwayat '
+                'moderasi.',
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
