@@ -52,22 +52,24 @@ Tujuan: **ganti SEMUA data/kode dummy dengan data Supabase asli.**
 | 3A | Pelanggan: Beranda, Jelajahi, Scan Area, kategori, pencarian, Tersimpan, Detail Lapak, rute, statistik | selesai, diuji Adit (kekurangan diperbaiki bersama kalau ditemukan) |
 | 3B | Pelanggan: ulasan, laporan, notifikasi, kabar lapak, bisukan kabar, riwayat pencarian dari server | selesai, diuji |
 | 4 | Admin: verifikasi, moderasi, pengguna (+hapus akun), informasi, kategori (+ikon), tren, ekspor | selesai, diuji |
-| 5 | Bersih-bersih dummy, penyedia peta/rute produksi, domain tautan bagikan, SMTP | belum |
-
-### Rincian 3B
-- `ReviewsStore` (ulasan) masih di memori → pindah ke tabel `reviews` (unik per `lapak_id`+`user_id`); rating dan jumlah ulasan dari view `lapak_ratings`.
-- "Laporkan" (`report_sheet.dart`) masih memanggil `AdminStore.submitReport` → tulis ke tabel `reports` (`reporter_id`, alasan, catatan; unik per pelapor+target).
-- Notifikasi pelanggan dari tabel `notifications` (jenis hanya `news`); bisukan kabar lewat `news_mutes`.
-- Kabar lapak untuk pelanggan: `lapak_news` + `news_photos` (sisi mitra sudah selesai).
-- "Ulasan Lapak"/"Ulasan terbaru" di sisi mitra dari server.
-- Riwayat pencarian: sambungkan `customer_search_screen.dart` ke `record_search` / `get_search_history` (saat ini disimpan lokal).
+| 5A | `info_items` di layar panduan/privasi/bantuan, ikon unggahan di peta, samaran nomor di ekspor, bersih-bersih dummy | kode selesai, belum diuji; hapus foto akun terhapus menunggu pilihan Adit |
+| 5B | Penyedia peta/rute produksi, titik pusat wilayah, domain tautan bagikan, SMTP, deep link | belum |
 
 ### Rincian 4
 - `AdminStore` kini salinan data server (`AdminRepository`); setiap tindakan lewat RPC/tabel lalu semua dimuat ulang. Datanya untuk tes: `test/admin_fixture.dart`.
-- Belum ada: layar pelanggan/mitra yang membaca `info_items` (panduan, privasi, dan bantuan masih dari `support_content.dart`);
-  penanda peta memakai ikon kategori bawaan, bukan ikon unggahan; berkas foto milik akun yang dihapus tertinggal di Storage.
 
-### Rincian 5
+### Rincian 5A
+- Panduan, privasi, dan bantuan dibaca dari `info_items` terbit sesuai peran (`support/data/info_repository.dart`, tamu = pelanggan).
+  Per jenis: ada isi server → menggantikan seluruh teks cadangan di `support_content.dart`; kosong/gagal → cadangan.
+  Kebijakan → layar privasi, Bantuan → tanya jawab, Panduan + Artikel + Pengumuman → `guide_screen.dart`.
+- Penanda peta memakai `iconUrl` kategori, dengan ikon bawaan sebagai cadangan (`CategoryIcon`).
+- Teks bebas di ekspor lewat `AdminExportBuilder.maskPhones`; kolom catatan admin baru wajib memakai `NotePrivacyHint`.
+- Belum: berkas foto milik akun yang dihapus masih tertinggal di Storage. Jangan menghapus `storage.objects` lewat SQL
+  (berkasnya jadi yatim); hapus lewat Storage API.
+- Belum: tombol Masuk dengan Google, pencarian alamat di "Atur Lokasi", halaman Ketentuan Layanan, kontak admin asli
+  (`SupportContent.adminWhatsApp/adminEmail`).
+
+### Rincian 5B
 - Titik pusat Tapalang Barat untuk `DEFAULT_LAT/LON/PLACE`: **tanyakan koordinatnya ke Adit, jangan menebak.**
 - Pilih penyedia peta (tile) dan rute produksi (OSM publik dan OSRM demo tidak untuk produksi).
 - Domain asli untuk tautan bagikan (`AppLinks.baseUrl`).
@@ -75,9 +77,6 @@ Tujuan: **ganti SEMUA data/kode dummy dengan data Supabase asli.**
 - Deep link agar tautan reset sandi/konfirmasi email membuka aplikasi di HP (saat ini hanya berfungsi di web).
 
 ## Yang perlu dicek / dibersihkan
-- File dummy lama harus **sudah terhapus**; kalau masih ada, hapus: `lib/features/customer/data/dummy_umkm.dart`, `dummy_umkm_locations.dart`,
-  `lbs_filter.dart`, `lbs_search_service.dart`, `test/lbs_test.dart`, `test/lbs_search_service_test.dart`.
-- `test/widget_test.dart` bawaan Flutter mungkin masih merujuk `MyApp`; ganti/hapus (kelas aplikasi bernama `LalangApp`).
 - Pengaturan Supabase: **Authentication → URL Configuration → Redirect URLs** berisi `http://localhost:*/**` (untuk tes reset sandi di Chrome).
   Untuk pengembangan boleh mematikan "Confirm email".
 

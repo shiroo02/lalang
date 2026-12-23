@@ -43,11 +43,11 @@ Admin **tidak bisa** dibuat dari aplikasi (sengaja, demi keamanan).
    apa pun peran yang dipilih.
 
 ## 4. Hubungkan aplikasi
-1. Di terminal proyek: `flutter pub add supabase_flutter`
+1. Di terminal proyek: `flutter pub get`
 2. Salin `env.example.json` menjadi `env.json`, isi:
    - `SUPABASE_URL` → **Project Settings → API** (Project URL)
    - `SUPABASE_ANON_KEY` → kunci **anon** (atau **publishable**) — bukan `service_role`!
-3. Tambahkan `env.json` ke `.gitignore`.
+3. Pastikan `env.json` tetap ada di `.gitignore` (sudah).
 4. Jalankan:
    - Terminal: `flutter run -d chrome --dart-define-from-file=env.json`
    - Android Studio: *Run → Edit Configurations → Additional run args* →
@@ -78,32 +78,32 @@ pengembangan/pemakaian ringan. Pengaturannya ada di satu tempat
 Ganti penyedia cukup mengubah nilai-nilai itu. Syarat & batas gratis tiap
 penyedia berubah-ubah — baca halaman resmi sebelum memutuskan.
 
-## 7. Menyetujui lapak untuk uji coba (sebelum dashboard admin tersambung)
-Lapak baru selalu berstatus *menunggu verifikasi*, dan dashboard admin baru
-tersambung di tahap 4. Untuk menguji buka/tutup, Live GPS, dan kabar, setujui
-lapak lewat SQL Editor:
+## 7. Menyetujui lapak
+Lapak baru selalu berstatus *menunggu verifikasi*. Masuk sebagai admin, buka
+**Verifikasi**, lalu setujui atau tolak dengan alasan. Jangan mengubah status
+lewat SQL: keputusan itu tidak tercatat di jejak audit.
 
-```sql
--- setujui
-update public.lapak
-   set status = 'approved', approved_at = now(), decided_at = now()
- where name = 'NAMA LAPAK KAMU';
+## 8. Informasi untuk pengguna
+Isi menu admin **Informasi** yang diterbitkan tampil di aplikasi sesuai sasaran
+(Semua / Pelanggan / Mitra; tamu dianggap pelanggan):
 
--- atau tolak (untuk menguji alur "ajukan ulang")
-update public.lapak
-   set status = 'rejected', decision_note = 'Foto kurang jelas', decided_at = now()
- where name = 'NAMA LAPAK KAMU';
-```
-Lalu tarik layar Lapak Saya ke bawah untuk menyegarkan.
+| Jenis | Tampil di |
+|---|---|
+| Kebijakan | Kebijakan Privasi |
+| Bantuan | Pusat Bantuan (judul = pertanyaan, isi = jawaban) |
+| Panduan, Artikel, Pengumuman | Panduan |
 
-## 8. Tahap pengerjaan
-| Tahap | Isi | Status |
-|---|---|---|
-| 1 | Database, login/daftar nyata, peran dari server, sesi tersimpan, ubah profil & sandi | **siap diuji** |
-| 2 | Mitra: lapak, jam buka, foto (Storage), buka/tutup, Live GPS, kabar, statistik | **siap diuji** |
-| 3 | Pelanggan: pencarian terdekat (RPC), favorit, ulasan, laporan, notifikasi | |
-| 4 | Admin: verifikasi, moderasi, pengguna, informasi, kategori, grafik & ekspor dari data nyata | |
-| 5 | Bersih-bersih: hapus seluruh data contoh dari kode | |
+Begitu ada satu isi terbit untuk Kebijakan, Bantuan, atau Panduan, seluruh teks
+bawaan aplikasi untuk jenis itu diganti. Terbitkan setelah isinya lengkap.
+Sasaran hanya mengatur tampilan, bukan kerahasiaan: semua isi yang terbit bisa
+dibaca siapa pun lewat API.
 
-Selama tahap 2–4 belum selesai, layar yang belum tersambung masih memakai data
-contoh — akun, peran, dan profil sudah nyata sejak tahap 1.
+## 9. Berkas foto di Storage
+`admin_delete_user` menghapus data akun, tetapi **belum** menghapus berkas
+fotonya di bucket `lapak-photos` dan `news-photos` (folder pertama = id akun).
+Jangan menghapus baris `storage.objects` lewat SQL: berkasnya tetap tertinggal.
+Hapus lewat **Storage** di Dashboard atau Storage API.
+
+## 10. Status
+Tahap 1–4 sudah diuji. Sejak tahap 5A tidak ada lagi data usaha contoh di
+aplikasi. Rincian tahap ada di `CLAUDE.md`.
