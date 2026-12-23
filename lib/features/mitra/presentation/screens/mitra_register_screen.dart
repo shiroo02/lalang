@@ -188,6 +188,7 @@ class _MitraRegisterScreenState extends State<MitraRegisterScreen> {
                       const SizedBox(height: 8),
                       PrimaryButton(
                         label: 'Lanjutkan Pendaftaran',
+                        trailingIcon: Icons.arrow_forward,
                         isLoading: _loading,
                         onPressed: _onContinue,
                       ),

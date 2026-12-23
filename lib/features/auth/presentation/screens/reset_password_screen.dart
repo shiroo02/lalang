@@ -107,6 +107,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                         const SizedBox(height: 28),
                         PrimaryButton(
                           label: 'Simpan Kata Sandi',
+                          trailingIcon: Icons.check,
                           isLoading: _saving,
                           onPressed: _save,
                         ),

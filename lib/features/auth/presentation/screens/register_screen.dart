@@ -141,6 +141,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       const SizedBox(height: 24),
                       PrimaryButton(
                         label: 'Daftar Sekarang',
+                        trailingIcon: Icons.arrow_forward,
                         isLoading: _loading,
                         onPressed: _onRegister,
                       ),
