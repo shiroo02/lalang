@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 
-/// Banner informasi berlatar biru muda dengan ikon (i).
+/// Banner informasi berlatar biru muda dengan ikon (i) dan judul opsional.
 class InfoBanner extends StatelessWidget {
-  const InfoBanner({super.key, required this.text});
+  const InfoBanner({super.key, this.title, required this.text});
 
+  final String? title;
   final String text;
 
   @override
@@ -15,20 +16,41 @@ class InfoBanner extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppColors.primaryLight,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
       ),
       child: Row(
+        crossAxisAlignment: title == null
+            ? CrossAxisAlignment.center
+            : CrossAxisAlignment.start,
         children: [
           const Icon(Icons.info_outline, size: 22, color: AppColors.primary),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(
-              text,
-              style: const TextStyle(
-                fontSize: 13.5,
-                height: 1.4,
-                color: AppColors.navy,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (title != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: Text(
+                      title!,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.navy,
+                      ),
+                    ),
+                  ),
+                Text(
+                  text,
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    height: 1.4,
+                    color: AppColors.navy,
+                  ),
+                ),
+              ],
             ),
           ),
         ],

@@ -16,6 +16,18 @@ class AppTheme {
       ),
       scaffoldBackgroundColor: Colors.white,
       textTheme: GoogleFonts.interTextTheme(),
+      dialogTheme: DialogThemeData(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: AppColors.navy,
+        contentTextStyle: GoogleFonts.inter(fontSize: 14, color: Colors.white),
+        actionTextColor: AppColors.accentOrangeLight,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      ),
     );
   }
 }

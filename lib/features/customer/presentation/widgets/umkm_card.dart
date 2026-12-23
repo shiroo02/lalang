@@ -8,12 +8,13 @@ import '../../models/umkm.dart';
 import 'category_icon.dart';
 import 'open_status_chip.dart';
 
-enum UmkmCardStyle { row, vertical, highlighted }
+enum UmkmCardStyle { row, vertical, highlighted, saved }
 
-/// Komponen UMKM Card tunggal dengan 3 varian:
+/// Komponen UMKM Card tunggal dengan 4 varian:
 /// - `UmkmCard.row`         : baris ringkas (Home "Toko"/"Jasa", daftar hasil scan)
 /// - `UmkmCard.vertical`    : kartu foto di atas (Home "UMKM pilihan")
 /// - `UmkmCard.highlighted` : kartu terpilih + tombol detail dan rute (peta)
+/// - `UmkmCard.saved`       : favorit + tombol hati dan rute (Tersimpan)
 class UmkmCard extends StatelessWidget {
   const UmkmCard.row({
     super.key,
@@ -42,6 +43,15 @@ class UmkmCard extends StatelessWidget {
         onFavoriteTap = null,
         isFavorite = false;
 
+  const UmkmCard.saved({
+    super.key,
+    required this.umkm,
+    this.onTap,
+    this.onRouteTap,
+    this.onFavoriteTap,
+  })  : style = UmkmCardStyle.saved,
+        isFavorite = true;
+
   final Umkm umkm;
   final UmkmCardStyle style;
   final VoidCallback? onTap;
@@ -58,6 +68,8 @@ class UmkmCard extends StatelessWidget {
         return _buildVertical();
       case UmkmCardStyle.highlighted:
         return _buildHighlighted();
+      case UmkmCardStyle.saved:
+        return _buildSaved();
     }
   }
 
@@ -186,6 +198,62 @@ class UmkmCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  // ---------- saved ----------
+  Widget _buildSaved() {
+    return _shell(
+      radius: 24,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                _UmkmImage(umkm: umkm, width: 64, height: 64, radius: 16),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _name(16),
+                      _subtitle(umkm.tagline),
+                      const SizedBox(height: 4),
+                      _MetaLine(umkm: umkm),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                IconButton(
+                  tooltip: 'Hapus dari Tersimpan',
+                  onPressed: onFavoriteTap,
+                  style: IconButton.styleFrom(
+                    backgroundColor: AppColors.errorLight,
+                    foregroundColor: AppColors.error,
+                  ),
+                  icon: const Icon(Icons.favorite, size: 20),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                OpenStatusChip(umkm),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: SecondaryButton(
+                    label: 'Arahkan Rute',
+                    leadingIcon: Icons.directions_outlined,
+                    height: 42,
+                    onPressed: onRouteTap,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

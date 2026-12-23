@@ -13,6 +13,7 @@ class PrimaryButton extends StatelessWidget {
     this.trailingIcon,
     this.isLoading = false,
     this.height = 56,
+    this.danger = false,
   });
 
   final String label;
@@ -22,11 +23,15 @@ class PrimaryButton extends StatelessWidget {
   final bool isLoading;
   final double height;
 
+  /// Merah, untuk keluar, melaporkan, atau menghapus.
+  final bool danger;
+
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null && !isLoading;
 
     final alpha = enabled ? 1.0 : 0.4;
+    final color = danger ? AppColors.error : AppColors.primary;
     final content = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -48,14 +53,14 @@ class PrimaryButton extends StatelessWidget {
         shape: const StadiumBorder(),
         gradient: LinearGradient(
           colors: [
-            AppColors.primary.withValues(alpha: alpha),
-            AppColors.primaryDark.withValues(alpha: alpha),
+            color.withValues(alpha: alpha),
+            (danger ? color : AppColors.primaryDark).withValues(alpha: alpha),
           ],
         ),
         shadows: [
           if (enabled)
             BoxShadow(
-              color: AppColors.primary.withValues(alpha: 0.25),
+              color: color.withValues(alpha: 0.25),
               blurRadius: 16,
               offset: const Offset(0, 6),
             ),
@@ -71,9 +76,7 @@ class PrimaryButton extends StatelessWidget {
           shadowColor: Colors.transparent,
           elevation: 0,
           shape: const StadiumBorder(),
-          padding: trailingIcon == null
-              ? null
-              : const EdgeInsets.symmetric(horizontal: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
           // Dari tema, agar tetap memakai Inter.
           textStyle: Theme.of(context)
               .textTheme
@@ -98,7 +101,7 @@ class PrimaryButton extends StatelessWidget {
                       CircleAvatar(
                         radius: 16,
                         backgroundColor: Colors.white,
-                        foregroundColor: AppColors.primary,
+                        foregroundColor: color,
                         child: Icon(trailingIcon, size: 18),
                       ),
                     ],

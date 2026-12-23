@@ -113,7 +113,7 @@ class _LalangHeroState extends State<LalangHero>
                         widget.trailing ?? const LalangBrand(),
                         if (showMap) ...[
                           const SizedBox(width: 12),
-                          const Flexible(child: _PlaceChip()),
+                          const Flexible(child: HeroChip(AppDefaults.fallbackPlace)),
                         ],
                       ],
                     ),
@@ -160,8 +160,11 @@ class _LalangHeroState extends State<LalangHero>
   }
 }
 
-class _PlaceChip extends StatelessWidget {
-  const _PlaceChip();
+/// Chip transparan di atas hero biru (nama tempat, jumlah lapak).
+class HeroChip extends StatelessWidget {
+  const HeroChip(this.label, {super.key});
+
+  final String label;
 
   @override
   Widget build(BuildContext context) {
@@ -173,11 +176,11 @@ class _PlaceChip extends StatelessWidget {
           side: BorderSide(color: Colors.white.withValues(alpha: 0.3)),
         ),
       ),
-      child: const Text(
-        AppDefaults.fallbackPlace,
+      child: Text(
+        label,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: TextStyle(fontSize: 12, color: Colors.white),
+        style: const TextStyle(fontSize: 12, color: Colors.white),
       ),
     );
   }

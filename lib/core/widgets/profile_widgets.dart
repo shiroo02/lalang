@@ -1,8 +1,129 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import 'status_chip.dart';
 
-/// Kartu profil: avatar inisial, nama, email, tautan "Edit Profil".
+/// Lingkaran biru berisi inisial nama ("Adit Pratama" -> "AP").
+class InitialsAvatar extends StatelessWidget {
+  const InitialsAvatar({super.key, required this.name, this.size = 72});
+
+  final String name;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
+    final initials = parts.take(2).map((p) => p[0].toUpperCase()).join();
+
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: const BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.primary, AppColors.primaryDark],
+        ),
+      ),
+      child: Text(
+        initials.isEmpty ? '?' : initials,
+        textScaler: TextScaler.noScaling, // bagian dari gambar avatar
+        style: TextStyle(
+          fontSize: size * 0.34,
+          fontWeight: FontWeight.w700,
+          color: Colors.white,
+        ),
+      ),
+    );
+  }
+}
+
+/// Avatar inisial, nama, dan email. [badge] = chip peran, [onEdit] = tautan
+/// "Edit Profil"; keduanya opsional.
+class ProfileSummary extends StatelessWidget {
+  const ProfileSummary({
+    super.key,
+    required this.name,
+    required this.email,
+    this.badge,
+    this.onEdit,
+  });
+
+  final String name;
+  final String email;
+  final String? badge;
+  final VoidCallback? onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        InitialsAvatar(name: name),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.navy,
+                    ),
+                  ),
+                  if (badge != null)
+                    StatusChip(
+                      label: badge!,
+                      background: AppColors.primaryLight,
+                      foreground: AppColors.primary,
+                    ),
+                ],
+              ),
+              const SizedBox(height: 2),
+              Text(
+                email,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              if (onEdit != null)
+                InkWell(
+                  onTap: onEdit,
+                  borderRadius: BorderRadius.circular(6),
+                  child: const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 6),
+                    child: Text(
+                      'Edit Profil',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// [ProfileSummary] dalam kartu putih sendiri.
 class ProfileCard extends StatelessWidget {
   const ProfileCard({
     super.key,
@@ -15,11 +136,6 @@ class ProfileCard extends StatelessWidget {
   final String email;
   final VoidCallback? onEdit;
 
-  String get _initials {
-    final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
-    return parts.take(2).map((p) => p[0].toUpperCase()).join();
-  }
-
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -30,71 +146,7 @@ class ProfileCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: AppColors.border),
       ),
-      child: Row(
-        children: [
-          Container(
-            width: 76,
-            height: 76,
-            alignment: Alignment.center,
-            decoration: const BoxDecoration(
-              color: AppColors.primaryLight,
-              shape: BoxShape.circle,
-            ),
-            child: Text(
-              _initials,
-              style: const TextStyle(
-                fontSize: 26,
-                fontWeight: FontWeight.w800,
-                color: AppColors.primary,
-              ),
-            ),
-          ),
-          const SizedBox(width: 18),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.navy,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  email,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                InkWell(
-                  onTap: onEdit,
-                  borderRadius: BorderRadius.circular(6),
-                  child: const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 4),
-                    child: Text(
-                      'Edit Profil',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+      child: ProfileSummary(name: name, email: email, onEdit: onEdit),
     );
   }
 }
@@ -119,13 +171,12 @@ class MenuListCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
+    return Material(
+      color: Colors.white,
       clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: Colors.white,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.border),
+        side: const BorderSide(color: AppColors.border),
       ),
       child: Column(
         children: [
@@ -134,17 +185,17 @@ class MenuListCard extends StatelessWidget {
               onTap: items[i].onTap,
               child: Padding(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 17),
                 child: Row(
                   children: [
-                    Icon(items[i].icon, size: 26, color: AppColors.textSecondary),
+                    Icon(items[i].icon, size: 24, color: AppColors.primary),
                     const SizedBox(width: 16),
                     Expanded(
                       child: Text(
                         items[i].title,
                         style: const TextStyle(
                           fontSize: 15,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w500,
                           color: AppColors.navy,
                         ),
                       ),
@@ -164,7 +215,7 @@ class MenuListCard extends StatelessWidget {
   }
 }
 
-/// Tombol "Keluar": putih, garis & teks merah.
+/// Tombol "Keluar": pil putih, ikon dan teks merah.
 class DangerOutlinedButton extends StatelessWidget {
   const DangerOutlinedButton({
     super.key,
@@ -180,18 +231,21 @@ class DangerOutlinedButton extends StatelessWidget {
     return SizedBox(
       width: double.infinity,
       height: 56,
-      child: OutlinedButton(
+      child: OutlinedButton.icon(
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
           backgroundColor: Colors.white,
           foregroundColor: AppColors.error,
-          side: const BorderSide(color: AppColors.error, width: 1.2),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-          ),
-          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+          side: const BorderSide(color: AppColors.border),
+          shape: const StadiumBorder(),
+          // Dari tema, agar tetap memakai Inter.
+          textStyle: Theme.of(context)
+              .textTheme
+              .labelLarge
+              ?.copyWith(fontSize: 16, fontWeight: FontWeight.w600),
         ),
-        child: Text(label),
+        icon: const Icon(Icons.logout, size: 20),
+        label: Text(label),
       ),
     );
   }

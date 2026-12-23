@@ -28,6 +28,7 @@ class SecondaryButton extends StatelessWidget {
           foregroundColor: AppColors.navy,
           side: const BorderSide(color: AppColors.border),
           shape: const StadiumBorder(),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
           // Dari tema, agar tetap memakai Inter.
           textStyle: Theme.of(context)
               .textTheme

@@ -5,7 +5,9 @@ import '../../../../core/backend/storage_urls.dart';
 import '../../../../core/lbs/location_service.dart';
 import '../../../../core/session/session_store.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/centered_header.dart';
+import '../../../../core/widgets/elevated_form_card.dart';
+import '../../../../core/widgets/info_banner.dart';
+import '../../../../core/widgets/lalang_hero.dart';
 import '../../../../core/widgets/photo_thumb.dart';
 import '../../../news/data/news_repository.dart';
 import '../../../news/presentation/screens/news_detail_screen.dart';
@@ -100,79 +102,73 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.pageBg,
-      body: Column(
-        children: [
-          const CenteredHeader(title: 'Notifikasi'),
-          Expanded(
-            child: ListenableBuilder(
-              listenable: NotificationsStore.instance,
-              builder: (context, _) {
-                final items = NotificationsStore.instance.items;
-                return ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-                  children: [
-                    if (SessionStore.instance.isLoggedIn) ...[
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: AppColors.primaryLight,
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'Kabar dari lapak favoritmu',
-                              style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.primary,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              NotificationsStore.instance.error ??
-                                  'Stok baru dan promo dari lapak yang kamu simpan.',
-                              style: const TextStyle(
-                                fontSize: 13.5,
-                                height: 1.4,
-                                color: AppColors.textSecondary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                    ],
-                    Container(
-                      clipBehavior: Clip.antiAlias,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(24),
-                        border: Border.all(color: AppColors.border),
-                      ),
-                      child: Column(
-                        children: [
-                          for (var i = 0; i < items.length; i++) ...[
-                            _NotificationTile(
-                              item: items[i],
-                              onTap: () => _onTap(items[i]),
-                            ),
-                            if (i < items.length - 1)
-                              const Divider(height: 1, color: AppColors.border),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ],
-                );
-              },
-            ),
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        top: false, // hero mengisi area status bar
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              const LalangHero(
+                height: 0,
+                showBack: true,
+                title: Text('Notifikasi'),
+              ),
+              ElevatedFormCard(
+                padding: const EdgeInsets.all(16),
+                child: ListenableBuilder(
+                  listenable: NotificationsStore.instance,
+                  builder: (context, _) => _buildList(),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
+    );
+  }
+
+  Widget _buildList() {
+    final today = DateUtils.dateOnly(DateTime.now());
+    final items = NotificationsStore.instance.items;
+    final (recent, older) = (
+      [for (final n in items) if (!n.createdAt.isBefore(today)) n],
+      [for (final n in items) if (n.createdAt.isBefore(today)) n],
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (SessionStore.instance.isLoggedIn) ...[
+          InfoBanner(
+            title: 'Kabar dari lapak favoritmu',
+            text: NotificationsStore.instance.error ??
+                'Stok baru dan promo dari lapak yang kamu simpan.',
+          ),
+          const SizedBox(height: 8),
+        ],
+        for (final (label, group) in [
+          ('Hari ini', recent),
+          ('Sebelumnya', older),
+        ])
+          if (group.isNotEmpty) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 10, 4, 10),
+              child: Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ),
+            for (final n in group)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: _NotificationTile(item: n, onTap: () => _onTap(n)),
+              ),
+          ],
+      ],
     );
   }
 }
@@ -185,86 +181,101 @@ class _NotificationTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isNews = item.kind == NotificationKind.lapakNews;
-
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (isNews)
-              PhotoThumb(
-                url: item.thumbPath == null
-                    ? null
-                    : StorageUrls.newsPhoto(item.thumbPath!),
-                size: 56,
-                radius: 16,
-                fallbackIcon: Icons.campaign_outlined,
-              )
-            else
-              Container(
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(
-                  color: AppColors.fieldFill,
-                  borderRadius: BorderRadius.circular(16),
+    return Material(
+      color: item.unread
+          ? AppColors.primaryLight.withValues(alpha: 0.6)
+          : Colors.white,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: BorderSide(
+          color: item.unread
+              ? AppColors.primary.withValues(alpha: 0.25)
+              : AppColors.border,
+        ),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (item.thumbPath != null)
+                PhotoThumb(
+                  url: StorageUrls.newsPhoto(item.thumbPath!),
+                  size: 44,
+                  radius: 22,
+                  fallbackIcon: Icons.campaign_outlined,
+                )
+              else
+                CircleAvatar(
+                  radius: 22,
+                  backgroundColor:
+                      item.unread ? Colors.white : AppColors.fieldFill,
+                  foregroundColor: switch (item.kind) {
+                    NotificationKind.lapakNews => AppColors.accentOrange,
+                    NotificationKind.reviewPosted => AppColors.success,
+                    _ => AppColors.primary,
+                  },
+                  child: Icon(item.icon, size: 22),
                 ),
-                child: Icon(item.icon, color: AppColors.textSecondary),
-              ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    item.title,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.navy,
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.title,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.navy,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    item.body,
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      height: 1.4,
-                      color: AppColors.textSecondary,
+                    const SizedBox(height: 4),
+                    Text(
+                      item.body,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        height: 1.4,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    item.timeLabel,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.textSecondary,
+                    const SizedBox(height: 6),
+                    Text(
+                      item.timeLabel,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ),
-            if (item.unread)
-              Container(
-                margin: const EdgeInsets.only(top: 6, left: 8),
-                width: 9,
-                height: 9,
-                decoration: const BoxDecoration(
-                  color: AppColors.primary,
-                  shape: BoxShape.circle,
+                  ],
                 ),
-              )
-            else if (item.isTappable)
-              const Padding(
-                padding: EdgeInsets.only(top: 2, left: 4),
-                child: Icon(Icons.chevron_right,
-                    size: 20, color: AppColors.textSecondary),
               ),
-          ],
+              if (item.unread)
+                Semantics(
+                  label: 'Belum dibaca',
+                  child: Container(
+                    margin: const EdgeInsets.only(top: 6, left: 8),
+                    width: 9,
+                    height: 9,
+                    decoration: const BoxDecoration(
+                      color: AppColors.primary,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                )
+              else if (item.isTappable)
+                const Padding(
+                  padding: EdgeInsets.only(top: 2, left: 4),
+                  child: Icon(Icons.chevron_right,
+                      size: 20, color: AppColors.textSecondary),
+                ),
+            ],
+          ),
         ),
       ),
     );

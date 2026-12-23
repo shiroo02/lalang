@@ -3,17 +3,13 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 
 /// Isi dasar bottom sheet: pegangan, judul, tombol tutup, lalu [child].
+/// Tanpa [title] hanya pegangan dan [child].
 /// Buka dengan `AppSheet.show(context, const SheetKu())`; nilai dari
 /// `Navigator.pop` dikembalikan, `null` bila ditutup.
 class AppSheet extends StatelessWidget {
-  const AppSheet({
-    super.key,
-    required this.title,
-    this.subtitle,
-    required this.child,
-  });
+  const AppSheet({super.key, this.title, this.subtitle, required this.child});
 
-  final String title;
+  final String? title;
   final String? subtitle;
   final Widget child;
 
@@ -54,29 +50,30 @@ class AppSheet extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      title,
-                      style: const TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.navy,
+              if (title != null)
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        title!,
+                        style: const TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.navy,
+                        ),
                       ),
                     ),
-                  ),
-                  IconButton(
-                    tooltip: 'Tutup',
-                    onPressed: () => Navigator.pop(context),
-                    style: IconButton.styleFrom(
-                      backgroundColor: AppColors.fieldFill,
-                      foregroundColor: AppColors.navy,
+                    IconButton(
+                      tooltip: 'Tutup',
+                      onPressed: () => Navigator.pop(context),
+                      style: IconButton.styleFrom(
+                        backgroundColor: AppColors.fieldFill,
+                        foregroundColor: AppColors.navy,
+                      ),
+                      icon: const Icon(Icons.close, size: 20),
                     ),
-                    icon: const Icon(Icons.close, size: 20),
-                  ),
-                ],
-              ),
+                  ],
+                ),
               if (subtitle != null) ...[
                 const SizedBox(height: 4),
                 Text(
@@ -88,7 +85,7 @@ class AppSheet extends StatelessWidget {
                   ),
                 ),
               ],
-              const SizedBox(height: 20),
+              if (title != null) const SizedBox(height: 20),
               child,
             ],
           ),

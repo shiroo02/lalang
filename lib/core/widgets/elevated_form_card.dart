@@ -5,9 +5,16 @@ import '../theme/app_colors.dart';
 /// Kartu putih untuk isi/form di bawah `LalangHero`. Letakkan tepat setelah
 /// hero dalam satu Column; kartu naik menimpa hero.
 class ElevatedFormCard extends StatelessWidget {
-  const ElevatedFormCard({super.key, required this.child});
+  const ElevatedFormCard({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(24),
+  });
 
   final Widget child;
+
+  /// Lebih sempit (16) bila isinya kartu lagi.
+  final EdgeInsets padding;
 
   @override
   Widget build(BuildContext context) {
@@ -16,7 +23,7 @@ class ElevatedFormCard extends StatelessWidget {
       child: Container(
         width: double.infinity,
         margin: const EdgeInsets.symmetric(horizontal: 16),
-        padding: const EdgeInsets.all(24),
+        padding: padding,
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(28),
