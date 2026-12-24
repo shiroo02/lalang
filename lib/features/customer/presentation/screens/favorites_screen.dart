@@ -3,7 +3,10 @@ import 'package:flutter/material.dart';
 import '../../../../core/lbs/location_service.dart';
 import '../../../../core/widgets/elevated_form_card.dart';
 import '../../../../core/widgets/info_banner.dart';
+import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/lalang_hero.dart';
+import '../../../../core/widgets/load_error.dart';
+import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/pull_refresh.dart';
 import '../../../../app/app_navigator.dart';
 import '../../../../core/session/session_store.dart';
@@ -63,6 +66,13 @@ class FavoritesScreen extends StatelessWidget {
                     padding: const EdgeInsets.all(16),
                     child: Column(
                       children: [
+                        if (FavoritesStore.instance.error case final error?) ...[
+                          LoadError(
+                            message: error,
+                            onRetry: FavoritesStore.instance.load,
+                          ),
+                          const SizedBox(height: 12),
+                        ],
                         InfoBanner(
                           title: 'Lapak tersimpan',
                           text: LocationStore.instance.last == null
@@ -95,6 +105,21 @@ class FavoritesScreen extends StatelessWidget {
     final store = FavoritesStore.instance;
     if (store.loading && !store.loaded) {
       return const Center(child: CircularProgressIndicator());
+    }
+    if (store.error != null) {
+      return Padding(
+        padding: const EdgeInsets.all(24),
+        child: Center(
+          child: EmptyState(
+            icon: Icons.cloud_off_outlined,
+            title: 'Gagal memuat',
+            message: store.error,
+            actions: [
+              PrimaryButton(label: 'Coba lagi', onPressed: store.load),
+            ],
+          ),
+        ),
+      );
     }
     return SessionStore.instance.isLoggedIn
         ? FavoritesEmptyView(onExplore: onExplore ?? () {})

@@ -5,6 +5,7 @@ import '../../../../core/theme/app_text.dart';
 import '../../../../core/widgets/elevated_form_card.dart';
 import '../../../../core/widgets/info_banner.dart';
 import '../../../../core/widgets/lalang_hero.dart';
+import '../../../../core/widgets/load_error.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/pull_refresh.dart';
 import '../../data/lapak_store.dart';
@@ -50,6 +51,11 @@ class MitraDashboardScreen extends StatelessWidget {
                           'akan menutup lapak yang sedang buka.',
                     ),
                   ),
+                  if (store.error case final error?)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 0, 16, 16),
+                      child: LoadError(message: error, onRetry: store.load),
+                    ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                     child: _list(context, lapaks),

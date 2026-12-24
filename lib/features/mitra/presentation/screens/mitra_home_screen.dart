@@ -14,6 +14,7 @@ import '../../../../core/widgets/app_switch.dart';
 import '../../../../core/widgets/elevated_form_card.dart';
 import '../../../../core/widgets/info_banner.dart';
 import '../../../../core/widgets/lalang_hero.dart';
+import '../../../../core/widgets/load_error.dart';
 import '../../../../core/widgets/photo_thumb.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/pull_refresh.dart';
@@ -223,6 +224,11 @@ class _MitraHomeScreenState extends State<MitraHomeScreen> {
                   const NoLapakCard()
                 else ...[
                   ElevatedFormCard(child: _activeLapak(lapak)),
+                  if (LapakStore.instance.error case final error?)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 0, 16, 16),
+                      child: LoadError(message: error, onRetry: _refresh),
+                    ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                     child: Column(

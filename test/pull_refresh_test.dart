@@ -7,8 +7,11 @@ import '../lib/core/widgets/pull_refresh.dart';
 import '../lib/features/admin/data/admin_store.dart';
 import '../lib/features/admin/presentation/admin_shell.dart';
 import '../lib/features/customer/data/discovery_store.dart';
+import '../lib/features/customer/data/favorites_store.dart';
+import '../lib/features/customer/data/notifications_store.dart';
 import '../lib/features/customer/presentation/screens/customer_shell.dart';
 import '../lib/features/customer/presentation/screens/notifications_screen.dart';
+import '../lib/features/mitra/data/lapak_store.dart';
 import '../lib/features/mitra/presentation/screens/mitra_shell.dart';
 import 'customer_fixture.dart';
 
@@ -159,4 +162,38 @@ void main() {
     expect(DiscoveryStore.instance.status, FeedStatus.ready);
     await close(tester);
   });
+
+  // Isi lama tetap tampil bila ada; bila belum ada, pesan menggantikannya.
+  for (final MapEntry(key: name, value: (build, _)) in screens.entries) {
+    for (final empty in [false, true]) {
+      testWidgets('$name gagal dimuat (${empty ? 'kosong' : 'ada isi'})',
+          (tester) async {
+        fakeDataFails = empty;
+        addTearDown(() => fakeDataFails = false);
+        if (empty) {
+          DiscoveryStore.instance.reset();
+          FavoritesStore.instance.reset();
+          NotificationsStore.instance.reset();
+          LapakStore.instance.reset();
+        }
+        await tester.runAsync(() => Future.wait([
+              FavoritesStore.instance.load(),
+              LapakStore.instance.load(),
+            ]));
+        await open(tester, build());
+        if (!empty) {
+          expect(find.text('Coba lagi'), findsNothing);
+          fakeDataFails = true;
+          await pull(tester);
+        }
+        final retry = find.text('Coba lagi');
+        expect(retry, findsOneWidget);
+
+        fakeDataFails = false;
+        await pull(tester);
+        expect(retry, findsNothing, reason: 'tarik-segarkan tetap berfungsi');
+        await close(tester);
+      });
+    }
+  }
 }

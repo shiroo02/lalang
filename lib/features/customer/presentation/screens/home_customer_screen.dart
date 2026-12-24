@@ -5,6 +5,7 @@ import '../../../../core/theme/app_text.dart';
 import '../../../../core/widgets/app_bottom_nav.dart';
 import '../../../../core/widgets/circle_icon_button.dart';
 import '../../../../core/widgets/lalang_hero.dart';
+import '../../../../core/widgets/load_error.dart';
 import '../../../../core/lbs/location_service.dart';
 import '../../data/discovery_store.dart';
 import '../../data/favorites_store.dart';
@@ -191,6 +192,14 @@ class _HomeCustomerScreenState extends State<HomeCustomerScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (feed.error != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+                child: LoadError(
+                  message: feed.error!,
+                  onRetry: () => feed.refresh(keepContent: true),
+                ),
+              ),
             _section(
               title: 'Toko di dekatmu',
               subtitle: 'Belanja harian, nggak perlu jauh-jauh.',

@@ -9,6 +9,7 @@ import '../../../../core/theme/app_text.dart';
 import '../../../../core/widgets/elevated_form_card.dart';
 import '../../../../core/widgets/info_banner.dart';
 import '../../../../core/widgets/lalang_hero.dart';
+import '../../../../core/widgets/load_error.dart';
 import '../../../../core/widgets/photo_thumb.dart';
 import '../../../../core/widgets/pull_refresh.dart';
 import '../../../news/data/news_repository.dart';
@@ -143,11 +144,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (SessionStore.instance.isLoggedIn) ...[
-          InfoBanner(
-            title: 'Kabar dari lapak favoritmu',
-            text: NotificationsStore.instance.error ??
-                'Stok baru dan promo dari lapak yang kamu simpan.',
-          ),
+          if (NotificationsStore.instance.error case final error?)
+            LoadError(message: error, onRetry: _load)
+          else
+            const InfoBanner(
+              title: 'Kabar dari lapak favoritmu',
+              text: 'Stok baru dan promo dari lapak yang kamu simpan.',
+            ),
           const SizedBox(height: 8),
         ],
         for (final (label, group) in [

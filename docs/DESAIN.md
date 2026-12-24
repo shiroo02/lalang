@@ -55,6 +55,7 @@ sendiri. Bila tidak didukung (mis. sebagian browser), tautan disalin dan muncul 
 | `AppSheet` | Isi bottom sheet (pegangan, judul, X). Buka dengan `AppSheet.show(context, const SheetKu())`. Tanpa `title` hanya pegangan (untuk `EmptyState`). |
 | `OptionCard` | Pilihan radio di dalam sheet. |
 | `PullRefresh` | Tarik ke bawah untuk memuat ulang: `onRefresh` = fungsi muat yang sudah dipakai layar itu, `child` = isi mulai dari hero (tanpa scroll sendiri), `fill` = keadaan kosong di tengah sisa layar. `loadedAt` = juga memuat ulang diam-diam saat aplikasi dibuka lagi dan data berumur lebih dari 60 detik (Beranda, Home mitra). Tidak untuk layar berisi peta atau formulir. |
+| `LoadError` | Baris "gagal memuat" + "Coba lagi" di atas isi lama yang tetap tampil. Bila belum ada isi, pakai `EmptyState` dengan tombol "Coba lagi". |
 | `EmptyState` | Keadaan kosong, terkunci, atau lokasi mati: ikon, judul, penjelasan, `actions`. |
 | `showConfirmDialog` | Dialog konfirmasi; `danger: true` untuk tindakan yang merugikan. |
 | `InfoBanner` | Kotak info biru, `title` opsional. |

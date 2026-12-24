@@ -6,6 +6,7 @@ import '../../../../core/theme/app_text.dart';
 import '../../../../core/widgets/elevated_form_card.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/lalang_hero.dart';
+import '../../../../core/widgets/load_error.dart';
 import '../../../../core/widgets/pull_refresh.dart';
 import '../../data/lapak_repository.dart';
 import '../../data/lapak_store.dart';
@@ -14,6 +15,7 @@ import '../../models/lapak_stats.dart';
 import '../widgets/bar_chart.dart';
 import '../widgets/choice_pill.dart';
 import '../widgets/lapak_picker.dart';
+import '../widgets/no_lapak_card.dart';
 import '../widgets/section_card.dart';
 import '../widgets/stat_tiles.dart';
 
@@ -132,7 +134,11 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
               title: Text('Statistik Performa Usaha'),
               subtitle: 'Lihat jangkauan usaha Anda',
             ),
-            if (selected == null)
+            if (selected == null &&
+                (!LapakStore.instance.loaded ||
+                    LapakStore.instance.error != null))
+              const NoLapakCard()
+            else if (selected == null)
               const ElevatedFormCard(
                 child: EmptyState(
                   icon: Icons.bar_chart,
@@ -179,23 +185,10 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 padding: EdgeInsets.only(bottom: 12),
                 child: LinearProgressIndicator(minHeight: 3),
               ),
-            if (_statsError != null)
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      'Statistik gagal dimuat. $_statsError',
-                      style: const TextStyle(
-                        fontSize: AppText.body,
-                        color: AppColors.error,
-                      ),
-                    ),
-                  ),
-                  TextButton(
-                    onPressed: () => _loadStats(selected.id),
-                    child: const Text('Coba lagi'),
-                  ),
-                ],
+            if (_statsError ?? LapakStore.instance.error case final error?)
+              LoadError(
+                message: 'Statistik gagal dimuat. $error',
+                onRetry: _refresh,
               ),
             BarChart(
               title: is7

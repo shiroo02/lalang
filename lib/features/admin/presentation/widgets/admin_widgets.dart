@@ -8,6 +8,7 @@ import '../../../../core/widgets/confirm_dialog.dart';
 import '../../../../core/widgets/elevated_form_card.dart';
 import '../../../../core/widgets/info_banner.dart';
 import '../../../../core/widgets/lalang_hero.dart';
+import '../../../../core/widgets/load_error.dart';
 import '../../../../core/widgets/pull_refresh.dart';
 import '../../../../core/widgets/status_chip.dart';
 import '../../data/admin_models.dart';
@@ -109,29 +110,14 @@ class AdminPage extends StatelessWidget {
   }
 }
 
-/// Pesan gagal memuat + "Coba Lagi".
+/// [LoadError] untuk data admin.
 class AdminLoadError extends StatelessWidget {
   const AdminLoadError({super.key});
 
   @override
   Widget build(BuildContext context) {
     final store = AdminStore.instance;
-    return Row(
-      children: [
-        const Icon(Icons.cloud_off_outlined, color: AppColors.error),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Text(
-            store.error ?? '',
-            style: const TextStyle(
-              fontSize: AppText.body,
-              color: AppColors.navy,
-            ),
-          ),
-        ),
-        TextButton(onPressed: store.load, child: const Text('Coba Lagi')),
-      ],
-    );
+    return LoadError(message: store.error ?? '', onRetry: store.load);
   }
 }
 
