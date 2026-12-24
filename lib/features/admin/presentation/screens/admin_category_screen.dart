@@ -55,7 +55,7 @@ class AdminCategoryScreen extends StatelessWidget {
       listenable: store,
       builder: (context, _) => AdminPage(
         title: 'Kategori usaha',
-        subtitle: 'Kategori dipakai pada pencarian dan filter Scan Area.',
+        subtitle: 'Untuk pencarian dan Scan Area',
         showBack: true,
         cardPadding: const EdgeInsets.all(16),
         card: Column(
@@ -78,27 +78,23 @@ class AdminCategoryScreen extends StatelessWidget {
           for (final c in store.categories)
             AdminListCard(
               onTap: () => _edit(context, c),
-              child: Column(
-                children: [
-                  AdminTitleRow(
-                    leading: _CategoryAvatar(c),
-                    title: c.name,
-                    subtitle: c.group,
-                    chip: c.active
-                        ? const ToneChip('Aktif', AdminTone.success)
-                        : const ToneChip('Nonaktif', AdminTone.neutral),
-                  ),
-                  const Divider(height: 25, color: AppColors.border),
-                  Row(
-                    children: [
-                      Semantics(
-                        label: 'Kategori ${c.name} aktif',
-                        child: AppSwitch(
-                          value: c.active,
-                          onChanged: (_) => _toggle(context, c),
-                        ),
+              padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
+              child: LayoutBuilder(
+                builder: (context, box) => Row(
+                  children: [
+                    _CategoryAvatar(c),
+                    const SizedBox(width: 12),
+                    Expanded(child: _label(c)),
+                    const SizedBox(width: 8),
+                    Semantics(
+                      label: 'Kategori ${c.name} aktif',
+                      child: AppSwitch(
+                        value: c.active,
+                        onChanged: (_) => _toggle(context, c),
                       ),
-                      const Spacer(),
+                    ),
+                    if (box.maxWidth >= 420) ...[
+                      const SizedBox(width: 8),
                       CircleIconButton(
                         icon: Icons.edit_outlined,
                         tooltip: 'Edit',
@@ -112,15 +108,63 @@ class AdminCategoryScreen extends StatelessWidget {
                         flat: true,
                         onPressed: () => _delete(context, c),
                       ),
-                    ],
-                  ),
-                ],
+                    ] else
+                      PopupMenuButton<VoidCallback>(
+                        tooltip: 'Menu ${c.name}',
+                        padding: EdgeInsets.zero,
+                        icon: const Icon(
+                          Icons.more_vert,
+                          color: AppColors.textSecondary,
+                        ),
+                        onSelected: (action) => action(),
+                        itemBuilder: (_) => [
+                          PopupMenuItem(
+                            value: () => _edit(context, c),
+                            child: const Text('Edit'),
+                          ),
+                          PopupMenuItem(
+                            value: () => _delete(context, c),
+                            child: const Text('Hapus'),
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
               ),
             ),
         ],
       ),
     );
   }
+
+  Widget _label(CategoryItem c) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        c.name,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(
+          fontSize: AppText.body,
+          height: 1.25,
+          fontWeight: FontWeight.w700,
+          color: AppColors.navy,
+        ),
+      ),
+      const SizedBox(height: 4),
+      Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          AdminNote(c.group),
+          c.active
+              ? const ToneChip('Aktif', AdminTone.success)
+              : const ToneChip('Nonaktif', AdminTone.neutral),
+        ],
+      ),
+    ],
+  );
 }
 
 class _CategoryAvatar extends StatelessWidget {
@@ -132,7 +176,7 @@ class _CategoryAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = category;
     return CircleAvatar(
-      radius: 24,
+      radius: 20,
       backgroundColor: AppColors.primaryLight,
       child: CategoryIcon(
         BusinessCategory.fromDb(
@@ -141,7 +185,7 @@ class _CategoryAvatar extends StatelessWidget {
           group: c.group.toLowerCase(),
           iconUrl: StorageUrls.categoryIcon(c.iconPath),
         ),
-        size: 26,
+        size: 22,
         color: AppColors.primary,
       ),
     );

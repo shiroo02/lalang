@@ -31,7 +31,7 @@ class AdminPage extends StatelessWidget {
   final String title;
   final String? subtitle;
 
-  /// `false` untuk tab: kiri atas berisi "Lalang Admin", kanan muat ulang.
+  /// `false` untuk tab: tombol muat ulang di kanan.
   final bool showBack;
   final EdgeInsets cardPadding;
   final Widget card;
@@ -51,9 +51,7 @@ class AdminPage extends StatelessWidget {
                 child: Column(
                   children: [
                     LalangHero(
-                      height: 0,
                       showBack: showBack,
-                      leading: showBack ? null : const HeroChip('Lalang Admin'),
                       trailing: showBack
                           ? null
                           : CircleIconButton(
@@ -217,10 +215,17 @@ class AdminNote extends StatelessWidget {
 
 /// Satu baris daftar yang membuka halaman detail.
 class AdminListCard extends StatelessWidget {
-  const AdminListCard({super.key, required this.onTap, required this.child});
+  const AdminListCard({
+    super.key,
+    required this.onTap,
+    required this.child,
+    this.padding = const EdgeInsets.all(18),
+  });
 
   final VoidCallback? onTap;
   final Widget child;
+
+  final EdgeInsets padding;
 
   @override
   Widget build(BuildContext context) {
@@ -233,7 +238,7 @@ class AdminListCard extends StatelessWidget {
       ),
       child: InkWell(
         onTap: onTap,
-        child: Padding(padding: const EdgeInsets.all(18), child: child),
+        child: Padding(padding: padding, child: child),
       ),
     );
   }
