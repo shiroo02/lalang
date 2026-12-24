@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/backend/storage_urls.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/widgets/status_chip.dart';
 
 /// Grid 3 kolom untuk unggah foto. `photos[i] == null` berarti slot kosong.
@@ -74,14 +75,15 @@ class _EmptySlot extends StatelessWidget {
               ),
               SizedBox(height: 6),
               Flexible(
-                child: FittedBox(
-                  child: Text(
-                    'Tambah foto',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.primary,
-                    ),
+                child: Text(
+                  'Tambah foto',
+                  maxLines: 2,
+                  textAlign: TextAlign.center,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: AppText.caption,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.primary,
                   ),
                 ),
               ),

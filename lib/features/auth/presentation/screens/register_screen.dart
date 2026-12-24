@@ -96,7 +96,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     children: [
                       AppTextField(
                         label: 'Nama Lengkap',
-                        hint: 'Masukkan nama lengkap kamu',
+                        hint: 'Nama lengkap kamu',
                         prefixIcon: Icons.person_outline,
                         controller: _nameController,
                         keyboardType: TextInputType.name,
@@ -130,7 +130,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       const SizedBox(height: 18),
                       AppTextField(
                         label: 'Konfirmasi Kata Sandi',
-                        hint: 'Masukkan ulang kata sandi',
+                        hint: 'Ulangi kata sandi',
                         prefixIcon: Icons.lock_outline,
                         controller: _confirmController,
                         isPassword: true,

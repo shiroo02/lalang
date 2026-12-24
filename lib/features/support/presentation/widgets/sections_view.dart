@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../data/support_content.dart';
 import '../screens/help_center_screen.dart';
 
@@ -23,7 +24,7 @@ class SectionsView extends StatelessWidget {
         Text(
           'Terakhir diperbarui: $updated',
           style: const TextStyle(
-            fontSize: 12.5,
+            fontSize: AppText.caption,
             color: AppColors.textSecondary,
           ),
         ),
@@ -32,7 +33,7 @@ class SectionsView extends StatelessWidget {
           Text(
             '${sections.length > 1 ? '${i + 1}. ' : ''}${section.title}',
             style: const TextStyle(
-              fontSize: 16,
+              fontSize: AppText.button,
               fontWeight: FontWeight.w700,
               color: AppColors.navy,
             ),
@@ -43,7 +44,7 @@ class SectionsView extends StatelessWidget {
               child: Text(
                 p,
                 style: const TextStyle(
-                  fontSize: 15,
+                  fontSize: AppText.body,
                   height: 1.6,
                   color: AppColors.textSecondary,
                 ),
@@ -72,23 +73,36 @@ class HelpCenterLink extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Icon(Icons.headset_mic_outlined, color: AppColors.primary),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(
-              text,
-              style: const TextStyle(fontSize: 13.5, color: AppColors.navy),
-            ),
-          ),
-          TextButton(
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const HelpCenterScreen()),
-            ),
-            child: const Text(
-              'Pusat Bantuan',
-              style: TextStyle(fontWeight: FontWeight.w700),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  text,
+                  style: const TextStyle(
+                    fontSize: AppText.body,
+                    height: 1.5,
+                    color: AppColors.navy,
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const HelpCenterScreen()),
+                  ),
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                  ),
+                  child: const Text(
+                    'Pusat Bantuan',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ],
             ),
           ),
         ],

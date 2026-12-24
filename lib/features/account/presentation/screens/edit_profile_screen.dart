@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/session/profile_store.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/elevated_form_card.dart';
@@ -97,7 +98,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       const SizedBox(height: 24),
                       AppTextField(
                         label: 'Nama Lengkap',
-                        hint: 'Masukkan nama lengkap kamu',
+                        hint: 'Nama lengkap kamu',
                         prefixIcon: Icons.person_outline,
                         controller: _name,
                         keyboardType: TextInputType.name,
@@ -109,7 +110,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       const Text(
                         'Email',
                         style: TextStyle(
-                          fontSize: 14,
+                          fontSize: AppText.body,
                           fontWeight: FontWeight.w700,
                           color: AppColors.navy,
                         ),
@@ -137,8 +138,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             Expanded(
                               child: Text(
                                 ProfileStore.instance.email,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
-                                  fontSize: 15,
+                                  fontSize: AppText.body,
                                   color: AppColors.textSecondary,
                                 ),
                               ),
@@ -155,7 +158,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       const Text(
                         'Email dipakai untuk masuk dan tidak bisa diubah di sini.',
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: AppText.caption,
                           color: AppColors.textSecondary,
                         ),
                       ),

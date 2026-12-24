@@ -77,7 +77,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                     children: [
                       AppTextField(
                         label: 'Kata Sandi Saat Ini',
-                        hint: 'Masukkan kata sandi saat ini',
+                        hint: 'Kata sandi saat ini',
                         prefixIcon: Icons.lock_outline,
                         controller: _current,
                         isPassword: true,
@@ -108,7 +108,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                       const SizedBox(height: 16),
                       AppTextField(
                         label: 'Konfirmasi Kata Sandi Baru',
-                        hint: 'Masukkan ulang kata sandi baru',
+                        hint: 'Ulangi sandi baru',
                         prefixIcon: Icons.lock_outline,
                         controller: _confirm,
                         isPassword: true,

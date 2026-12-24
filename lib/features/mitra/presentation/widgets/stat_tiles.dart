@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 
 /// Tiga kotak angka sejajar: dilihat, klik rute, dan klik WhatsApp.
 class StatTiles extends StatelessWidget {
@@ -47,22 +48,19 @@ class StatTiles extends StatelessWidget {
                       child: Icon(icon, size: 18, color: color),
                     ),
                     const SizedBox(height: 8),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        '$value',
-                        style: const TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.navy,
-                        ),
+                    Text(
+                      '$value',
+                      style: const TextStyle(
+                        fontSize: AppText.title,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.navy,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       labels[i],
                       style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: AppText.caption,
                         color: AppColors.textSecondary,
                       ),
                     ),

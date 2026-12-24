@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../screens/customer_search_screen.dart';
 
 /// Kolom cari palsu: hanya tombol yang membuka halaman pencarian.
@@ -28,11 +29,11 @@ class SearchPill extends StatelessWidget {
               SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  'Cari toko, jajanan, atau jasa...',
+                  'Cari toko, jajanan, jasa...',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 15,
+                    fontSize: AppText.body,
                     color: AppColors.textSecondary,
                   ),
                 ),

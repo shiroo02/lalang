@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/lbs/location_service.dart';
 import '../../../../core/session/session_store.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/elevated_form_card.dart';
 import '../../../../core/widgets/lalang_hero.dart';
@@ -252,7 +253,7 @@ class _ScanAreaScreenState extends State<ScanAreaScreen> {
                     const Text(
                       'Mau cari apa hari ini?',
                       style: TextStyle(
-                        fontSize: 17,
+                        fontSize: AppText.section,
                         fontWeight: FontWeight.w700,
                         color: AppColors.navy,
                       ),
@@ -261,7 +262,7 @@ class _ScanAreaScreenState extends State<ScanAreaScreen> {
                     const Text(
                       'Pilih satu atau beberapa jenis usaha.',
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: AppText.caption,
                         color: AppColors.textSecondary,
                       ),
                     ),
@@ -303,7 +304,7 @@ class _ScanAreaScreenState extends State<ScanAreaScreen> {
                                 : '${selected.length} jenis dipilih: '
                                     '${selected.map((c) => c.label.toLowerCase()).join(', ')}',
                             style: const TextStyle(
-                              fontSize: 13,
+                              fontSize: AppText.body,
                               color: AppColors.navy,
                             ),
                           ),
@@ -325,7 +326,7 @@ class _ScanAreaScreenState extends State<ScanAreaScreen> {
                   'Lebih dekat, lebih mudah mendukung usaha lokal.',
                   textAlign: TextAlign.center,
                   style:
-                      TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                      TextStyle(fontSize: AppText.caption, color: AppColors.textSecondary),
                 ),
               ),
             ],
@@ -356,7 +357,7 @@ class _ScanAreaScreenState extends State<ScanAreaScreen> {
                 const Text(
                   'PUSAT AREA SCAN',
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: AppText.caption,
                     letterSpacing: 0.6,
                     color: AppColors.textSecondary,
                   ),
@@ -365,7 +366,7 @@ class _ScanAreaScreenState extends State<ScanAreaScreen> {
                 Text(
                   _locationLabel,
                   style: const TextStyle(
-                    fontSize: 13.5,
+                    fontSize: AppText.body,
                     fontWeight: FontWeight.w600,
                     color: AppColors.navy,
                   ),
@@ -390,7 +391,7 @@ class _ScanAreaScreenState extends State<ScanAreaScreen> {
   }
 
   List<Widget> _buildRadius(String radiusLabel) {
-    const small = TextStyle(fontSize: 12, color: AppColors.textSecondary);
+    const small = TextStyle(fontSize: AppText.caption, color: AppColors.textSecondary);
 
     return [
       Row(
@@ -399,7 +400,7 @@ class _ScanAreaScreenState extends State<ScanAreaScreen> {
             child: Text(
               'Radius scan',
               style: TextStyle(
-                fontSize: 17,
+                fontSize: AppText.section,
                 fontWeight: FontWeight.w700,
                 color: AppColors.navy,
               ),
@@ -413,7 +414,7 @@ class _ScanAreaScreenState extends State<ScanAreaScreen> {
           Text(
             radiusLabel,
             style: const TextStyle(
-              fontSize: 20,
+              fontSize: AppText.section,
               fontWeight: FontWeight.w800,
               color: AppColors.primary,
             ),
@@ -485,7 +486,7 @@ class _ScanAreaScreenState extends State<ScanAreaScreen> {
       const SizedBox(height: 14),
       Text(
         'Usaha dicari dalam radius $radiusLabel dari lokasimu.',
-        style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+        style: const TextStyle(fontSize: AppText.caption, color: AppColors.textSecondary),
       ),
       if (_isGuest) ...[
         const SizedBox(height: 12),
@@ -520,15 +521,13 @@ class _RadiusPreset extends StatelessWidget {
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              label,
-              style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w600,
-                color: selected ? AppColors.primary : AppColors.navy,
-              ),
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: AppText.caption,
+              fontWeight: FontWeight.w600,
+              color: selected ? AppColors.primary : AppColors.navy,
             ),
           ),
         ),
@@ -558,7 +557,7 @@ class _CategoryGroup extends StatelessWidget {
         Text(
           title,
           style: const TextStyle(
-            fontSize: 15,
+            fontSize: AppText.button,
             fontWeight: FontWeight.w800,
             color: AppColors.navy,
           ),
@@ -645,7 +644,7 @@ class _GuestNotice extends StatelessWidget {
             child: Text(
               'Mode tamu: radius dibatasi '
               '${Formatters.meters(GuestLimits.scanRadiusMeters)}.',
-              style: const TextStyle(fontSize: 12.5, color: AppColors.navy),
+              style: const TextStyle(fontSize: AppText.caption, color: AppColors.navy),
             ),
           ),
           TextButton(

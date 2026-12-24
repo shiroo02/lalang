@@ -92,7 +92,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                         const SizedBox(height: 16),
                         AppTextField(
                           label: 'Konfirmasi Kata Sandi Baru',
-                          hint: 'Masukkan ulang kata sandi baru',
+                          hint: 'Ulangi sandi baru',
                           prefixIcon: Icons.lock_outline,
                           controller: _confirm,
                           isPassword: true,

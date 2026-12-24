@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/backend/auth_service.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/widgets/elevated_form_card.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/lalang_hero.dart';
@@ -175,7 +176,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                     child: Text(
                       'Statistik gagal dimuat. $_statsError',
                       style: const TextStyle(
-                        fontSize: 13,
+                        fontSize: AppText.body,
                         color: AppColors.error,
                       ),
                     ),
@@ -216,7 +217,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
               'Total interaksi untuk ${_range.footerLabel}',
               textAlign: TextAlign.center,
               style: const TextStyle(
-                fontSize: 12,
+                fontSize: AppText.caption,
                 color: AppColors.textSecondary,
               ),
             ),
@@ -267,9 +268,10 @@ class _LapakField extends StatelessWidget {
               Expanded(
                 child: Text(
                   name,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 15,
+                    fontSize: AppText.body,
                     fontWeight: FontWeight.w700,
                     color: AppColors.navy,
                   ),
@@ -316,10 +318,10 @@ class _PopularRow extends StatelessWidget {
               children: [
                 Text(
                   lapak.name,
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 15,
+                    fontSize: AppText.body,
                     fontWeight: FontWeight.w700,
                     color: AppColors.navy,
                   ),
@@ -328,7 +330,7 @@ class _PopularRow extends StatelessWidget {
                 Text(
                   '${lapak.views} Dilihat · ${lapak.waClicks} Klik WA',
                   style: const TextStyle(
-                    fontSize: 13,
+                    fontSize: AppText.caption,
                     color: AppColors.textSecondary,
                   ),
                 ),

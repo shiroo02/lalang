@@ -7,6 +7,7 @@ import '../../../../core/config/app_links.dart';
 import '../../../../core/lbs/location_service.dart';
 import '../../../../core/session/profile_store.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/utils/share_link.dart';
 import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/app_switch.dart';
@@ -132,7 +133,7 @@ class _MitraHomeScreenState extends State<MitraHomeScreen> {
             Text(
               number.isEmpty ? 'Nomor belum diisi' : number,
               style: const TextStyle(
-                fontSize: 18,
+                fontSize: AppText.section,
                 fontWeight: FontWeight.w700,
                 color: AppColors.navy,
               ),
@@ -141,7 +142,7 @@ class _MitraHomeScreenState extends State<MitraHomeScreen> {
             const Text(
               'Pastikan nomor ini masih aktif agar pelanggan bisa menghubungi.',
               style: TextStyle(
-                fontSize: 14,
+                fontSize: AppText.body,
                 height: 1.5,
                 color: AppColors.textSecondary,
               ),
@@ -240,7 +241,7 @@ class _MitraHomeScreenState extends State<MitraHomeScreen> {
               child: Text(
                 'LAPAK AKTIF',
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: AppText.caption,
                   letterSpacing: 0.8,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textSecondary,
@@ -268,7 +269,7 @@ class _MitraHomeScreenState extends State<MitraHomeScreen> {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 18,
+                      fontSize: AppText.section,
                       height: 1.25,
                       fontWeight: FontWeight.w800,
                       color: AppColors.navy,
@@ -278,7 +279,7 @@ class _MitraHomeScreenState extends State<MitraHomeScreen> {
                   Text(
                     '${lapak.type.label} · ${lapak.status.label}',
                     style: const TextStyle(
-                      fontSize: 13,
+                      fontSize: AppText.caption,
                       color: AppColors.textSecondary,
                     ),
                   ),
@@ -339,41 +340,50 @@ class _MitraHomeScreenState extends State<MitraHomeScreen> {
             const SizedBox(height: 10),
             const Text(
               'Klik WA menunjukkan minat, bukan chat yang terkirim.',
-              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: AppText.caption, color: AppColors.textSecondary),
             ),
           ],
         ),
       ),
       SectionCard(
         title: 'Kelola lapak ini',
-        child: Row(
-          children: [
-            for (final (i, (icon, label, onTap)) in [
-              (
-                Icons.photo_camera_outlined,
-                'Foto lapak',
-                () => LapakActions.edit(context, lapak, focusPhotos: true),
-              ),
-              (
-                Icons.schedule,
-                'Jam buka',
-                () => LapakActions.edit(context, lapak, focusHours: true),
-              ),
-              (Icons.share_outlined, 'Bagikan', () => _share(lapak)),
-              (
-                Icons.visibility_outlined,
-                'Pratinjau',
-                () => _push(
+        child: LayoutBuilder(
+          builder: (context, c) {
+            // Dua kolom bila sempit atau teks diperbesar.
+            final unit = MediaQuery.textScalerOf(context).scale(66);
+            final columns = c.maxWidth >= 4 * unit + 24 ? 4 : 2;
+            final width = (c.maxWidth - 8 * (columns - 1)) / columns;
+            return Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final (icon, label, onTap) in [
+                  (
+                    Icons.photo_camera_outlined,
+                    'Foto lapak',
+                    () => LapakActions.edit(context, lapak, focusPhotos: true),
+                  ),
+                  (
+                    Icons.schedule,
+                    'Jam buka',
+                    () => LapakActions.edit(context, lapak, focusHours: true),
+                  ),
+                  (Icons.share_outlined, 'Bagikan', () => _share(lapak)),
+                  (
+                    Icons.visibility_outlined,
+                    'Pratinjau',
+                    () => _push(
                       DetailLapakScreen(umkm: LapakUmkmLink.umkmFor(lapak)),
                     ),
-              ),
-            ].indexed) ...[
-              if (i > 0) const SizedBox(width: 8),
-              Expanded(
-                child: _QuickTile(icon: icon, label: label, onTap: onTap),
-              ),
-            ],
-          ],
+                  ),
+                ])
+                  SizedBox(
+                    width: width,
+                    child: _QuickTile(icon: icon, label: label, onTap: onTap),
+                  ),
+              ],
+            );
+          },
         ),
       ),
       SectionCard(
@@ -394,7 +404,7 @@ class _MitraHomeScreenState extends State<MitraHomeScreen> {
                     ? ReviewsStore.instance.statusFor(lapak.id)
                     : 'Belum ada ulasan untuk lapak ini.',
                 style: const TextStyle(
-                  fontSize: 14,
+                  fontSize: AppText.body,
                   color: AppColors.textSecondary,
                 ),
               )
@@ -445,7 +455,7 @@ class _MitraHomeScreenState extends State<MitraHomeScreen> {
               child: Text(
                 '${lapaks.length} lapak terdaftar',
                 style: const TextStyle(
-                  fontSize: 14,
+                  fontSize: AppText.body,
                   fontWeight: FontWeight.w600,
                   color: AppColors.navy,
                 ),
@@ -465,7 +475,7 @@ class _MitraHomeScreenState extends State<MitraHomeScreen> {
         const Text(
           'Ada produk baru atau info hari ini?',
           style: TextStyle(
-            fontSize: 15,
+            fontSize: AppText.button,
             fontWeight: FontWeight.w700,
             color: AppColors.navy,
           ),
@@ -475,7 +485,7 @@ class _MitraHomeScreenState extends State<MitraHomeScreen> {
           'Kabarkan stok baru, promo, atau perubahan jam buka kepada '
           'pelanggan yang menyimpan lapakmu.',
           style: TextStyle(
-            fontSize: 13.5,
+            fontSize: AppText.body,
             height: 1.45,
             color: AppColors.textSecondary,
           ),
@@ -494,7 +504,7 @@ class _MitraHomeScreenState extends State<MitraHomeScreen> {
               const Text(
                 'CONTOH KABAR',
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: AppText.caption,
                   letterSpacing: 0.6,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textSecondary,
@@ -504,7 +514,7 @@ class _MitraHomeScreenState extends State<MitraHomeScreen> {
               Text(
                 _ideas[_ideaIndex],
                 style: const TextStyle(
-                  fontSize: 14,
+                  fontSize: AppText.body,
                   height: 1.4,
                   color: AppColors.navy,
                 ),
@@ -523,7 +533,7 @@ class _MitraHomeScreenState extends State<MitraHomeScreen> {
           const Text(
             'Kabar terakhir',
             style: TextStyle(
-              fontSize: 14,
+              fontSize: AppText.body,
               fontWeight: FontWeight.w700,
               color: AppColors.navy,
             ),
@@ -570,15 +580,13 @@ class _QuickTile extends StatelessWidget {
             children: [
               Icon(icon, size: 24, color: AppColors.primary),
               const SizedBox(height: 8),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  label,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.navy,
-                  ),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: AppText.caption,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.navy,
                 ),
               ),
             ],
@@ -617,7 +625,7 @@ class _CheckRow extends StatelessWidget {
                   Text(
                     title,
                     style: const TextStyle(
-                      fontSize: 15,
+                      fontSize: AppText.body,
                       fontWeight: FontWeight.w800,
                       color: AppColors.navy,
                     ),
@@ -626,7 +634,7 @@ class _CheckRow extends StatelessWidget {
                   Text(
                     subtitle,
                     style: const TextStyle(
-                      fontSize: 12.5,
+                      fontSize: AppText.caption,
                       color: AppColors.textSecondary,
                     ),
                   ),
@@ -637,7 +645,7 @@ class _CheckRow extends StatelessWidget {
             Text(
               action,
               style: const TextStyle(
-                fontSize: 13,
+                fontSize: AppText.body,
                 fontWeight: FontWeight.w700,
                 color: AppColors.primary,
               ),

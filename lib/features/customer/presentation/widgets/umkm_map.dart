@@ -4,6 +4,7 @@ import 'package:latlong2/latlong.dart';
 
 import '../../../../core/config/map_config.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/widgets/map_control_button.dart';
 import 'category_icon.dart';
 
@@ -140,14 +141,14 @@ class UmkmMap extends StatelessWidget {
                 if (userPosition != null)
                   Marker(
                     point: userPosition!,
-                    width: 100,
-                    height: 100,
+                    width: 160,
+                    height: 120,
                     child: const _UserDot(),
                   ),
                 for (final m in ordered)
                   Marker(
                     point: m.position,
-                    width: 150,
+                    width: 240,
                     height: 140,
                     child: _UmkmMarkerView(marker: m),
                   ),
@@ -205,7 +206,7 @@ class _UserDot extends StatelessWidget {
           ),
         ),
         Positioned(
-          top: 74,
+          top: 84,
           left: 0,
           right: 0,
           child: Center(
@@ -223,8 +224,10 @@ class _UserDot extends StatelessWidget {
               ),
               child: const Text(
                 'Lokasi kamu',
+                maxLines: 1,
+                softWrap: false,
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: AppText.caption,
                   fontWeight: FontWeight.w700,
                   color: AppColors.primary,
                 ),
@@ -304,7 +307,7 @@ class _UmkmMarkerView extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 12,
+                    fontSize: AppText.caption,
                     fontWeight: FontWeight.w700,
                     color: AppColors.navy,
                   ),

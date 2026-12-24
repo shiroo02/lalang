@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/widgets/app_switch.dart';
 import '../../../../core/widgets/photo_thumb.dart';
 import '../../../../core/widgets/status_chip.dart';
@@ -91,10 +92,10 @@ class LapakCard extends StatelessWidget {
                     const SizedBox(height: 8),
                     Text(
                       lapak.name,
-                      maxLines: 2,
+                      maxLines: 3,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 18,
+                        fontSize: AppText.button,
                         fontWeight: FontWeight.w800,
                         color: AppColors.navy,
                       ),
@@ -103,7 +104,7 @@ class LapakCard extends StatelessWidget {
                     Text(
                       lapak.category,
                       style: const TextStyle(
-                        fontSize: 13,
+                        fontSize: AppText.caption,
                         color: AppColors.textSecondary,
                       ),
                     ),
@@ -155,7 +156,7 @@ class LapakCard extends StatelessWidget {
                       'Lapak sedang ditinjau admin dan belum tampil ke '
                       'pelanggan.',
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: AppText.body,
                         height: 1.4,
                         color: AppColors.warning,
                       ),
@@ -199,7 +200,7 @@ class LapakCard extends StatelessWidget {
                           ],
                         ),
                         style: const TextStyle(
-                          fontSize: 13,
+                          fontSize: AppText.body,
                           height: 1.4,
                           color: AppColors.error,
                         ),
@@ -234,7 +235,7 @@ class LapakCard extends StatelessWidget {
                             lapak.type.label,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              fontSize: 14,
+                              fontSize: AppText.body,
                               color: AppColors.textSecondary,
                             ),
                           ),
@@ -247,7 +248,7 @@ class LapakCard extends StatelessWidget {
               Text(
                 lapak.isOpen ? 'Buka' : 'Tutup',
                 style: TextStyle(
-                  fontSize: 15,
+                  fontSize: AppText.body,
                   fontWeight: FontWeight.w700,
                   color: lapak.isOpen
                       ? AppColors.success
@@ -262,13 +263,19 @@ class LapakCard extends StatelessWidget {
             padding: EdgeInsets.symmetric(vertical: 10),
             child: Divider(height: 1, color: AppColors.border),
           ),
-          Row(
-            children: [
-              _Stat(icon: Icons.visibility_outlined, text: '${lapak.views} Dilihat'),
-              _Stat(icon: Icons.alt_route, text: '${lapak.routeClicks} Klik Rute'),
-              // Material tidak punya ikon WhatsApp; ganti dengan SVG/PNG resmi.
-              _Stat(icon: Icons.chat_outlined, text: '${lapak.waClicks} Klik WA'),
-            ],
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: 10,
+              runSpacing: 8,
+              children: [
+                _Stat(icon: Icons.visibility_outlined, text: '${lapak.views} Dilihat'),
+                _Stat(icon: Icons.alt_route, text: '${lapak.routeClicks} Klik Rute'),
+                // Material tidak punya ikon WhatsApp; ganti dengan SVG/PNG resmi.
+                _Stat(icon: Icons.chat_outlined, text: '${lapak.waClicks} Klik WA'),
+              ],
+            ),
           ),
         ],
       ),
@@ -284,25 +291,22 @@ class _Stat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Expanded(
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, size: 18, color: AppColors.primary),
-          const SizedBox(width: 6),
-          Flexible(
-            child: Text(
-              text,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-                color: AppColors.navy,
-              ),
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 18, color: AppColors.primary),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(
+            text,
+            style: const TextStyle(
+              fontSize: AppText.caption,
+              fontWeight: FontWeight.w500,
+              color: AppColors.navy,
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

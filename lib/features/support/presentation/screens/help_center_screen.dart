@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/widgets/elevated_form_card.dart';
 import '../../../../core/widgets/lalang_hero.dart';
 import '../../../admin/data/admin_models.dart' show InfoItem;
@@ -93,11 +94,11 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
           child: TextField(
             controller: _search,
             textInputAction: TextInputAction.search,
-            style: const TextStyle(fontSize: 15, color: AppColors.navy),
+            style: const TextStyle(fontSize: AppText.body, color: AppColors.navy),
             decoration: InputDecoration(
               hintText: 'Cari pertanyaan...',
               hintStyle: const TextStyle(
-                fontSize: 15,
+                fontSize: AppText.body,
                 color: AppColors.textSecondary,
               ),
               prefixIcon: const Icon(Icons.search, color: AppColors.primary),
@@ -146,7 +147,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                 Text(
                   g.title,
                   style: const TextStyle(
-                    fontSize: 16,
+                    fontSize: AppText.button,
                     fontWeight: FontWeight.w800,
                     color: AppColors.navy,
                   ),
@@ -182,7 +183,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                         title: Text(
                           item.question,
                           style: const TextStyle(
-                            fontSize: 14.5,
+                            fontSize: AppText.body,
                             fontWeight: FontWeight.w700,
                             color: AppColors.navy,
                           ),
@@ -191,7 +192,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                           Text(
                             item.answer,
                             style: const TextStyle(
-                              fontSize: 14,
+                              fontSize: AppText.body,
                               height: 1.55,
                               color: AppColors.textSecondary,
                             ),
@@ -224,7 +225,7 @@ class _ContactCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.primaryLight,
         borderRadius: BorderRadius.circular(24),
@@ -236,7 +237,7 @@ class _ContactCard extends StatelessWidget {
           const Text(
             'Masih butuh bantuan?',
             style: TextStyle(
-              fontSize: 18,
+              fontSize: AppText.section,
               fontWeight: FontWeight.w800,
               color: AppColors.navy,
             ),
@@ -244,7 +245,7 @@ class _ContactCard extends StatelessWidget {
           const SizedBox(height: 4),
           const Text(
             'Hubungi admin Lalang. Kami siap membantu.',
-            style: TextStyle(fontSize: 13.5, color: AppColors.textSecondary),
+            style: TextStyle(fontSize: AppText.body, color: AppColors.textSecondary),
           ),
           const SizedBox(height: 14),
           _ContactRow(
@@ -282,7 +283,7 @@ class _ContactRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(14, 8, 6, 8),
+      padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
@@ -298,15 +299,18 @@ class _ContactRow extends StatelessWidget {
                 Text(
                   label,
                   style: const TextStyle(
-                    fontSize: 11.5,
+                    fontSize: AppText.caption,
                     color: AppColors.textSecondary,
                   ),
                 ),
                 Text(
                   value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
+                    fontSize: AppText.body,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0,
                     color: AppColors.navy,
                   ),
                 ),
@@ -315,6 +319,10 @@ class _ContactRow extends StatelessWidget {
           ),
           TextButton(
             onPressed: onCopy,
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              minimumSize: const Size(48, 48),
+            ),
             child: const Text(
               'Salin',
               style: TextStyle(fontWeight: FontWeight.w700),

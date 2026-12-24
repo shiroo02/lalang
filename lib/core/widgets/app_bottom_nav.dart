@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_text.dart';
 
 class AppNavItem {
   const AppNavItem({required this.icon, required this.label});
@@ -30,7 +31,7 @@ class AppBottomNav extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
           child: Row(
             children: [
               for (final (i, item) in items.indexed)
@@ -56,21 +57,22 @@ class AppBottomNav extends StatelessWidget {
         child: InkWell(
           onTap: () => onTap(index),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+            padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 7),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(item.icon, size: 22, color: color),
                 const SizedBox(height: 2),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    item.label,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                      color: color,
-                    ),
+                Text(
+                  item.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  // Lebar tab tetap, jadi hurufnya tidak ikut membesar.
+                  textScaler: TextScaler.noScaling,
+                  style: TextStyle(
+                    fontSize: AppText.caption,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                    color: color,
                   ),
                 ),
               ],

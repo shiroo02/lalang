@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/widgets/circle_icon_button.dart';
 import '../../../../core/backend/auth_service.dart';
 import '../../../../core/lbs/location_service.dart';
@@ -173,11 +174,11 @@ class _CustomerSearchScreenState extends State<CustomerSearchScreen> {
                       autofocus: true,
                       textInputAction: TextInputAction.search,
                       onSubmitted: _submit,
-                      style: const TextStyle(fontSize: 15, color: AppColors.navy),
+                      style: const TextStyle(fontSize: AppText.body, color: AppColors.navy),
                       decoration: InputDecoration(
-                        hintText: 'Cari toko, jajanan, atau jasa...',
+                        hintText: 'Cari toko, jajanan, jasa...',
                         hintStyle: const TextStyle(
-                          fontSize: 15,
+                          fontSize: AppText.body,
                           color: AppColors.textSecondary,
                         ),
                         prefixIcon:
@@ -240,7 +241,7 @@ class _CustomerSearchScreenState extends State<CustomerSearchScreen> {
           child: Text(
             'Pencarian Terakhir',
             style: TextStyle(
-              fontSize: 16,
+              fontSize: AppText.button,
               fontWeight: FontWeight.w700,
               color: AppColors.navy,
             ),
@@ -262,7 +263,7 @@ class _CustomerSearchScreenState extends State<CustomerSearchScreen> {
                     child: Text(
                       h,
                       style: const TextStyle(
-                        fontSize: 15,
+                        fontSize: AppText.body,
                         color: AppColors.navy,
                       ),
                     ),

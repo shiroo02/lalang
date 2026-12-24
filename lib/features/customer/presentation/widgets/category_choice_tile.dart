@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../models/business_category.dart';
 import 'category_icon.dart';
 
@@ -60,16 +61,24 @@ class CategoryChoiceTile extends StatelessWidget {
               color: selected ? AppColors.primary : AppColors.textSecondary,
             ),
             const SizedBox(height: 6),
-            Text(
-              category.label,
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 12.5,
-                height: 1.25,
-                fontWeight: FontWeight.w600,
-                color: AppColors.navy,
+            // Selalu setinggi dua baris agar semua ubin sama tinggi.
+            SizedBox(
+              height: MediaQuery.textScalerOf(
+                context,
+              ).scale(AppText.caption * 1.25 * 2).ceilToDouble(),
+              child: Center(
+                child: Text(
+                  category.label,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: AppText.caption,
+                    height: 1.25,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.navy,
+                  ),
+                ),
               ),
             ),
           ],

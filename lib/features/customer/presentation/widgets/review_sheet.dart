@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/primary_button.dart';
@@ -97,7 +98,7 @@ class _ReviewSheetState extends State<ReviewSheet> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 16,
+                          fontSize: AppText.button,
                           fontWeight: FontWeight.w800,
                           color: AppColors.navy,
                         ),
@@ -105,10 +106,10 @@ class _ReviewSheetState extends State<ReviewSheet> {
                       const SizedBox(height: 2),
                       Text(
                         [umkm.tagline, ?umkm.address].join(' · '),
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 13,
+                          fontSize: AppText.caption,
                           color: AppColors.textSecondary,
                         ),
                       ),
@@ -131,7 +132,10 @@ class _ReviewSheetState extends State<ReviewSheet> {
               children: [
                 const Text(
                   'Bagaimana pengalaman kamu?',
-                  style: TextStyle(fontSize: 15, color: AppColors.navy),
+                  style: TextStyle(
+                    fontSize: AppText.body,
+                    color: AppColors.navy,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Row(
@@ -160,7 +164,7 @@ class _ReviewSheetState extends State<ReviewSheet> {
                       ? 'Ketuk bintang untuk menilai'
                       : '$_rating dari 5 · ${_labels[_rating]}',
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: AppText.body,
                     fontWeight: _rating == 0
                         ? FontWeight.w400
                         : FontWeight.w600,
@@ -179,7 +183,7 @@ class _ReviewSheetState extends State<ReviewSheet> {
                 child: Text(
                   'Ceritakan pengalamanmu',
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: AppText.body,
                     fontWeight: FontWeight.w700,
                     color: AppColors.navy,
                   ),
@@ -188,7 +192,7 @@ class _ReviewSheetState extends State<ReviewSheet> {
               Text(
                 '${_controller.text.length} / $_maxChars',
                 style: const TextStyle(
-                  fontSize: 12,
+                  fontSize: AppText.caption,
                   color: AppColors.textSecondary,
                 ),
               ),

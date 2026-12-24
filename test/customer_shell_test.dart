@@ -48,7 +48,7 @@ void main() {
       (tester) async {
     await tester.pumpWidget(const MaterialApp(home: CustomerShell()));
     await tester.pump();
-    final hint = find.text('Cari toko, jajanan, atau jasa...').first;
+    final hint = find.text('Cari toko, jajanan, jasa...').first;
     await tester.tapAt(tester.getTopLeft(hint) + const Offset(10, -4));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));

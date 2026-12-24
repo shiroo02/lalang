@@ -4,6 +4,7 @@ import 'package:latlong2/latlong.dart';
 import '../../../../core/lbs/location_service.dart';
 import '../../../../core/session/profile_store.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/elevated_form_card.dart';
@@ -111,7 +112,7 @@ class _AddressSettingsScreenState extends State<AddressSettingsScreen> {
                     const Text(
                       'Titik Lokasi Bawaan',
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: AppText.body,
                         fontWeight: FontWeight.w700,
                         color: AppColors.navy,
                       ),
@@ -129,7 +130,7 @@ class _AddressSettingsScreenState extends State<AddressSettingsScreen> {
                             'Titik: ${_point.latitude.toStringAsFixed(5)}, '
                             '${_point.longitude.toStringAsFixed(5)}',
                             style: const TextStyle(
-                              fontSize: 13,
+                              fontSize: AppText.caption,
                               color: AppColors.textSecondary,
                             ),
                           ),
@@ -146,7 +147,7 @@ class _AddressSettingsScreenState extends State<AddressSettingsScreen> {
                     SectionCard(
                       child: AppTextField(
                         label: 'Alamat Bawaan',
-                        hint: 'Contoh: Jl. Sekeloa No. 12, Tapalang Barat',
+                        hint: 'Contoh: Jl. Sekeloa No. 12',
                         controller: _address,
                         keyboardType: TextInputType.streetAddress,
                         minLines: 3,

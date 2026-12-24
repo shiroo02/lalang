@@ -6,6 +6,7 @@ import '../../../../app/app_navigator.dart';
 import '../../../../core/lbs/location_service.dart';
 import '../../../../core/session/profile_store.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/app_dropdown_field.dart';
@@ -408,7 +409,7 @@ class _AddLapakScreenState extends State<AddLapakScreen> {
                     const SizedBox(height: 20),
                     AppTextField(
                       label: 'Nama Lapak',
-                      hint: 'Contoh: Warung Sarapan Bu Sari',
+                      hint: 'Contoh: Warung Bu Sari',
                       controller: _nameController,
                       textInputAction: TextInputAction.next,
                       validator: (v) =>
@@ -534,7 +535,7 @@ class _AddLapakScreenState extends State<AddLapakScreen> {
                       trailing: Text(
                         '$photoCount / $_maxPhotos foto',
                         style: const TextStyle(
-                          fontSize: 13,
+                          fontSize: AppText.caption,
                           fontWeight: FontWeight.w600,
                           color: AppColors.primary,
                         ),
@@ -572,7 +573,7 @@ class _AddLapakScreenState extends State<AddLapakScreen> {
                                   'Titik: ${_point.latitude.toStringAsFixed(5)}, '
                                   '${_point.longitude.toStringAsFixed(5)}',
                                   style: const TextStyle(
-                                    fontSize: 13,
+                                    fontSize: AppText.caption,
                                     color: AppColors.textSecondary,
                                   ),
                                 ),
@@ -639,7 +640,7 @@ class _CategoryError extends StatelessWidget {
           Expanded(
             child: Text(
               'Kategori gagal dimuat. $message',
-              style: const TextStyle(fontSize: 13, color: AppColors.error),
+              style: const TextStyle(fontSize: AppText.body, color: AppColors.error),
             ),
           ),
           TextButton(onPressed: onRetry, child: const Text('Coba lagi')),

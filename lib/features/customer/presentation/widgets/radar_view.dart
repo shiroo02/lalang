@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../models/business_category.dart';
 import 'category_icon.dart';
 
@@ -131,9 +132,9 @@ class RadarView extends StatelessWidget {
                 ),
               ),
               Positioned(
-                left: radius - 32,
+                left: radius - 50,
                 top: radius + 34,
-                width: 64,
+                width: 100,
                 child: Center(
                   child: Container(
                     padding:
@@ -145,7 +146,7 @@ class RadarView extends StatelessWidget {
                     child: const Text(
                       'Kamu',
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: AppText.caption,
                         fontWeight: FontWeight.w700,
                         color: AppColors.primary,
                       ),
@@ -161,7 +162,7 @@ class RadarView extends StatelessWidget {
                 child: Text(
                   radiusLabel,
                   style: const TextStyle(
-                    fontSize: 12,
+                    fontSize: AppText.caption,
                     color: AppColors.textSecondary,
                   ),
                 ),
