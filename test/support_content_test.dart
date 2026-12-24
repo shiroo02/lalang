@@ -30,6 +30,20 @@ void main() {
         'Isi Bantuan');
   });
 
+  test('entri bawaan "Pusat Bantuan" tidak menggantikan daftar pertanyaan', () {
+    const seed = InfoItem(
+      id: 's',
+      title: 'Pusat Bantuan',
+      type: 'Bantuan',
+      audience: 'Semua',
+      body: 'Pertanyaan umum dan kontak admin Lalang.', // 006_data_awal.sql
+      published: true,
+    );
+    expect(SupportContent.faqFrom([seed]), SupportContent.faq);
+    expect(SupportContent.faqFrom([seed, item('Bantuan')]).single.items,
+        hasLength(1));
+  });
+
   // Tanpa Supabase, pemuatan gagal: layar harus tetap berisi teks cadangan.
   for (final (screen, text) in [
     (const GuideScreen(), SupportContent.customerGuide.first.title),

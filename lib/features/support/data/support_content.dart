@@ -47,12 +47,18 @@ class SupportContent {
     return server.isEmpty ? privacy : server;
   }
 
+  /// Isi entri bawaan "Pusat Bantuan" (`006_data_awal.sql`): hanya mengulang
+  /// judul layar, jadi tidak ditampilkan sebagai pertanyaan.
+  static const String _defaultHelpBody =
+      'Pertanyaan umum dan kontak admin Lalang.';
+
   static List<FaqGroup> faqFrom(List<InfoItem> items) {
     final server = [
       for (final i in items)
-        if (i.type == 'Bantuan') FaqItem(i.title, i.body),
+        if (i.type == 'Bantuan' && i.body != _defaultHelpBody)
+          FaqItem(i.title, i.body),
     ];
-    return server.isEmpty ? faq : [FaqGroup('Bantuan', server)];
+    return server.isEmpty ? faq : [FaqGroup('', server)];
   }
 
   static const String adminWhatsApp = '6285256963060';

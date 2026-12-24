@@ -71,10 +71,9 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
           child: Column(
             children: [
               const LalangHero(
-                height: 0,
                 showBack: true,
                 title: Text('Pusat Bantuan'),
-                subtitle: 'Lalang · Jawaban cepat untuk pertanyaanmu',
+                subtitle: 'Jawaban cepat untukmu',
               ),
               InfoLoader(builder: _content),
             ],
@@ -144,15 +143,17 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                   ),
                 ),
               for (final g in groups) ...[
-                Text(
-                  g.title,
-                  style: const TextStyle(
-                    fontSize: AppText.button,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.navy,
+                if (g.title.isNotEmpty) ...[
+                  Text(
+                    g.title,
+                    style: const TextStyle(
+                      fontSize: AppText.button,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.navy,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 10),
+                  const SizedBox(height: 10),
+                ],
                 for (final item in g.items)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 10),
