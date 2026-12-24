@@ -16,6 +16,7 @@ import '../../../../core/widgets/info_banner.dart';
 import '../../../../core/widgets/lalang_hero.dart';
 import '../../../../core/widgets/photo_thumb.dart';
 import '../../../../core/widgets/primary_button.dart';
+import '../../../../core/widgets/pull_refresh.dart';
 import '../../../../core/widgets/secondary_button.dart';
 import '../../../../core/widgets/status_chip.dart';
 import '../../../customer/data/reviews_store.dart';
@@ -67,6 +68,17 @@ class _MitraHomeScreenState extends State<MitraHomeScreen> {
       if (l.id == _selectedId) return l;
     }
     return lapaks.firstWhere((l) => l.isOpen, orElse: () => lapaks.first);
+  }
+
+  Future<void> _refresh() {
+    final id = _selected(LapakStore.instance.items)?.id;
+    return Future.wait([
+      LapakStore.instance.load(),
+      if (id != null) ...[
+        NewsStore.instance.loadForLapak(id),
+        ReviewsStore.instance.load(id),
+      ],
+    ]);
   }
 
   void _push(Widget screen) {
@@ -198,7 +210,8 @@ class _MitraHomeScreenState extends State<MitraHomeScreen> {
             });
           }
 
-          return SingleChildScrollView(
+          return PullRefresh(
+            onRefresh: _refresh,
             child: Column(
               children: [
                 const LalangHero(

@@ -22,6 +22,7 @@ import 'detail_lapak_screen.dart';
 import 'notifications_screen.dart';
 import 'scan_area_screen.dart';
 import '../../../../core/widgets/primary_button.dart';
+import '../../../../core/widgets/pull_refresh.dart';
 
 class HomeCustomerScreen extends StatefulWidget {
   const HomeCustomerScreen({
@@ -244,43 +245,46 @@ class _HomeCustomerScreenState extends State<HomeCustomerScreen> {
                 AppNavItem(icon: Icons.person_outline, label: 'Akun'),
               ],
             ),
-      body: ListView(
-        padding: EdgeInsets.zero,
-        children: [
-          // Satu Column: di ListView, bagian yang menimpa hero tidak bisa diketuk.
-          Column(children: [_buildHero(), _buildSearchAndCategories()]),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: _buildBanner(),
-          ),
-          const SizedBox(height: 28),
+      body: PullRefresh(
+        onRefresh: () => DiscoveryStore.instance.refresh(keepContent: true),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _buildHero(),
+            _buildSearchAndCategories(),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: _buildBanner(),
+            ),
+            const SizedBox(height: 28),
 
-          // Toko / UMKM / Jasa terdekat (dari server)
-          ListenableBuilder(
-            listenable: Listenable.merge([
-              DiscoveryStore.instance,
-              FavoritesStore.instance,
-            ]),
-            builder: (context, _) => _buildFeed(),
-          ),
-          const SizedBox(height: 12),
-          const Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.pin_drop_outlined,
-                  size: 18, color: AppColors.textSecondary),
-              SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  'Dibuat untuk kamu dan lingkunganmu.',
-                  style:
-                      TextStyle(fontSize: AppText.caption, color: AppColors.textSecondary),
+            // Toko / UMKM / Jasa terdekat (dari server)
+            ListenableBuilder(
+              listenable: Listenable.merge([
+                DiscoveryStore.instance,
+                FavoritesStore.instance,
+              ]),
+              builder: (context, _) => _buildFeed(),
+            ),
+            const SizedBox(height: 12),
+            const Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.pin_drop_outlined,
+                    size: 18, color: AppColors.textSecondary),
+                SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    'Dibuat untuk kamu dan lingkunganmu.',
+                    style:
+                        TextStyle(fontSize: AppText.caption, color: AppColors.textSecondary),
+                  ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 28),
-        ],
+              ],
+            ),
+            const SizedBox(height: 28),
+          ],
+        ),
       ),
     );
   }

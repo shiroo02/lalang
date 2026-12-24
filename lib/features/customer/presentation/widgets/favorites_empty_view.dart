@@ -30,7 +30,7 @@ class FavoritesEmptyView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: SingleChildScrollView(
+      child: Padding(
         padding: const EdgeInsets.all(24),
         child: EmptyState(
           icon: Icons.favorite_border,

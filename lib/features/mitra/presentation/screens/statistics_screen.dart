@@ -6,6 +6,7 @@ import '../../../../core/theme/app_text.dart';
 import '../../../../core/widgets/elevated_form_card.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/lalang_hero.dart';
+import '../../../../core/widgets/pull_refresh.dart';
 import '../../data/lapak_repository.dart';
 import '../../data/lapak_store.dart';
 import '../../models/lapak.dart';
@@ -67,6 +68,14 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     }
   }
 
+  Future<void> _refresh() {
+    final id = _selected?.id;
+    return Future.wait([
+      LapakStore.instance.load(),
+      if (id != null) _loadStats(id),
+    ]);
+  }
+
   /// Lapak terpilih (belum dipilih / sudah dihapus → lapak pertama).
   Lapak? get _selected {
     final lapaks = _lapaks;
@@ -114,7 +123,8 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
 
     return Scaffold(
       backgroundColor: Colors.white,
-      body: SingleChildScrollView(
+      body: PullRefresh(
+        onRefresh: _refresh,
         child: Column(
           children: [
             const LalangHero(
@@ -164,7 +174,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
               ],
             ),
             const SizedBox(height: 20),
-            if (_statsLoading)
+            if (_statsLoading && _stats == null)
               const Padding(
                 padding: EdgeInsets.only(bottom: 12),
                 child: LinearProgressIndicator(minHeight: 3),

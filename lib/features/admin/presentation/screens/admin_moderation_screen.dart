@@ -45,6 +45,7 @@ class _AdminModerationScreenState extends State<AdminModerationScreen> {
 
         return AdminPage(
           title: 'Moderasi Konten',
+          pullRefresh: true,
           subtitle: 'Tinjau laporan dari pelanggan',
           cardPadding: const EdgeInsets.all(12),
           card: SegmentTabs(

@@ -4,6 +4,7 @@ import '../../../../core/lbs/location_service.dart';
 import '../../../../core/widgets/elevated_form_card.dart';
 import '../../../../core/widgets/info_banner.dart';
 import '../../../../core/widgets/lalang_hero.dart';
+import '../../../../core/widgets/pull_refresh.dart';
 import '../../../../app/app_navigator.dart';
 import '../../../../core/session/session_store.dart';
 import '../../data/favorites_store.dart';
@@ -51,59 +52,55 @@ class FavoritesScreen extends StatelessWidget {
 
         return Scaffold(
           backgroundColor: Colors.white,
-          body: isEmpty
-              ? Column(
-                  children: [
-                    hero,
-                    Expanded(
-                      child: FavoritesStore.instance.loading
-                          ? const Center(child: CircularProgressIndicator())
-                          : SessionStore.instance.isLoggedIn
-                              ? FavoritesEmptyView(
-                                  onExplore: onExplore ?? () {},
-                                )
-                              : FavoritesEmptyView.guest(
-                                  onRegister: () =>
-                                      AppNavigator.openRegister(context),
-                                  onLogin: () =>
-                                      AppNavigator.openLogin(context),
-                                ),
-                    ),
-                  ],
-                )
-              : SingleChildScrollView(
-                  child: Column(
-                    children: [
-                      hero,
-                      ElevatedFormCard(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          children: [
-                            InfoBanner(
-                              title: 'Lapak tersimpan',
-                              text: LocationStore.instance.last == null
-                                  ? 'Aktifkan lokasi untuk melihat jarak'
-                                  : 'Jarak garis lurus dari lokasimu',
-                            ),
-                            for (final u in items)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 12),
-                                child: UmkmCard.saved(
-                                  umkm: u,
-                                  onTap: () => _open(context, u),
-                                  onRouteTap: () => _route(context, u),
-                                  onFavoriteTap: () =>
-                                      FavoritesStore.instance.toggle(u.id),
-                                ),
-                              ),
-                          ],
+          body: PullRefresh(
+            onRefresh: FavoritesStore.instance.load,
+            fill: isEmpty ? _empty(context) : null,
+            child: Column(
+              children: [
+                hero,
+                if (!isEmpty)
+                  ElevatedFormCard(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      children: [
+                        InfoBanner(
+                          title: 'Lapak tersimpan',
+                          text: LocationStore.instance.last == null
+                              ? 'Aktifkan lokasi untuk melihat jarak'
+                              : 'Jarak garis lurus dari lokasimu',
                         ),
-                      ),
-                    ],
+                        for (final u in items)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 12),
+                            child: UmkmCard.saved(
+                              umkm: u,
+                              onTap: () => _open(context, u),
+                              onRouteTap: () => _route(context, u),
+                              onFavoriteTap: () =>
+                                  FavoritesStore.instance.toggle(u.id),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
-                ),
+              ],
+            ),
+          ),
         );
       },
     );
+  }
+
+  Widget _empty(BuildContext context) {
+    final store = FavoritesStore.instance;
+    if (store.loading && !store.loaded) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    return SessionStore.instance.isLoggedIn
+        ? FavoritesEmptyView(onExplore: onExplore ?? () {})
+        : FavoritesEmptyView.guest(
+            onRegister: () => AppNavigator.openRegister(context),
+            onLogin: () => AppNavigator.openLogin(context),
+          );
   }
 }

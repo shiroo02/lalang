@@ -33,10 +33,13 @@ class DiscoveryStore extends ChangeNotifier {
 
   /// Memuat ulang. Memakai lokasi terakhir; jika belum ada, mencoba GPS
   /// (tanpa memunculkan dialog izin). Tanpa lokasi → [FeedStatus.needsLocation].
-  Future<void> refresh() async {
+  ///
+  /// [keepContent]: isi yang sudah tampil dibiarkan selama memuat (tarik untuk
+  /// segarkan), tidak diganti tampilan memuat.
+  Future<void> refresh({bool keepContent = false}) async {
     final epoch = ++_epoch;
-    _status = FeedStatus.loading;
-    _error = null;
+    if (!keepContent) _status = FeedStatus.loading;
+    if (_status != FeedStatus.error) _error = null;
     notifyListeners();
 
     try {
@@ -48,6 +51,7 @@ class DiscoveryStore extends ChangeNotifier {
       if (epoch != _epoch) return;
       if (loc == null) {
         _status = FeedStatus.needsLocation;
+        _error = null;
         notifyListeners();
         return;
       }
@@ -65,6 +69,7 @@ class DiscoveryStore extends ChangeNotifier {
       _umkm = group('umkm', 4);
       _jasa = group('jasa', 3);
       _status = FeedStatus.ready;
+      _error = null;
     } catch (e) {
       if (epoch != _epoch) return;
       _error = AuthService.messageFor(e);

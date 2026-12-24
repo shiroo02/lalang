@@ -54,6 +54,7 @@ sendiri. Bila tidak didukung (mis. sebagian browser), tautan disalin dan muncul 
 | `AppTextField` | Isian dengan label di atas dan `prefixIcon` biru. |
 | `AppSheet` | Isi bottom sheet (pegangan, judul, X). Buka dengan `AppSheet.show(context, const SheetKu())`. Tanpa `title` hanya pegangan (untuk `EmptyState`). |
 | `OptionCard` | Pilihan radio di dalam sheet. |
+| `PullRefresh` | Tarik ke bawah untuk memuat ulang: `onRefresh` = fungsi muat yang sudah dipakai layar itu, `child` = isi mulai dari hero (tanpa scroll sendiri), `fill` = keadaan kosong di tengah sisa layar. Tidak untuk layar berisi peta atau formulir. |
 | `EmptyState` | Keadaan kosong, terkunci, atau lokasi mati: ikon, judul, penjelasan, `actions`. |
 | `showConfirmDialog` | Dialog konfirmasi; `danger: true` untuk tindakan yang merugikan. |
 | `InfoBanner` | Kotak info biru, `title` opsional. |
@@ -90,7 +91,7 @@ Khusus admin (`features/admin/presentation/widgets/admin_widgets.dart`); `Sectio
 
 | Komponen | Cara pakai |
 |---|---|
-| `AdminPage` | Kerangka semua layar admin: hero, `card` yang menimpa hero, lalu `children`. Garis memuat, pesan gagal, dan tombol muat ulang sudah termasuk. `showBack: true` untuk halaman detail. |
+| `AdminPage` | Kerangka semua layar admin: hero, `card` yang menimpa hero, lalu `children`. Garis memuat, pesan gagal, dan tombol muat ulang sudah termasuk. `pullRefresh: true` hanya untuk layar daftar. `showBack: true` untuk halaman detail. |
 | `SegmentTabs` | Tab atau pilihan tunggal dalam satu pil, mis. "Menunggu (3)"; turun baris bila tidak muat. |
 | `AdminListCard` + `AdminTitleRow` + `AdminCardFooter` | Baris daftar yang membuka halaman detail. |
 | `ToneChip`, `AdminTone` | Chip status berwarna; `ToneChip.submission(status)` untuk pengajuan. |

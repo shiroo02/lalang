@@ -6,6 +6,7 @@ import '../../../../core/widgets/elevated_form_card.dart';
 import '../../../../core/widgets/info_banner.dart';
 import '../../../../core/widgets/lalang_hero.dart';
 import '../../../../core/widgets/primary_button.dart';
+import '../../../../core/widgets/pull_refresh.dart';
 import '../../data/lapak_store.dart';
 import '../../models/lapak.dart';
 import '../lapak_actions.dart';
@@ -26,38 +27,35 @@ class MitraDashboardScreen extends StatelessWidget {
         listenable: store,
         builder: (context, _) {
           final lapaks = store.items;
-          return RefreshIndicator(
+          return PullRefresh(
             onRefresh: store.load,
-            child: SingleChildScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              child: Column(
-                children: [
-                  LalangHero(
-                    title: const Text('Lapak Saya'),
-                    subtitle: 'Kelola usaha Anda',
-                    trailing: HeroChip(
-                      '${lapaks.length} dari ${LapakRules.maxPerAccount} lapak',
+            child: Column(
+              children: [
+                LalangHero(
+                  title: const Text('Lapak Saya'),
+                  subtitle: 'Kelola usaha Anda',
+                  trailing: HeroChip(
+                    '${lapaks.length} dari ${LapakRules.maxPerAccount} lapak',
+                  ),
+                ),
+                if (lapaks.isEmpty)
+                  const NoLapakCard()
+                else ...[
+                  const ElevatedFormCard(
+                    padding: EdgeInsets.all(16),
+                    child: InfoBanner(
+                      title:
+                          'Maksimal ${LapakRules.maxPerAccount} lapak per akun',
+                      text: 'Hanya satu lapak bisa buka. Membuka lapak lain '
+                          'akan menutup lapak yang sedang buka.',
                     ),
                   ),
-                  if (lapaks.isEmpty)
-                    const NoLapakCard()
-                  else ...[
-                    const ElevatedFormCard(
-                      padding: EdgeInsets.all(16),
-                      child: InfoBanner(
-                        title:
-                            'Maksimal ${LapakRules.maxPerAccount} lapak per akun',
-                        text: 'Hanya satu lapak bisa buka. Membuka lapak lain '
-                            'akan menutup lapak yang sedang buka.',
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                      child: _list(context, lapaks),
-                    ),
-                  ],
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                    child: _list(context, lapaks),
+                  ),
                 ],
-              ),
+              ],
             ),
           );
         },

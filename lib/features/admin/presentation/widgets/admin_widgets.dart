@@ -8,6 +8,7 @@ import '../../../../core/widgets/confirm_dialog.dart';
 import '../../../../core/widgets/elevated_form_card.dart';
 import '../../../../core/widgets/info_banner.dart';
 import '../../../../core/widgets/lalang_hero.dart';
+import '../../../../core/widgets/pull_refresh.dart';
 import '../../../../core/widgets/status_chip.dart';
 import '../../data/admin_models.dart';
 import '../../data/admin_store.dart';
@@ -23,6 +24,7 @@ class AdminPage extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.showBack = false,
+    this.pullRefresh = false,
     this.cardPadding = const EdgeInsets.all(20),
     required this.card,
     this.children = const [],
@@ -33,6 +35,9 @@ class AdminPage extends StatelessWidget {
 
   /// `false` untuk tab: tombol muat ulang di kanan.
   final bool showBack;
+
+  /// Tarik untuk segarkan; bukan untuk formulir atau halaman detail.
+  final bool pullRefresh;
   final EdgeInsets cardPadding;
   final Widget card;
   final List<Widget> children;
@@ -40,6 +45,45 @@ class AdminPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final store = AdminStore.instance;
+    final content = Column(
+      children: [
+        LalangHero(
+          showBack: showBack,
+          trailing: showBack
+              ? null
+              : CircleIconButton(
+                  icon: Icons.refresh,
+                  tooltip: 'Muat ulang data',
+                  onPressed: store.load,
+                ),
+          title: Text(title),
+          subtitle: subtitle,
+        ),
+        ElevatedFormCard(padding: cardPadding, child: card),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ListenableBuilder(
+                listenable: store,
+                builder: (_, __) => store.loaded && store.error != null
+                    ? const Padding(
+                        padding: EdgeInsets.only(bottom: 16),
+                        child: AdminLoadError(),
+                      )
+                    : const SizedBox.shrink(),
+              ),
+              for (final child in children) ...[
+                child,
+                const SizedBox(height: 16),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -47,47 +91,9 @@ class AdminPage extends StatelessWidget {
         child: Column(
           children: [
             Expanded(
-              child: SingleChildScrollView(
-                child: Column(
-                  children: [
-                    LalangHero(
-                      showBack: showBack,
-                      trailing: showBack
-                          ? null
-                          : CircleIconButton(
-                              icon: Icons.refresh,
-                              tooltip: 'Muat ulang data',
-                              onPressed: store.load,
-                            ),
-                      title: Text(title),
-                      subtitle: subtitle,
-                    ),
-                    ElevatedFormCard(padding: cardPadding, child: card),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          ListenableBuilder(
-                            listenable: store,
-                            builder: (_, __) =>
-                                store.loaded && store.error != null
-                                ? const Padding(
-                                    padding: EdgeInsets.only(bottom: 16),
-                                    child: AdminLoadError(),
-                                  )
-                                : const SizedBox.shrink(),
-                          ),
-                          for (final child in children) ...[
-                            child,
-                            const SizedBox(height: 16),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              child: pullRefresh
+                  ? PullRefresh(onRefresh: store.load, child: content)
+                  : SingleChildScrollView(child: content),
             ),
             ListenableBuilder(
               listenable: store,

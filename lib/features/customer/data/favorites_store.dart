@@ -16,12 +16,14 @@ class FavoritesStore extends ChangeNotifier {
   final Set<String> _ids = {};
   List<Umkm> _items = const [];
   bool _loading = false;
+  bool _loaded = false;
   String? _error;
   int _epoch = 0;
 
   bool get _loggedIn => SessionStore.instance.isLoggedIn;
 
   bool get loading => _loading;
+  bool get loaded => _loaded;
   String? get error => _error;
 
   bool isFavorite(String id) => _loggedIn && _ids.contains(id);
@@ -50,6 +52,7 @@ class FavoritesStore extends ChangeNotifier {
         ..clear()
         ..addAll(ids);
       _items = items;
+      _loaded = true;
     } catch (e) {
       if (epoch != _epoch) return;
       _error = AuthService.messageFor(e);
@@ -102,6 +105,7 @@ class FavoritesStore extends ChangeNotifier {
     _ids.clear();
     _items = const [];
     _loading = false;
+    _loaded = false;
     _error = null;
     notifyListeners();
   }

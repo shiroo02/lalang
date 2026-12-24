@@ -75,6 +75,7 @@ class _AdminVerificationScreenState extends State<AdminVerificationScreen> {
             : list;
 
         return AdminPage(
+          pullRefresh: true,
           title: 'Verifikasi Lapak',
           subtitle: 'Periksa sebelum menyetujui lapak',
           cardPadding: const EdgeInsets.all(16),

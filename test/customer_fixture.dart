@@ -106,8 +106,19 @@ final _mitraLapaks = [
 /// `true`: daftar berkas Storage gagal dibaca.
 bool fakeStorageFails = false;
 
+/// Alamat setiap permintaan, untuk memeriksa pemuatan ulang.
+final fakeRequests = <String>[];
+
+/// `true`: semua permintaan data dijawab galat.
+bool fakeDataFails = false;
+
 http.Response _reply(http.Request request) {
   final path = request.url.path;
+  fakeRequests.add(path);
+  if (fakeDataFails && path.contains('/rest/')) {
+    return http.Response('{"message":"gagal","code":"500"}', 500,
+        request: request);
+  }
   if (fakeStorageFails && path.contains('/storage/')) {
     return http.Response('{}', 500, request: request);
   }

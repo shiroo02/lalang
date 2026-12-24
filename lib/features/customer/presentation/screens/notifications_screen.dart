@@ -10,6 +10,7 @@ import '../../../../core/widgets/elevated_form_card.dart';
 import '../../../../core/widgets/info_banner.dart';
 import '../../../../core/widgets/lalang_hero.dart';
 import '../../../../core/widgets/photo_thumb.dart';
+import '../../../../core/widgets/pull_refresh.dart';
 import '../../../news/data/news_repository.dart';
 import '../../../news/presentation/screens/news_detail_screen.dart';
 import '../../data/notifications_store.dart';
@@ -34,9 +35,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   @override
   void initState() {
     super.initState();
-    NotificationsStore.instance.load();
-    _syncNearby();
+    _load();
   }
+
+  Future<void> _load() =>
+      Future.wait([NotificationsStore.instance.load(), _syncNearby()]);
 
   /// Cari lapak baru di sekitar lokasi terakhir; jika belum ada lokasi,
   /// coba ambil diam-diam (tanpa memunculkan dialog izin).
@@ -44,7 +47,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     var location = LocationStore.instance.last;
     location ??= await const LocationService().currentIfPermitted();
     if (!mounted) return;
-    NotificationsStore.instance.syncNearby(location);
+    await NotificationsStore.instance.syncNearby(location);
   }
 
   void _push(Widget screen) {
@@ -106,7 +109,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       backgroundColor: Colors.white,
       body: SafeArea(
         top: false, // hero mengisi area status bar
-        child: SingleChildScrollView(
+        child: PullRefresh(
+          onRefresh: _load,
           child: Column(
             children: [
               const LalangHero(

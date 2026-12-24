@@ -57,6 +57,7 @@ class _AdminShellState extends State<AdminShell> {
           if (_index == _more) return const AdminMoreScreen();
           return AdminPage(
             title: 'Dashboard',
+            pullRefresh: true,
             card: store.error == null
                 ? const AdminNote('Memuat data...')
                 : const AdminLoadError(),
