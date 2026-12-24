@@ -103,10 +103,9 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
       body: Column(
         children: [
           LalangHero(
-            height: 0,
             showBack: true,
             title: Text(category.title),
-            subtitle: 'Lalang · ${category.subtitle}',
+            subtitle: category.subtitle,
             trailing: CircleIconButton(
               icon: Icons.search,
               tooltip: 'Cari',

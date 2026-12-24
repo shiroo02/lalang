@@ -68,6 +68,7 @@ class _LoginScreenState extends State<LoginScreen> {
           child: Column(
             children: [
               const LalangHero(
+                height: 220,
                 showBack: true,
                 title: Text('Halo, selamat datang!'),
                 subtitle:

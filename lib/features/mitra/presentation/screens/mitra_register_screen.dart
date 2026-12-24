@@ -110,6 +110,7 @@ class _MitraRegisterScreenState extends State<MitraRegisterScreen> {
           child: Column(
             children: [
               const LalangHero(
+                height: 220,
                 showBack: true,
                 title: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

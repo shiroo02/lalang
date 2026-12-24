@@ -83,10 +83,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           child: Column(
             children: [
               const LalangHero(
-                height: 0,
                 showBack: true,
                 title: Text('Edit Profil'),
-                subtitle: 'Lalang · Perbarui data akunmu',
+                subtitle: 'Perbarui data akunmu',
               ),
               ElevatedFormCard(
                 child: Form(

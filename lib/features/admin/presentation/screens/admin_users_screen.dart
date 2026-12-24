@@ -72,7 +72,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
 
         return AdminPage(
           title: 'Pengguna & Mitra',
-          subtitle: 'Kelola akses pelanggan dan penyedia usaha secara terukur.',
+          subtitle: 'Kelola akses pelanggan dan mitra',
           cardPadding: const EdgeInsets.all(16),
           card: Column(
             children: [

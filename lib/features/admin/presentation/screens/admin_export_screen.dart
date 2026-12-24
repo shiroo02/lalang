@@ -172,9 +172,7 @@ class _AdminExportScreenState extends State<AdminExportScreen> {
 
     return AdminPage(
       title: 'Ekspor Data',
-      subtitle:
-          'Unduh rekap data admin sebagai PDF atau Excel untuk laporan '
-          'dan pengumpulan data.',
+      subtitle: 'Rekap data PDF atau Excel',
       showBack: true,
       card: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

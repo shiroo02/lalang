@@ -5,8 +5,11 @@ class AppText {
   /// Sapaan dan angka besar.
   static const double display = 28;
 
-  /// Judul layar dan sheet.
+  /// Judul besar: hero besar, sheet, dan keadaan kosong.
   static const double title = 24;
+
+  /// Judul layar di header ringkas.
+  static const double header = 20;
 
   /// Judul bagian dan kartu besar.
   static const double section = 18;

@@ -21,11 +21,11 @@ extension HomeCategoryInfo on HomeCategory {
   String get subtitle {
     switch (this) {
       case HomeCategory.toko:
-        return 'Belanja harian, nggak perlu jauh-jauh.';
+        return 'Belanja harian dekat rumah';
       case HomeCategory.umkm:
-        return 'Rasa lokal yang layak jadi favorit.';
+        return 'Rasa lokal favoritmu';
       case HomeCategory.jasa:
-        return 'Ada yang rusak? Tetangga siap bantu.';
+        return 'Tetangga siap bantu';
     }
   }
 

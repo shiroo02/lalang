@@ -110,7 +110,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           child: Column(
             children: [
               const LalangHero(
-                height: 0,
                 showBack: true,
                 title: Text('Notifikasi'),
               ),

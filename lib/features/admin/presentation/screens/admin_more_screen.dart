@@ -38,7 +38,7 @@ class AdminMoreScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return AdminPage(
       title: 'Lainnya',
-      subtitle: 'Pengaturan konten, kategori, dan akun admin.',
+      subtitle: 'Konten, kategori, dan akun',
       card: ListenableBuilder(
         listenable: ProfileStore.instance,
         builder: (context, _) => ProfileSummary(

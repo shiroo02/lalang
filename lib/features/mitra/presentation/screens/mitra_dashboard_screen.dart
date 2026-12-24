@@ -4,7 +4,6 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text.dart';
 import '../../../../core/widgets/elevated_form_card.dart';
 import '../../../../core/widgets/info_banner.dart';
-import '../../../../core/widgets/lalang_brand.dart';
 import '../../../../core/widgets/lalang_hero.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../data/lapak_store.dart';
@@ -34,10 +33,8 @@ class MitraDashboardScreen extends StatelessWidget {
               child: Column(
                 children: [
                   LalangHero(
-                    height: 0,
                     title: const Text('Lapak Saya'),
-                    subtitle: 'Lalang · Kelola usaha Anda',
-                    leading: const LalangBrand(),
+                    subtitle: 'Kelola usaha Anda',
                     trailing: HeroChip(
                       '${lapaks.length} dari ${LapakRules.maxPerAccount} lapak',
                     ),

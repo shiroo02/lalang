@@ -100,10 +100,9 @@ class _AddressSettingsScreenState extends State<AddressSettingsScreen> {
           child: Column(
             children: [
               const LalangHero(
-                height: 0,
                 showBack: true,
                 title: Text('Alamat & Titik Lokasi'),
-                subtitle: 'Lalang · Titik awal lapak baru',
+                subtitle: 'Titik awal lapak baru',
               ),
               ElevatedFormCard(
                 child: Column(

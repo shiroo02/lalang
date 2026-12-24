@@ -83,6 +83,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           child: Column(
             children: [
               const LalangHero(
+                height: 220,
                 showBack: true,
                 title: Text('Daftar Akun Baru'),
                 subtitle:

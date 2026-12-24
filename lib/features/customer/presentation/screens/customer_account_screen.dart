@@ -61,7 +61,7 @@ class CustomerAccountScreen extends StatelessWidget {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            const LalangHero(height: 0, title: Text('Akun Saya')),
+            const LalangHero(title: Text('Akun Saya')),
             ElevatedFormCard(
               child: loggedIn
                   ? ListenableBuilder(

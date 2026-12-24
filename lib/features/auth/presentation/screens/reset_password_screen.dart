@@ -68,6 +68,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
             child: Column(
               children: [
                 const LalangHero(
+                  height: 220,
                   title: Text('Atur Ulang Kata Sandi'),
                   subtitle: 'Buat kata sandi baru',
                 ),

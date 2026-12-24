@@ -219,10 +219,9 @@ class _LiveGpsScreenState extends State<LiveGpsScreen> {
           child: Column(
             children: [
               const LalangHero(
-                height: 0,
                 showBack: true,
                 title: Text('Pelacak Lokasi Keliling (Live GPS)'),
-                subtitle: 'Lalang · Jangkau pelanggan di sekitar',
+                subtitle: 'Jangkau pelanggan di sekitar',
               ),
               ElevatedFormCard(
                 padding: const EdgeInsets.all(16),

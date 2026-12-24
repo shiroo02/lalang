@@ -103,7 +103,6 @@ class _MitraReviewsScreenState extends State<MitraReviewsScreen> {
           child: Column(
             children: [
               LalangHero(
-                height: 0,
                 showBack: true,
                 title: const Text('Ulasan Lapak'),
                 subtitle: _lapak.name,

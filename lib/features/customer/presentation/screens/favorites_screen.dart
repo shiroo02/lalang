@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../../core/lbs/location_service.dart';
 import '../../../../core/widgets/elevated_form_card.dart';
 import '../../../../core/widgets/info_banner.dart';
-import '../../../../core/widgets/lalang_brand.dart';
 import '../../../../core/widgets/lalang_hero.dart';
 import '../../../../app/app_navigator.dart';
 import '../../../../core/session/session_store.dart';
@@ -43,13 +42,11 @@ class FavoritesScreen extends StatelessWidget {
         final items = FavoritesStore.instance.items;
         final isEmpty = items.isEmpty;
         final hero = LalangHero(
-          height: 0,
-          leading: const LalangBrand(),
           trailing: isEmpty
               ? const SizedBox.shrink()
               : HeroChip('${items.length} lapak'),
           title: const Text('Lapak Favorit Saya'),
-          subtitle: 'Lalang · Pilihan yang kamu simpan',
+          subtitle: 'Pilihan yang kamu simpan',
         );
 
         return Scaffold(

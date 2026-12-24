@@ -118,9 +118,9 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         child: Column(
           children: [
             const LalangHero(
-              height: 0,
+              trailing: SizedBox.shrink(), // judulnya butuh lebar penuh
               title: Text('Statistik Performa Usaha'),
-              subtitle: 'Lalang · Lihat jangkauan usaha Anda',
+              subtitle: 'Lihat jangkauan usaha Anda',
             ),
             if (selected == null)
               const ElevatedFormCard(

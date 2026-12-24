@@ -65,10 +65,9 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
           child: Column(
             children: [
               const LalangHero(
-                height: 0,
                 showBack: true,
                 title: Text('Ubah Kata Sandi'),
-                subtitle: 'Lalang · Jaga keamanan akunmu',
+                subtitle: 'Jaga keamanan akunmu',
               ),
               ElevatedFormCard(
                 child: Form(

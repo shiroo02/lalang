@@ -202,9 +202,8 @@ class _MitraHomeScreenState extends State<MitraHomeScreen> {
             child: Column(
               children: [
                 const LalangHero(
-                  height: 0,
                   title: Text('Home Mitra'),
-                  subtitle: 'Kelola yang aktif, tumbuh dari sekitar.',
+                  subtitle: 'Kelola lapak aktifmu',
                 ),
                 if (lapak == null)
                   const NoLapakCard()

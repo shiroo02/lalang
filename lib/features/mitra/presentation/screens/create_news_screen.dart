@@ -173,7 +173,6 @@ class _CreateNewsScreenState extends State<CreateNewsScreen> {
         child: Column(
           children: [
             const LalangHero(
-              height: 0,
               showBack: true,
               title: Text('Buat Kabar Lapak'),
             ),

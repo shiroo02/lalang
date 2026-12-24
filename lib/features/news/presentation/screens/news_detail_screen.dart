@@ -157,7 +157,6 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
                 children: [
                   if (count == 0)
                     const LalangHero(
-                      height: 0,
                       showBack: true,
                       title: Text('Kabar Lapak'),
                     )

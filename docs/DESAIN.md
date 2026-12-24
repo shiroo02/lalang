@@ -23,7 +23,8 @@ Font: Inter (dari tema). Radius: kartu dan sheet 28, isian 16, tombol pil.
 | Token | Nilai | Dipakai untuk |
 |---|---|---|
 | `display` | 28 | sapaan, angka besar |
-| `title` | 24 | judul layar dan sheet |
+| `title` | 24 | hero besar, sheet, keadaan kosong |
+| `header` | 20 | judul layar di header ringkas |
 | `section` | 18 | judul bagian |
 | `button` | 16 | tombol utama, nama di kartu |
 | `body` | 14 | isi, isian form, tautan |
@@ -44,7 +45,7 @@ sendiri. Bila tidak didukung (mis. sebagian browser), tautan disalin dan muncul 
 
 | Komponen | Cara pakai |
 |---|---|
-| `LalangHero` | Paling atas, di luar `SafeArea` atas. `title` (widget, otomatis putih tebal), `subtitle`, `height` (minimum), `showBack`, `showMap` (peta hias dan chip lokasi), `leading`/`trailing` (pengganti tombol kembali/logo). Tanpa kartu di bawahnya pakai `height: 0`. |
+| `LalangHero` | Paling atas, di luar `SafeArea` atas. Standarnya ringkas (~100 dp + status bar): tombol kembali, `title`, dan `subtitle` satu baris (maks. ~30 huruf). Isi `height` (tinggi minimum) hanya untuk hero besar: Beranda dan layar masuk. `showMap` (peta hias dan chip lokasi), `leading`/`trailing` (pengganti tombol kembali/logo). |
 | `HeroChip` | Chip transparan di atas hero, mis. jumlah lapak (`trailing`). |
 | `ElevatedFormCard` | Tepat setelah hero dalam satu `Column`; naik menimpa hero 24 px. `padding` 16 bila isinya kartu lagi. |
 | `PrimaryButton` | Satu aksi utama per layar. `trailingIcon` tampil dalam lingkaran putih, `isLoading` untuk memuat, `danger` merah untuk keluar/melaporkan/menghapus. |
@@ -65,7 +66,7 @@ Khusus pelanggan (`features/customer/presentation/widgets/`):
 
 | Komponen | Cara pakai |
 |---|---|
-| `MapSheetView` | Peta + panel putih yang bisa ditarik. Isi `UmkmMap.bottomInset` dengan `MapSheetView.overlap` agar atribusi peta tidak tertutup. |
+| `MapSheetView` | Peta + panel putih yang bisa ditarik. `sheetFraction` = tinggi awal (Jelajahi 28%, Hasil Scan 35%, Rute 56%). `focusKey` = pin terpilih: panel naik ke 46% dan `MapSheetView.showPin` menggeser peta agar pin tidak tertutup. Isi `UmkmMap.bottomInset` dengan `MapSheetView.overlap` agar atribusi peta tidak tertutup. |
 | `UmkmCard.row` / `.vertical` / `.highlighted` / `.saved` | Kartu usaha; `highlighted` punya tombol detail dan rute, `saved` tombol hati dan rute. |
 | `OpenStatusChip` | Chip "Buka"/"Tutup". |
 | `SearchPill` | Kolom cari palsu yang membuka halaman pencarian. |

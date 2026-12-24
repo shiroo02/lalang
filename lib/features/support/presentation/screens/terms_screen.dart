@@ -19,10 +19,9 @@ class TermsScreen extends StatelessWidget {
           child: Column(
             children: [
               LalangHero(
-                height: 0,
                 showBack: true,
                 title: Text('Ketentuan Layanan'),
-                subtitle: 'Lalang · Aturan memakai aplikasi',
+                subtitle: 'Aturan memakai aplikasi',
               ),
               ElevatedFormCard(
                 child: SectionsView(

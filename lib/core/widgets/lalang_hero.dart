@@ -17,7 +17,7 @@ class LalangHero extends StatefulWidget {
     super.key,
     required this.title,
     this.subtitle,
-    this.height = 220,
+    this.height,
     this.showBack = false,
     this.leading,
     this.trailing,
@@ -27,13 +27,17 @@ class LalangHero extends StatefulWidget {
 
   final Widget title;
   final String? subtitle;
-  final double height;
+
+  /// Null (standar): header ringkas satu baris. Diisi: hero besar dengan
+  /// tinggi minimum ini (Beranda dan layar masuk).
+  final double? height;
   final bool showBack;
 
   /// Pengganti tombol kembali di kiri atas.
   final Widget? leading;
 
-  /// Pengganti logo Lalang di kanan atas.
+  /// Pengganti logo Lalang di kanan atas. Header ringkas dengan tombol
+  /// kembali tidak menampilkan logo.
   final Widget? trailing;
 
   /// Peta hias dengan pin, chip usaha, dan chip lokasi (hero besar).
@@ -93,8 +97,10 @@ class _LalangHeroState extends State<LalangHero>
         child: CustomPaint(
           painter: _HeroPainter(road: !showMap),
           child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: height + top),
-            child: Padding(
+            constraints: BoxConstraints(minHeight: (height ?? 0) + top),
+            child: height == null
+                ? _compact(top)
+                : Padding(
               // Bawah: ruang gelombang + bagian yang ditimpa ElevatedFormCard.
               padding: EdgeInsets.only(top: top + 16, bottom: 56),
               child: Column(
@@ -156,6 +162,56 @@ class _LalangHeroState extends State<LalangHero>
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  /// Tombol kembali, judul, dan satu baris keterangan sejajar (~100 dp).
+  Widget _compact(double top) {
+    final LalangHero(:title, :subtitle, :showBack) = widget;
+    final leading =
+        widget.leading ?? (showBack ? CircleIconButton.back(context) : null);
+    final trailing = widget.trailing ?? (showBack ? null : const LalangBrand());
+
+    return Padding(
+      // Bawah: 24 ditimpa ElevatedFormCard, sisanya ruang gelombang.
+      padding: EdgeInsets.fromLTRB(20, top + 12, 20, 40),
+      child: Row(
+        children: [
+          if (leading != null) ...[leading, const SizedBox(width: 12)],
+          Expanded(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  DefaultTextStyle.merge(
+                    style: const TextStyle(
+                      fontSize: AppText.header,
+                      height: 1.2,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                    ),
+                    child: title,
+                  ),
+                  if (subtitle != null)
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: AppText.body,
+                        height: 1.4,
+                        color: Colors.white,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          if (trailing != null) ...[const SizedBox(width: 12), trailing],
+        ],
       ),
     );
   }

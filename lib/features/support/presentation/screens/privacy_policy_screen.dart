@@ -22,10 +22,9 @@ class PrivacyPolicyScreen extends StatelessWidget {
           child: Column(
             children: [
               const LalangHero(
-                height: 0,
                 showBack: true,
                 title: Text('Kebijakan Privasi'),
-                subtitle: 'Lalang · Cara kami menjaga datamu',
+                subtitle: 'Cara kami menjaga datamu',
               ),
               ElevatedFormCard(child: InfoLoader(builder: _content)),
             ],

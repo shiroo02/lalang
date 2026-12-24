@@ -51,10 +51,9 @@ class _MyReviewsScreenState extends State<MyReviewsScreen> {
           child: Column(
             children: [
               const LalangHero(
-                height: 0,
                 showBack: true,
                 title: Text('Ulasan Saya'),
-                subtitle: 'Lalang · Ulasan yang kamu posting',
+                subtitle: 'Ulasan yang kamu posting',
               ),
               ElevatedFormCard(
                 padding: const EdgeInsets.all(16),

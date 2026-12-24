@@ -173,11 +173,10 @@ class _ScanAreaScreenState extends State<ScanAreaScreen> {
     final hasLocation = _userLocation != null;
 
     final header = LalangHero(
-      height: 0,
       showBack: true,
       title: const Text('Scan Area'),
       subtitle:
-          hasLocation ? 'Atur pencarian di sekitarmu' : 'Lalang · Akses lokasi',
+          hasLocation ? 'Atur pencarian di sekitarmu' : 'Akses lokasi',
     );
 
     // 1) Sedang mencari lokasi

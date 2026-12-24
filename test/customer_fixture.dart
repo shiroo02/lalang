@@ -395,8 +395,10 @@ Future<void> expectFitsSmallPhone(
   for (var i = 0; i < 20; i++) {
     found = found || target.evaluate().isNotEmpty;
     if (list.evaluate().isEmpty) break;
-    await tester.drag(list.first, const Offset(0, -300),
-        warnIfMissed: false);
+    // Dari tepi kiri: usapan di tengah bisa mengenai peta, bukan halaman.
+    await tester.dragFrom(
+        tester.getRect(list.first).centerLeft + const Offset(6, 0),
+        const Offset(0, -300));
     await tester.pump(const Duration(milliseconds: 100));
   }
   expect(found, isTrue, reason: '"$text" tidak tampil');

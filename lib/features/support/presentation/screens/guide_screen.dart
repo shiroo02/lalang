@@ -27,14 +27,13 @@ class GuideScreen extends StatelessWidget {
           child: Column(
             children: [
               LalangHero(
-                height: 0,
                 showBack: true,
                 title: Text(
                   _mitra ? 'Panduan Menjadi Mitra' : 'Panduan Memakai Lalang',
                 ),
                 subtitle: _mitra
-                    ? 'Lalang · Tips mengelola lapak'
-                    : 'Lalang · Cara menemukan usaha terdekat',
+                    ? 'Tips mengelola lapak'
+                    : 'Cara menemukan usaha terdekat',
               ),
               ElevatedFormCard(
                 padding: const EdgeInsets.all(16),

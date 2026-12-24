@@ -394,12 +394,11 @@ class _AddLapakScreenState extends State<AddLapakScreen> {
           child: Column(
             children: [
               LalangHero(
-                height: 0,
                 showBack: true,
                 title: Text(_isEdit ? 'Edit Lapak' : 'Tambah Detail Lapak'),
                 subtitle: _isEdit
-                    ? 'Lalang · Perbarui detail usaha Anda'
-                    : 'Lalang · Lengkapi usaha baru Anda',
+                    ? 'Perbarui detail usaha Anda'
+                    : 'Lengkapi usaha baru Anda',
               ),
               ElevatedFormCard(
                 child: Column(

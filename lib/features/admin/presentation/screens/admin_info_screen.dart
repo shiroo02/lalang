@@ -65,7 +65,7 @@ class _AdminInfoScreenState extends State<AdminInfoScreen> {
 
         return AdminPage(
           title: 'Informasi Aplikasi',
-          subtitle: 'Kelola panduan dan pengumuman untuk pengguna.',
+          subtitle: 'Panduan dan pengumuman',
           showBack: true,
           cardPadding: const EdgeInsets.all(16),
           card: Column(
@@ -236,7 +236,7 @@ class _InfoEditorScreenState extends State<InfoEditorScreen> {
 
     return AdminPage(
       title: widget.item == null ? 'Informasi baru' : 'Edit informasi',
-      subtitle: 'Buat informasi atau perbarui konten yang sudah ada.',
+      subtitle: 'Buat atau perbarui konten',
       showBack: true,
       card: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

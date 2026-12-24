@@ -76,8 +76,7 @@ class _AdminVerificationScreenState extends State<AdminVerificationScreen> {
 
         return AdminPage(
           title: 'Verifikasi Lapak',
-          subtitle:
-              'Periksa identitas, foto, dan lokasi sebelum menyetujui lapak.',
+          subtitle: 'Periksa sebelum menyetujui lapak',
           cardPadding: const EdgeInsets.all(16),
           card: Column(
             children: [
@@ -227,8 +226,7 @@ class _SubmissionDetailScreenState extends State<SubmissionDetailScreen> {
 
         return AdminPage(
           title: 'Detail pengajuan',
-          subtitle:
-              'ID ${s.code} · Diajukan ${AdminFormat.long(s.submittedAt)}',
+          subtitle: 'ID ${s.code}',
           showBack: true,
           card: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -239,6 +237,10 @@ class _SubmissionDetailScreenState extends State<SubmissionDetailScreen> {
                 large: true,
               ),
               const Divider(height: 33, color: AppColors.border),
+              LabeledValue(
+                label: 'Diajukan',
+                value: AdminFormat.long(s.submittedAt),
+              ),
               LabeledValue(label: 'Pemilik', value: s.ownerName),
               LabeledValue(
                 label: 'Kategori & mode',

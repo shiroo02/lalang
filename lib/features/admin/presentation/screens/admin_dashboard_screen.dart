@@ -48,7 +48,7 @@ class AdminDashboardScreen extends StatelessWidget {
 
         return AdminPage(
           title: 'Dashboard',
-          subtitle: 'Pantau layanan dan pekerjaan admin yang perlu ditangani.',
+          subtitle: 'Pantau layanan dan tugas admin',
           cardPadding: const EdgeInsets.all(12),
           card: Column(
             children: [
