@@ -4,6 +4,7 @@ Mahasiswa IT yang sedang belajar membangun aplikasi mobile.
 
 [![Lalang](https://img.shields.io/badge/Proyek_Saya-Lalang-0066FF?style=for-the-badge)](https://github.com/shiroo02/lalang)
 [![Unduh APK](https://img.shields.io/badge/Unduh_APK-v1.0.1-FF6A00?style=for-the-badge&logo=android&logoColor=white)](https://github.com/shiroo02/lalang/releases/tag/v1.0.1)
+![Unduhan](https://img.shields.io/github/downloads/shiroo02/lalang/total?style=flat-square&color=0066FF)
 
 ## 💫 Tentang Saya
 - 🔭 Sedang mengerjakan [**Lalang**](https://github.com/shiroo02/lalang), aplikasi pencari UMKM dan jasa terdekat berbasis lokasi (Flutter + Supabase)
