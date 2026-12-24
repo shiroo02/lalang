@@ -263,19 +263,13 @@ class LapakCard extends StatelessWidget {
             padding: EdgeInsets.symmetric(vertical: 10),
             child: Divider(height: 1, color: AppColors.border),
           ),
-          SizedBox(
-            width: double.infinity,
-            child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              spacing: 10,
-              runSpacing: 8,
-              children: [
-                _Stat(icon: Icons.visibility_outlined, text: '${lapak.views} Dilihat'),
-                _Stat(icon: Icons.alt_route, text: '${lapak.routeClicks} Klik Rute'),
-                // Material tidak punya ikon WhatsApp; ganti dengan SVG/PNG resmi.
-                _Stat(icon: Icons.chat_outlined, text: '${lapak.waClicks} Klik WA'),
-              ],
-            ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _Stat(lapak.views, 'Dilihat'),
+              _Stat(lapak.routeClicks, 'Klik Rute'),
+              _Stat(lapak.waClicks, 'Klik WA'),
+            ],
           ),
         ],
       ),
@@ -283,30 +277,37 @@ class LapakCard extends StatelessWidget {
   }
 }
 
+/// Angka besar dengan label kecil di bawahnya; tiga kolom sama lebar.
 class _Stat extends StatelessWidget {
-  const _Stat({required this.icon, required this.text});
+  const _Stat(this.value, this.label);
 
-  final IconData icon;
-  final String text;
+  final int value;
+  final String label;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 18, color: AppColors.primary),
-        const SizedBox(width: 6),
-        Flexible(
-          child: Text(
-            text,
+    return Expanded(
+      child: Column(
+        children: [
+          Text(
+            '$value',
             style: const TextStyle(
-              fontSize: AppText.caption,
-              fontWeight: FontWeight.w500,
+              fontSize: AppText.section,
+              fontWeight: FontWeight.w800,
               color: AppColors.navy,
             ),
           ),
-        ),
-      ],
+          Text(
+            label,
+            maxLines: 2,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: AppText.caption,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
