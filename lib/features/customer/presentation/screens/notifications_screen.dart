@@ -5,6 +5,7 @@ import '../../../../core/backend/storage_urls.dart';
 import '../../../../core/lbs/location_service.dart';
 import '../../../../core/session/session_store.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/widgets/elevated_form_card.dart';
 import '../../../../core/widgets/info_banner.dart';
 import '../../../../core/widgets/lalang_hero.dart';
@@ -156,7 +157,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               child: Text(
                 label,
                 style: const TextStyle(
-                  fontSize: 13,
+                  fontSize: AppText.caption,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textSecondary,
                 ),
@@ -228,7 +229,7 @@ class _NotificationTile extends StatelessWidget {
                     Text(
                       item.title,
                       style: const TextStyle(
-                        fontSize: 15,
+                        fontSize: AppText.body,
                         fontWeight: FontWeight.w700,
                         color: AppColors.navy,
                       ),
@@ -239,7 +240,7 @@ class _NotificationTile extends StatelessWidget {
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 14,
+                        fontSize: AppText.body,
                         height: 1.4,
                         color: AppColors.textSecondary,
                       ),
@@ -248,7 +249,7 @@ class _NotificationTile extends StatelessWidget {
                     Text(
                       item.timeLabel,
                       style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: AppText.caption,
                         color: AppColors.textSecondary,
                       ),
                     ),

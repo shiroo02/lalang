@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_text.dart';
 
 /// Isi dasar bottom sheet: pegangan, judul, tombol tutup, lalu [child].
 /// Tanpa [title] hanya pegangan dan [child].
@@ -57,7 +58,7 @@ class AppSheet extends StatelessWidget {
                       child: Text(
                         title!,
                         style: const TextStyle(
-                          fontSize: 24,
+                          fontSize: AppText.title,
                           fontWeight: FontWeight.w800,
                           color: AppColors.navy,
                         ),
@@ -79,7 +80,7 @@ class AppSheet extends StatelessWidget {
                 Text(
                   subtitle!,
                   style: const TextStyle(
-                    fontSize: 15,
+                    fontSize: AppText.body,
                     height: 1.5,
                     color: AppColors.textSecondary,
                   ),

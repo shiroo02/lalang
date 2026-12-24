@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_text.dart';
 
 /// Keadaan kosong / terkunci / lokasi mati: ikon dalam lingkaran, judul,
 /// penjelasan, lalu [actions]. Tidak menggulir sendiri.
@@ -39,7 +40,7 @@ class EmptyState extends StatelessWidget {
           title,
           textAlign: TextAlign.center,
           style: const TextStyle(
-            fontSize: 24,
+            fontSize: AppText.title,
             height: 1.25,
             fontWeight: FontWeight.w800,
             color: AppColors.navy,
@@ -51,7 +52,7 @@ class EmptyState extends StatelessWidget {
             message!,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              fontSize: 15,
+              fontSize: AppText.body,
               height: 1.5,
               color: AppColors.textSecondary,
             ),

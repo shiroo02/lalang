@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/app_navigator.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/widgets/elevated_form_card.dart';
 import '../../../../core/widgets/lalang_hero.dart';
 import '../../../../core/widgets/primary_button.dart';
@@ -42,7 +43,7 @@ class WelcomeScreen extends StatelessWidget {
                     'Temukan toko, UMKM, dan jasa tepercaya di sekitarmu. '
                     'Kebutuhan beres, tetangga ikut bertumbuh.',
                     style: TextStyle(
-                      fontSize: 15,
+                      fontSize: AppText.body,
                       height: 1.5,
                       color: AppColors.textSecondary,
                     ),
@@ -67,7 +68,7 @@ class WelcomeScreen extends StatelessWidget {
                     child: const Text(
                       'Jelajahi tanpa akun',
                       style: TextStyle(
-                        fontSize: 15,
+                        fontSize: AppText.body,
                         fontWeight: FontWeight.w700,
                         color: AppColors.primary,
                       ),
@@ -85,7 +86,10 @@ class WelcomeScreen extends StatelessWidget {
           child: Text(
             'Tetangga dekat. Banyak manfaat.',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+            style: TextStyle(
+              fontSize: AppText.caption,
+              color: AppColors.textSecondary,
+            ),
           ),
         ),
       ),

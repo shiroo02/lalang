@@ -4,6 +4,7 @@ import 'package:latlong2/latlong.dart';
 
 import '../../../../core/lbs/location_service.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/utils/routing_service.dart';
 import '../../../../core/widgets/circle_icon_button.dart';
@@ -210,7 +211,7 @@ class _RouteScreenState extends State<RouteScreen> {
             Text(
               _error!,
               style: const TextStyle(
-                fontSize: 14,
+                fontSize: AppText.body,
                 height: 1.5,
                 color: AppColors.error,
               ),
@@ -228,7 +229,7 @@ class _RouteScreenState extends State<RouteScreen> {
                       Text(
                         _loading ? 'Menghitung…' : '$minutes menit',
                         style: const TextStyle(
-                          fontSize: 26,
+                          fontSize: AppText.display,
                           height: 1.2,
                           fontWeight: FontWeight.w800,
                           color: AppColors.navy,
@@ -242,7 +243,7 @@ class _RouteScreenState extends State<RouteScreen> {
                                 '${result?.isFallback ?? false ? 'garis lurus' : 'melalui jalan'}'
                                 ' · ${_mode.chip}',
                         style: const TextStyle(
-                          fontSize: 13.5,
+                          fontSize: AppText.body,
                           color: AppColors.textSecondary,
                         ),
                       ),
@@ -317,7 +318,7 @@ class _RouteScreenState extends State<RouteScreen> {
                 : 'Rute dihitung dari data OpenStreetMap; waktu '
                     'tempuh hanyalah perkiraan.',
             style: const TextStyle(
-              fontSize: 12,
+              fontSize: AppText.caption,
               height: 1.4,
               color: AppColors.textSecondary,
             ),
@@ -359,7 +360,7 @@ class _PlaceRow extends StatelessWidget {
               Text(
                 title,
                 style: const TextStyle(
-                  fontSize: 15,
+                  fontSize: AppText.body,
                   fontWeight: FontWeight.w700,
                   color: AppColors.navy,
                 ),
@@ -368,7 +369,7 @@ class _PlaceRow extends StatelessWidget {
               Text(
                 subtitle,
                 style: const TextStyle(
-                  fontSize: 12.5,
+                  fontSize: AppText.caption,
                   color: AppColors.textSecondary,
                 ),
               ),
@@ -415,7 +416,7 @@ class _ModeTab extends StatelessWidget {
                 mode.label,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: AppText.caption,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                   color: color,
                 ),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_text.dart';
+
 /// Chip kecil berwarna (mis. "Disetujui", "Mode keliling", "Buka").
 class StatusChip extends StatelessWidget {
   const StatusChip({
@@ -34,7 +36,7 @@ class StatusChip extends StatelessWidget {
             child: Text(
               label,
               style: TextStyle(
-                fontSize: 12,
+                fontSize: AppText.caption,
                 fontWeight: FontWeight.w600,
                 color: foreground,
               ),

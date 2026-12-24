@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/widgets/app_bottom_nav.dart';
 import '../../../../core/widgets/circle_icon_button.dart';
 import '../../../../core/widgets/lalang_hero.dart';
@@ -110,7 +111,7 @@ class _HomeCustomerScreenState extends State<HomeCustomerScreen> {
             child: Text(
               emptyText,
               style: const TextStyle(
-                fontSize: 13.5,
+                fontSize: AppText.body,
                 color: AppColors.textSecondary,
               ),
             ),
@@ -273,7 +274,7 @@ class _HomeCustomerScreenState extends State<HomeCustomerScreen> {
                 child: Text(
                   'Dibuat untuk kamu dan lingkunganmu.',
                   style:
-                      TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                      TextStyle(fontSize: AppText.caption, color: AppColors.textSecondary),
                 ),
               ),
             ],
@@ -316,10 +317,10 @@ class _HomeCustomerScreenState extends State<HomeCustomerScreen> {
                 ),
               ],
             ),
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w400),
+            style: const TextStyle(fontSize: AppText.body, fontWeight: FontWeight.w400),
           ),
           const SizedBox(height: 4),
-          const Text('Ada apa di sekitarmu?', style: TextStyle(fontSize: 28)),
+          const Text('Ada apa di sekitarmu?', style: TextStyle(fontSize: AppText.display)),
         ],
       ),
     );
@@ -371,7 +372,7 @@ class _HomeCustomerScreenState extends State<HomeCustomerScreen> {
                 Text(
                   'PILIH DEKAT, PILIH LOKAL',
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: AppText.caption,
                     letterSpacing: 0.8,
                     fontWeight: FontWeight.w600,
                     color: AppColors.primary,
@@ -381,7 +382,7 @@ class _HomeCustomerScreenState extends State<HomeCustomerScreen> {
                 Text(
                   'Usaha tetangga,\nbanyak ceritanya.',
                   style: TextStyle(
-                    fontSize: 18,
+                    fontSize: AppText.section,
                     height: 1.25,
                     fontWeight: FontWeight.w700,
                     color: AppColors.navy,
@@ -391,7 +392,7 @@ class _HomeCustomerScreenState extends State<HomeCustomerScreen> {
                 Text(
                   'Yuk, mulai dukung dari sekitar kita.',
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: AppText.caption,
                     color: AppColors.textSecondary,
                   ),
                 ),
@@ -448,7 +449,7 @@ class _LocationPill extends StatelessWidget {
                     const Text(
                       'LOKASI KAMU',
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: AppText.caption,
                         letterSpacing: 0.6,
                         color: Colors.white,
                       ),
@@ -458,7 +459,7 @@ class _LocationPill extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 13,
+                        fontSize: AppText.caption,
                         fontWeight: FontWeight.w600,
                         color: Colors.white,
                       ),
@@ -553,7 +554,7 @@ class _CategoryButton extends StatelessWidget {
               Text(
                 category.title,
                 style: const TextStyle(
-                  fontSize: 15,
+                  fontSize: AppText.body,
                   fontWeight: FontWeight.w600,
                   color: AppColors.navy,
                 ),
@@ -591,7 +592,7 @@ class _SectionHeader extends StatelessWidget {
                 Text(
                   title,
                   style: const TextStyle(
-                    fontSize: 20,
+                    fontSize: AppText.section,
                     fontWeight: FontWeight.w700,
                     color: AppColors.navy,
                   ),
@@ -600,7 +601,7 @@ class _SectionHeader extends StatelessWidget {
                 Text(
                   subtitle,
                   style: const TextStyle(
-                    fontSize: 13,
+                    fontSize: AppText.caption,
                     color: AppColors.textSecondary,
                   ),
                 ),
@@ -615,7 +616,7 @@ class _SectionHeader extends StatelessWidget {
               child: Text(
                 'Lihat semua',
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: AppText.body,
                   fontWeight: FontWeight.w600,
                   color: AppColors.primary,
                 ),
@@ -662,7 +663,7 @@ class _FeedNotice extends StatelessWidget {
             Text(
               title,
               style: const TextStyle(
-                fontSize: 18,
+                fontSize: AppText.section,
                 fontWeight: FontWeight.w800,
                 color: AppColors.navy,
               ),
@@ -672,7 +673,7 @@ class _FeedNotice extends StatelessWidget {
               message,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                fontSize: 13.5,
+                fontSize: AppText.body,
                 height: 1.5,
                 color: AppColors.textSecondary,
               ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_text.dart';
 
 /// Text field kustom: label di atas, ikon kiri (opsional), toggle
 /// tampil/sembunyi kata sandi, serta dukungan multiline & input formatter.
@@ -64,7 +65,7 @@ class _AppTextFieldState extends State<AppTextField> {
           Text(
             widget.label!,
             style: const TextStyle(
-              fontSize: 14,
+              fontSize: AppText.body,
               fontWeight: FontWeight.w700,
               color: AppColors.navy,
             ),
@@ -82,11 +83,11 @@ class _AppTextFieldState extends State<AppTextField> {
           inputFormatters: widget.inputFormatters,
           minLines: widget.isPassword ? 1 : widget.minLines,
           maxLines: widget.isPassword ? 1 : widget.maxLines,
-          style: const TextStyle(fontSize: 15, color: AppColors.navy),
+          style: const TextStyle(fontSize: AppText.body, color: AppColors.navy),
           decoration: InputDecoration(
             hintText: widget.hint,
             hintStyle: const TextStyle(
-              fontSize: 15,
+              fontSize: AppText.body,
               color: AppColors.textSecondary,
             ),
             filled: true,
@@ -117,7 +118,7 @@ class _AppTextFieldState extends State<AppTextField> {
             focusedBorder: _border(AppColors.primary, 1.5),
             errorBorder: _border(AppColors.error),
             focusedErrorBorder: _border(AppColors.error, 1.5),
-            errorStyle: const TextStyle(fontSize: 12, color: AppColors.error),
+            errorStyle: const TextStyle(fontSize: AppText.caption, color: AppColors.error),
           ),
         ),
       ],

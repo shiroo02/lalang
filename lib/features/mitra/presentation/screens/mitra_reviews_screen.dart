@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/elevated_form_card.dart';
 import '../../../../core/widgets/lalang_hero.dart';
@@ -173,7 +174,7 @@ class _MitraReviewsScreenState extends State<MitraReviewsScreen> {
         const Text(
           'Filter penilaian',
           style: TextStyle(
-            fontSize: 14,
+            fontSize: AppText.body,
             fontWeight: FontWeight.w700,
             color: AppColors.navy,
           ),
@@ -219,7 +220,7 @@ class _MitraReviewsScreenState extends State<MitraReviewsScreen> {
                     child: Text(
                       _sort.label,
                       style: const TextStyle(
-                        fontSize: 13.5,
+                        fontSize: AppText.body,
                         fontWeight: FontWeight.w700,
                         color: AppColors.primary,
                       ),
@@ -244,7 +245,7 @@ class _MitraReviewsScreenState extends State<MitraReviewsScreen> {
                 Text(
                   'Semua ${shown.length} ulasan sudah ditampilkan.',
                   style: const TextStyle(
-                    fontSize: 12.5,
+                    fontSize: AppText.caption,
                     color: AppColors.textSecondary,
                   ),
                 ),
@@ -276,7 +277,7 @@ class _Summary extends StatelessWidget {
             Text(
               total == 0 ? '–' : Formatters.rating(average),
               style: const TextStyle(
-                fontSize: 36,
+                fontSize: AppText.display,
                 height: 1.1,
                 fontWeight: FontWeight.w800,
                 color: AppColors.navy,
@@ -288,7 +289,7 @@ class _Summary extends StatelessWidget {
             Text(
               '$total ulasan',
               style: const TextStyle(
-                fontSize: 13,
+                fontSize: AppText.caption,
                 color: AppColors.textSecondary,
               ),
             ),
@@ -337,7 +338,7 @@ class _StarBar extends StatelessWidget {
                 Text(
                   '$star',
                   style: const TextStyle(
-                    fontSize: 12,
+                    fontSize: AppText.caption,
                     color: AppColors.textSecondary,
                   ),
                 ),
@@ -365,7 +366,7 @@ class _StarBar extends StatelessWidget {
               textAlign: TextAlign.right,
               textScaler: TextScaler.noScaling,
               style: const TextStyle(
-                fontSize: 12,
+                fontSize: AppText.caption,
                 color: AppColors.textSecondary,
               ),
             ),

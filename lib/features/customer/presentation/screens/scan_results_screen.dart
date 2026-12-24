@@ -5,6 +5,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/widgets/lalang_hero.dart';
 import '../../../../core/widgets/status_chip.dart';
 import '../../models/scan_params.dart';
@@ -163,7 +164,7 @@ class _ScanResultsScreenState extends State<ScanResultsScreen> {
               child: Text(
                 '${_results.length} usaha ditemukan',
                 style: const TextStyle(
-                  fontSize: 18,
+                  fontSize: AppText.section,
                   fontWeight: FontWeight.w700,
                   color: AppColors.navy,
                 ),
@@ -171,7 +172,7 @@ class _ScanResultsScreenState extends State<ScanResultsScreen> {
             ),
             const Text(
               'Jarak terdekat',
-              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: AppText.caption, color: AppColors.textSecondary),
             ),
           ],
         ),

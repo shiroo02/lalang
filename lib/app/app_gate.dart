@@ -4,6 +4,7 @@ import '../core/backend/auth_service.dart';
 import '../core/backend/backend.dart';
 import '../core/config/app_config.dart';
 import '../core/theme/app_colors.dart';
+import '../core/theme/app_text.dart';
 import '../core/widgets/primary_button.dart';
 import '../features/auth/auth_resolver.dart';
 import '../features/auth/presentation/screens/welcome_screen.dart';
@@ -98,7 +99,7 @@ class SetupRequiredScreen extends StatelessWidget {
                   const Text(
                     'Server belum dikonfigurasi',
                     style: TextStyle(
-                      fontSize: 24,
+                      fontSize: AppText.title,
                       fontWeight: FontWeight.w800,
                       color: AppColors.navy,
                     ),
@@ -109,7 +110,7 @@ class SetupRequiredScreen extends StatelessWidget {
                     'env.example.json menjadi env.json, isi SUPABASE_URL dan '
                     'SUPABASE_ANON_KEY, lalu jalankan ulang dengan:',
                     style: TextStyle(
-                      fontSize: 14.5,
+                      fontSize: AppText.body,
                       height: 1.5,
                       color: AppColors.textSecondary,
                     ),
@@ -124,7 +125,7 @@ class SetupRequiredScreen extends StatelessWidget {
                     ),
                     child: const SelectableText(
                       'flutter run -d chrome --dart-define-from-file=env.json',
-                      style: TextStyle(fontFamily: 'monospace', fontSize: 13),
+                      style: TextStyle(fontFamily: 'monospace', fontSize: AppText.body),
                     ),
                   ),
                   if (initError != null) ...[
@@ -132,7 +133,7 @@ class SetupRequiredScreen extends StatelessWidget {
                     Text(
                       'Detail: $initError',
                       style: const TextStyle(
-                        fontSize: 12.5,
+                        fontSize: AppText.caption,
                         color: AppColors.error,
                       ),
                     ),
@@ -141,7 +142,7 @@ class SetupRequiredScreen extends StatelessWidget {
                   const Text(
                     'Langkah lengkap ada di supabase/README.md.',
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: AppText.body,
                       color: AppColors.textSecondary,
                     ),
                   ),
@@ -184,7 +185,7 @@ class _RetryScreen extends StatelessWidget {
                   message,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    fontSize: 15,
+                    fontSize: AppText.body,
                     height: 1.5,
                     color: AppColors.navy,
                   ),

@@ -3,6 +3,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/config/map_config.dart';
 
 /// Pratinjau peta (tidak bisa digeser) dengan pin di titik terpilih.
@@ -47,7 +48,10 @@ class LocationPreviewMap extends StatelessWidget {
                       padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                       child: Text(
                         MapConfig.attributionText,
-                        style: TextStyle(fontSize: 11, color: AppColors.navy),
+                        style: TextStyle(
+                          fontSize: AppText.caption,
+                          color: AppColors.navy,
+                        ),
                       ),
                     ),
                   ),
@@ -106,7 +110,7 @@ class LocationPreviewMap extends StatelessWidget {
                           Text(
                             'Ubah titik',
                             style: TextStyle(
-                              fontSize: 12.5,
+                              fontSize: AppText.caption,
                               fontWeight: FontWeight.w700,
                               color: AppColors.primary,
                             ),

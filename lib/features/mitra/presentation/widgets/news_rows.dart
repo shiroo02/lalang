@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/backend/storage_urls.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/photo_thumb.dart';
 import '../../../news/models/lapak_news.dart';
@@ -45,7 +46,7 @@ class NewsRows extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 14,
+                          fontSize: AppText.body,
                           height: 1.35,
                           fontWeight: FontWeight.w600,
                           color: AppColors.navy,
@@ -55,7 +56,7 @@ class NewsRows extends StatelessWidget {
                       Text(
                         Formatters.timeAgo(n.publishedAt),
                         style: const TextStyle(
-                          fontSize: 12,
+                          fontSize: AppText.caption,
                           color: AppColors.textSecondary,
                         ),
                       ),

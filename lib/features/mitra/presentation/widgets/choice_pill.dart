@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 
 /// Pil pilihan tunggal (periode, filter penilaian, lapak).
 class ChoicePill extends StatelessWidget {
@@ -37,7 +38,7 @@ class ChoicePill extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 13,
+                fontSize: AppText.caption,
                 fontWeight: FontWeight.w600,
                 color: selected ? Colors.white : AppColors.navy,
               ),

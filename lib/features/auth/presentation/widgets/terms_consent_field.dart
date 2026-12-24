@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import 'legal_link.dart';
 
 /// Centang persetujuan wajib di form daftar. Ikut `Form.validate()`.
@@ -41,12 +42,12 @@ class TermsConsentField extends StatelessWidget {
                       TextSpan(
                         text: 'Saya menyetujui ',
                         children: [
-                          ...legalLinks(context, fontSize: 13),
+                          ...legalLinks(context, fontSize: AppText.body),
                           const TextSpan(text: ' Lalang'),
                         ],
                       ),
                       style: const TextStyle(
-                        fontSize: 13,
+                        fontSize: AppText.body,
                         height: 1.6,
                         color: AppColors.textSecondary,
                       ),
@@ -61,7 +62,7 @@ class TermsConsentField extends StatelessWidget {
               padding: const EdgeInsets.only(left: 12, top: 4),
               child: Text(
                 field.errorText!,
-                style: const TextStyle(fontSize: 12, color: AppColors.error),
+                style: const TextStyle(fontSize: AppText.caption, color: AppColors.error),
               ),
             ),
         ],

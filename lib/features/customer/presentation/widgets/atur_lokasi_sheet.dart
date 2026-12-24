@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/lbs/location_service.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/secondary_button.dart';
@@ -75,7 +76,7 @@ class _AturLokasiSheetState extends State<AturLokasiSheet> {
             Text(
               _error!,
               style: const TextStyle(
-                fontSize: 13,
+                fontSize: AppText.body,
                 height: 1.4,
                 color: AppColors.error,
               ),
@@ -112,7 +113,7 @@ class _AturLokasiSheetState extends State<AturLokasiSheet> {
                 child: Text(
                   'atau',
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: AppText.caption,
                     color: AppColors.textSecondary,
                   ),
                 ),

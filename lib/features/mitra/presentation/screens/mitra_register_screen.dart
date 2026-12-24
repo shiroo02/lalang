@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/elevated_form_card.dart';
@@ -115,7 +116,7 @@ class _MitraRegisterScreenState extends State<MitraRegisterScreen> {
                   children: [
                     Text(
                       'Penyedia UMKM/Jasa',
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                      style: TextStyle(fontSize: AppText.caption, fontWeight: FontWeight.w600),
                     ),
                     SizedBox(height: 4),
                     Text('Daftarkan Usaha Anda di Lalang'),
@@ -172,7 +173,7 @@ class _MitraRegisterScreenState extends State<MitraRegisterScreen> {
                       const Text(
                         'Pilih jenis usaha Anda',
                         style: TextStyle(
-                          fontSize: 14,
+                          fontSize: AppText.body,
                           fontWeight: FontWeight.w700,
                           color: AppColors.navy,
                         ),
@@ -263,7 +264,7 @@ class _TypeCard extends StatelessWidget {
                   Text(
                     type.title,
                     style: const TextStyle(
-                      fontSize: 15,
+                      fontSize: AppText.button,
                       fontWeight: FontWeight.w700,
                       color: AppColors.navy,
                     ),
@@ -272,7 +273,7 @@ class _TypeCard extends StatelessWidget {
                   Text(
                     type.subtitle,
                     style: const TextStyle(
-                      fontSize: 12,
+                      fontSize: AppText.caption,
                       color: AppColors.textSecondary,
                     ),
                   ),

@@ -9,6 +9,7 @@ import 'core/backend/auth_service.dart';
 import 'core/backend/backend.dart';
 import 'core/config/app_links.dart';
 import 'core/session/session_store.dart';
+import 'core/theme/app_text.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/presentation/screens/reset_password_screen.dart';
 import 'features/customer/presentation/screens/shared_lapak_screen.dart';
@@ -85,6 +86,11 @@ class _LalangAppState extends State<LalangApp> {
       debugShowCheckedModeBanner: false,
       navigatorKey: AppNavigator.navigatorKey,
       theme: AppTheme.light,
+      // Kompromi: huruf HP yang sangat besar dibatasi agar tata letak utuh.
+      builder: (context, child) => MediaQuery.withClampedTextScaling(
+        maxScaleFactor: AppText.maxScale,
+        child: child!,
+      ),
       home: const AppGate(),
       // Tautan bagikan dibuka di atas AppGate, jadi pemulihan sesi dan tombol
       // kembali tetap berjalan seperti biasa.

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/backend/auth_service.dart';
 import '../../../../core/lbs/location_service.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/elevated_form_card.dart';
 import '../../../../core/widgets/empty_state.dart';
@@ -77,7 +78,7 @@ class _MyReviewsScreenState extends State<MyReviewsScreen> {
                         Text(
                           '${reviews.length} ulasan',
                           style: const TextStyle(
-                            fontSize: 13,
+                            fontSize: AppText.caption,
                             color: AppColors.textSecondary,
                           ),
                         ),
@@ -161,7 +162,7 @@ class _MyReviewCard extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            fontSize: 16,
+                            fontSize: AppText.button,
                             fontWeight: FontWeight.w800,
                             color: AppColors.navy,
                           ),
@@ -172,7 +173,7 @@ class _MyReviewCard extends StatelessWidget {
                               ? 'Ulasan disembunyikan admin'
                               : u?.tagline ?? '',
                           style: const TextStyle(
-                            fontSize: 12.5,
+                            fontSize: AppText.caption,
                             color: AppColors.textSecondary,
                           ),
                         ),
@@ -208,7 +209,7 @@ class _MyReviewCard extends StatelessWidget {
                     Text(
                       Formatters.timeAgo(r.postedAt),
                       style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: AppText.caption,
                         color: AppColors.textSecondary,
                       ),
                     ),
@@ -219,7 +220,7 @@ class _MyReviewCard extends StatelessWidget {
                   Text(
                     r.text,
                     style: const TextStyle(
-                      fontSize: 14,
+                      fontSize: AppText.body,
                       height: 1.5,
                       color: AppColors.navy,
                     ),

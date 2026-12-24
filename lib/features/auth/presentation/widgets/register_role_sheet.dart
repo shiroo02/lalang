@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../mitra/presentation/screens/mitra_register_screen.dart';
@@ -129,7 +130,7 @@ class _RoleCard extends StatelessWidget {
                     Text(
                       title,
                       style: const TextStyle(
-                        fontSize: 16,
+                        fontSize: AppText.button,
                         fontWeight: FontWeight.w700,
                         color: AppColors.navy,
                       ),
@@ -138,7 +139,7 @@ class _RoleCard extends StatelessWidget {
                     Text(
                       subtitle,
                       style: const TextStyle(
-                        fontSize: 13,
+                        fontSize: AppText.caption,
                         height: 1.4,
                         color: AppColors.textSecondary,
                       ),

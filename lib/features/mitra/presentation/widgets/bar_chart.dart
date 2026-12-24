@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 
 /// Grafik batang sederhana (batang tertinggi disorot biru penuh).
 class BarChart extends StatelessWidget {
@@ -34,7 +35,7 @@ class BarChart extends StatelessWidget {
                 child: Text(
                   title,
                   style: const TextStyle(
-                    fontSize: 16,
+                    fontSize: AppText.button,
                     fontWeight: FontWeight.w800,
                     color: AppColors.navy,
                   ),
@@ -44,7 +45,7 @@ class BarChart extends StatelessWidget {
               Text(
                 unit,
                 style: const TextStyle(
-                  fontSize: 12,
+                  fontSize: AppText.caption,
                   color: AppColors.textSecondary,
                 ),
               ),
@@ -65,7 +66,7 @@ class BarChart extends StatelessWidget {
                         Text(
                           '${values[i]}',
                           style: const TextStyle(
-                            fontSize: 12,
+                            fontSize: AppText.caption,
                             fontWeight: FontWeight.w700,
                             color: AppColors.navy,
                           ),
@@ -106,7 +107,7 @@ class BarChart extends StatelessWidget {
                     child: Text(
                       label,
                       style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: AppText.caption,
                         color: AppColors.textSecondary,
                       ),
                     ),

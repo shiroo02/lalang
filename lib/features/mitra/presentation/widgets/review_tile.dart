@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../customer/models/review.dart';
 
@@ -30,7 +31,7 @@ class ReviewTile extends StatelessWidget {
                 child: Text(
                   review.name,
                   style: const TextStyle(
-                    fontSize: 15,
+                    fontSize: AppText.body,
                     fontWeight: FontWeight.w700,
                     color: AppColors.navy,
                   ),
@@ -40,7 +41,7 @@ class ReviewTile extends StatelessWidget {
               Text(
                 Formatters.timeAgo(review.postedAt),
                 style: const TextStyle(
-                  fontSize: 12,
+                  fontSize: AppText.caption,
                   color: AppColors.textSecondary,
                 ),
               ),
@@ -53,7 +54,7 @@ class ReviewTile extends StatelessWidget {
             Text(
               review.text,
               style: const TextStyle(
-                fontSize: 14,
+                fontSize: AppText.body,
                 height: 1.45,
                 color: AppColors.navy,
               ),

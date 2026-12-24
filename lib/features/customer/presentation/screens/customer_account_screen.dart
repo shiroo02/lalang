@@ -4,6 +4,7 @@ import '../../../../app/app_navigator.dart';
 import '../../../../core/session/profile_store.dart';
 import '../../../../core/session/session_store.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/widgets/confirm_dialog.dart';
 import '../../../../core/widgets/elevated_form_card.dart';
 import '../../../../core/widgets/lalang_hero.dart';
@@ -184,7 +185,7 @@ class _GuestInvite extends StatelessWidget {
                   Text(
                     'Halo, Tamu!',
                     style: TextStyle(
-                      fontSize: 20,
+                      fontSize: AppText.section,
                       fontWeight: FontWeight.w800,
                       color: AppColors.navy,
                     ),
@@ -193,7 +194,7 @@ class _GuestInvite extends StatelessWidget {
                   Text(
                     'Kamu sedang menjelajah tanpa akun.',
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: AppText.caption,
                       color: AppColors.textSecondary,
                     ),
                   ),
@@ -207,7 +208,7 @@ class _GuestInvite extends StatelessWidget {
           'Daftar atau masuk untuk menyimpan lapak favorit dan memakai '
           'semua pilihan radius scan.',
           style: TextStyle(
-            fontSize: 13.5,
+            fontSize: AppText.body,
             height: 1.5,
             color: AppColors.textSecondary,
           ),

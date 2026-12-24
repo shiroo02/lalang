@@ -4,6 +4,7 @@ import 'package:latlong2/latlong.dart';
 
 import '../../../../core/lbs/location_service.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/widgets/circle_icon_button.dart';
 import '../../../../core/widgets/map_control_button.dart';
 import '../../../../core/widgets/primary_button.dart';
@@ -167,7 +168,7 @@ class _PickLocationScreenState extends State<PickLocationScreen> {
                       child: Text(
                         'Geser peta untuk menentukan titik ${widget.subject}',
                         style: const TextStyle(
-                          fontSize: 13.5,
+                          fontSize: AppText.body,
                           fontWeight: FontWeight.w600,
                           color: AppColors.navy,
                         ),
@@ -244,7 +245,7 @@ class _PickLocationScreenState extends State<PickLocationScreen> {
                                 Text(
                                   'Titik lokasi ${widget.subject}',
                                   style: const TextStyle(
-                                    fontSize: 16,
+                                    fontSize: AppText.button,
                                     fontWeight: FontWeight.w700,
                                     color: AppColors.navy,
                                   ),
@@ -256,7 +257,7 @@ class _PickLocationScreenState extends State<PickLocationScreen> {
                                     '${point.latitude.toStringAsFixed(5)}, '
                                     '${point.longitude.toStringAsFixed(5)}',
                                     style: const TextStyle(
-                                      fontSize: 14,
+                                      fontSize: AppText.body,
                                       color: AppColors.textSecondary,
                                     ),
                                   ),
@@ -272,7 +273,7 @@ class _PickLocationScreenState extends State<PickLocationScreen> {
                       Text(
                         _error!,
                         style: const TextStyle(
-                          fontSize: 12.5,
+                          fontSize: AppText.caption,
                           height: 1.4,
                           color: AppColors.error,
                         ),

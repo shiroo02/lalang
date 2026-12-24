@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 
 /// Baris "Sudah punya akun? Masuk" / "Baru di Lalang? Daftar sekarang".
 class AuthLinkRow extends StatelessWidget {
@@ -24,7 +25,10 @@ class AuthLinkRow extends StatelessWidget {
       children: [
         Text(
           prompt,
-          style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
+          style: const TextStyle(
+            fontSize: AppText.body,
+            color: AppColors.textSecondary,
+          ),
         ),
         InkWell(
           onTap: onTap,
@@ -34,7 +38,7 @@ class AuthLinkRow extends StatelessWidget {
             child: Text(
               actionLabel,
               style: const TextStyle(
-                fontSize: 14,
+                fontSize: AppText.body,
                 fontWeight: FontWeight.w700,
                 color: AppColors.primary,
               ),

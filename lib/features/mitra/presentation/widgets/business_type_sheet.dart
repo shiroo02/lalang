@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/widgets/app_sheet.dart';
 import '../../models/business_type.dart';
 
@@ -42,7 +43,7 @@ Future<BusinessType?> showBusinessTypeSheet(BuildContext context) {
                           Text(
                             type.title,
                             style: const TextStyle(
-                              fontSize: 15,
+                              fontSize: AppText.button,
                               fontWeight: FontWeight.w700,
                               color: AppColors.navy,
                             ),
@@ -51,7 +52,7 @@ Future<BusinessType?> showBusinessTypeSheet(BuildContext context) {
                           Text(
                             type.subtitle,
                             style: const TextStyle(
-                              fontSize: 12,
+                              fontSize: AppText.caption,
                               color: AppColors.textSecondary,
                             ),
                           ),

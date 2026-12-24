@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/elevated_form_card.dart';
@@ -107,7 +108,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           child: const Text(
                             'Lupa kata sandi?',
                             style: TextStyle(
-                              fontSize: 14,
+                              fontSize: AppText.body,
                               fontWeight: FontWeight.w700,
                               color: AppColors.primary,
                             ),
@@ -146,7 +147,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    fontSize: 12,
+                    fontSize: AppText.caption,
                     height: 1.6,
                     color: AppColors.textSecondary,
                   ),

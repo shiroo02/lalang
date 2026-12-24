@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/backend/auth_service.dart';
 import '../../data/umkm_repository.dart';
 import '../../models/scan_params.dart';
@@ -139,7 +140,7 @@ class _ScanningAnimationScreenState extends State<ScanningAnimationScreen>
                 const Text(
                   'Berpusat di titik pencarianmu',
                   style:
-                      TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                      TextStyle(fontSize: AppText.caption, color: AppColors.textSecondary),
                 ),
                 const SizedBox(height: 24),
                 ConstrainedBox(
@@ -157,7 +158,7 @@ class _ScanningAnimationScreenState extends State<ScanningAnimationScreen>
                   'Mencari yang dekat...',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 24,
+                    fontSize: AppText.title,
                     fontWeight: FontWeight.w800,
                     color: AppColors.navy,
                   ),
@@ -167,7 +168,7 @@ class _ScanningAnimationScreenState extends State<ScanningAnimationScreen>
                   'Usaha lokal di sekitarmu sedang dipindai.',
                   textAlign: TextAlign.center,
                   style:
-                      TextStyle(fontSize: 14, color: AppColors.textSecondary),
+                      TextStyle(fontSize: AppText.body, color: AppColors.textSecondary),
                 ),
                 const SizedBox(height: 14),
                 ScanFilterChips(categories: params.categories),
@@ -203,7 +204,7 @@ class _ScanningAnimationScreenState extends State<ScanningAnimationScreen>
                   child: const Text(
                     'Batalkan scan',
                     style: TextStyle(
-                      fontSize: 15,
+                      fontSize: AppText.body,
                       fontWeight: FontWeight.w600,
                       color: AppColors.navy,
                     ),
@@ -242,7 +243,7 @@ class _SummaryPill extends StatelessWidget {
               child: Text(
                 text,
                 style: const TextStyle(
-                  fontSize: 13,
+                  fontSize: AppText.body,
                   fontWeight: FontWeight.w600,
                   color: AppColors.navy,
                 ),
@@ -306,7 +307,7 @@ class _StageRow extends StatelessWidget {
             child: Text(
               label,
               style: TextStyle(
-                fontSize: 15,
+                fontSize: AppText.body,
                 fontWeight: done || active ? FontWeight.w600 : FontWeight.w400,
                 color: active
                     ? AppColors.primary
@@ -320,7 +321,7 @@ class _StageRow extends StatelessWidget {
             Text(
               '${(progress * 100).round()}%',
               style: const TextStyle(
-                fontSize: 13,
+                fontSize: AppText.caption,
                 fontWeight: FontWeight.w700,
                 color: AppColors.primary,
               ),

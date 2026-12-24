@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 
 /// Kartu putih satu bagian layar: judul, tautan/keterangan di kanan, lalu isi.
 class SectionCard extends StatelessWidget {
@@ -48,7 +49,7 @@ class SectionCard extends StatelessWidget {
                 Text(
                   title!,
                   style: const TextStyle(
-                    fontSize: 18,
+                    fontSize: AppText.section,
                     fontWeight: FontWeight.w800,
                     color: AppColors.navy,
                   ),
@@ -65,7 +66,7 @@ class SectionCard extends StatelessWidget {
                 child: Text(
                   subtitle!,
                   style: const TextStyle(
-                    fontSize: 13,
+                    fontSize: AppText.caption,
                     height: 1.4,
                     color: AppColors.textSecondary,
                   ),
@@ -97,7 +98,7 @@ class LinkText extends StatelessWidget {
         child: Text(
           label,
           style: const TextStyle(
-            fontSize: 13.5,
+            fontSize: AppText.body,
             fontWeight: FontWeight.w700,
             color: AppColors.primary,
           ),

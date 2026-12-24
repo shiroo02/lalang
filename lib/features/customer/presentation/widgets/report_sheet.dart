@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/backend/auth_service.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/option_card.dart';
@@ -117,7 +118,7 @@ class _ReportFormState extends State<_ReportForm> {
             'Laporanmu akan ditinjau admin. Kritik yang wajar tidak akan '
             'dihapus; hanya konten yang melanggar pedoman yang disembunyikan.',
             style: TextStyle(
-              fontSize: 13,
+              fontSize: AppText.body,
               height: 1.45,
               color: AppColors.textSecondary,
             ),
@@ -126,7 +127,7 @@ class _ReportFormState extends State<_ReportForm> {
           const Text(
             'Alasan laporan',
             style: TextStyle(
-              fontSize: 14,
+              fontSize: AppText.body,
               fontWeight: FontWeight.w700,
               color: AppColors.navy,
             ),

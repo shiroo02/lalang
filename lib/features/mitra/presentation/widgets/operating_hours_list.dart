@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/app_switch.dart';
 import '../../models/day_schedule.dart';
@@ -41,7 +42,7 @@ class OperatingHoursList extends StatelessWidget {
                         child: Text(
                           day.name,
                           style: const TextStyle(
-                            fontSize: 15,
+                            fontSize: AppText.body,
                             fontWeight: FontWeight.w600,
                             color: AppColors.navy,
                           ),
@@ -110,7 +111,7 @@ class _TimeChip extends StatelessWidget {
             child: Text(
               Formatters.time(time),
               style: const TextStyle(
-                fontSize: 14,
+                fontSize: AppText.body,
                 fontWeight: FontWeight.w600,
                 color: AppColors.navy,
               ),

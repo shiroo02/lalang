@@ -6,6 +6,7 @@ import '../../../../core/backend/auth_service.dart';
 import '../../../../core/lbs/location_service.dart';
 import '../../../../core/session/session_store.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/config/app_defaults.dart';
@@ -285,7 +286,7 @@ class _JelajahiScreenState extends State<JelajahiScreen> {
                             ? 'Aktifkan lokasi untuk melihat lapak di sekitarmu.'
                             : 'Belum ada lapak di sekitar lokasi ini.')),
                 style: const TextStyle(
-                  fontSize: 13.5,
+                  fontSize: AppText.body,
                   color: AppColors.textSecondary,
                 ),
               ),
@@ -333,7 +334,7 @@ class _JelajahiScreenState extends State<JelajahiScreen> {
                     Text(
                       c.label,
                       style:
-                          const TextStyle(fontSize: 13, color: AppColors.navy),
+                          const TextStyle(fontSize: AppText.caption, color: AppColors.navy),
                     ),
                   ],
                 ),
@@ -359,7 +360,7 @@ class _PanelHeading extends StatelessWidget {
           child: Text(
             title,
             style: const TextStyle(
-              fontSize: 17,
+              fontSize: AppText.section,
               fontWeight: FontWeight.w700,
               color: AppColors.navy,
             ),
@@ -368,7 +369,7 @@ class _PanelHeading extends StatelessWidget {
         const SizedBox(width: 8),
         Text(
           note,
-          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+          style: const TextStyle(fontSize: AppText.caption, color: AppColors.textSecondary),
         ),
       ],
     );
@@ -420,7 +421,7 @@ class _MapChip extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 12.5,
+                    fontSize: AppText.caption,
                     fontWeight: FontWeight.w600,
                     color: AppColors.navy,
                   ),

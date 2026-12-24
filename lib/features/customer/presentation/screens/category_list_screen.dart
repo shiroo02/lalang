@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/widgets/circle_icon_button.dart';
 import '../../../../core/widgets/lalang_hero.dart';
 import '../../../../core/backend/auth_service.dart';
@@ -187,7 +188,7 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
                           Text(
                             '${items.length} usaha',
                             style: const TextStyle(
-                              fontSize: 18,
+                              fontSize: AppText.section,
                               fontWeight: FontWeight.w800,
                               color: AppColors.navy,
                             ),
@@ -195,7 +196,7 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
                           const Text(
                             'Jarak terdekat',
                             style: TextStyle(
-                              fontSize: 12,
+                              fontSize: AppText.caption,
                               color: AppColors.textSecondary,
                             ),
                           ),
@@ -220,7 +221,7 @@ class _CategoryListScreenState extends State<CategoryListScreen> {
                         child: Text(
                           'Jarak garis lurus dari lokasimu',
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: AppText.caption,
                             color: AppColors.textSecondary,
                           ),
                         ),
@@ -263,7 +264,7 @@ class _FilterChip extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            fontSize: 13,
+            fontSize: AppText.caption,
             fontWeight: FontWeight.w600,
             color: selected ? Colors.white : AppColors.navy,
           ),

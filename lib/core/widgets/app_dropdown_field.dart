@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_text.dart';
 
 /// Dropdown bergaya sama dengan AppTextField.
 class AppDropdownField extends StatelessWidget {
@@ -41,7 +42,7 @@ class AppDropdownField extends StatelessWidget {
           Text(
             label!,
             style: const TextStyle(
-              fontSize: 14,
+              fontSize: AppText.body,
               fontWeight: FontWeight.w700,
               color: AppColors.navy,
             ),
@@ -59,11 +60,11 @@ class AppDropdownField extends StatelessWidget {
             Icons.keyboard_arrow_down,
             color: AppColors.textSecondary,
           ),
-          style: const TextStyle(fontSize: 15, color: AppColors.navy),
+          style: const TextStyle(fontSize: AppText.body, color: AppColors.navy),
           hint: Text(
             hint,
             style: const TextStyle(
-              fontSize: 15,
+              fontSize: AppText.body,
               color: AppColors.textSecondary,
             ),
           ),
@@ -81,7 +82,7 @@ class AppDropdownField extends StatelessWidget {
             focusedBorder: _border(AppColors.primary, 1.5),
             errorBorder: _border(AppColors.error),
             focusedErrorBorder: _border(AppColors.error, 1.5),
-            errorStyle: const TextStyle(fontSize: 12, color: AppColors.error),
+            errorStyle: const TextStyle(fontSize: AppText.caption, color: AppColors.error),
           ),
         ),
       ],

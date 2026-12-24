@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_text.dart';
 
 /// Kartu pilihan tunggal (radio) di dalam sheet.
 class OptionCard extends StatelessWidget {
@@ -45,7 +46,7 @@ class OptionCard extends StatelessWidget {
                       Text(
                         title,
                         style: TextStyle(
-                          fontSize: 15,
+                          fontSize: AppText.body,
                           fontWeight: subtitle == null
                               ? FontWeight.w500
                               : FontWeight.w700,
@@ -57,7 +58,7 @@ class OptionCard extends StatelessWidget {
                         Text(
                           subtitle!,
                           style: const TextStyle(
-                            fontSize: 13,
+                            fontSize: AppText.caption,
                             color: AppColors.textSecondary,
                           ),
                         ),

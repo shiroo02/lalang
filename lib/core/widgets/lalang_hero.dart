@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../config/app_defaults.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_text.dart';
 import 'circle_icon_button.dart';
 import 'lalang_brand.dart';
 
@@ -129,7 +130,7 @@ class _LalangHeroState extends State<LalangHero>
                       children: [
                         DefaultTextStyle.merge(
                           style: TextStyle(
-                            fontSize: showMap ? 30 : 24,
+                            fontSize: showMap ? AppText.display : AppText.title,
                             height: 1.2,
                             fontWeight: FontWeight.w800,
                             color: Colors.white,
@@ -141,7 +142,7 @@ class _LalangHeroState extends State<LalangHero>
                           Text(
                             subtitle,
                             style: const TextStyle(
-                              fontSize: 14,
+                              fontSize: AppText.body,
                               height: 1.4,
                               color: Colors.white,
                             ),
@@ -180,7 +181,7 @@ class HeroChip extends StatelessWidget {
         label,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontSize: 12, color: Colors.white),
+        style: const TextStyle(fontSize: AppText.caption, color: Colors.white),
       ),
     );
   }
@@ -251,7 +252,7 @@ class _HeroMap extends StatelessWidget {
                     // Hiasan: ukurannya tidak ikut membesar agar peta tetap muat.
                     textScaler: TextScaler.noScaling,
                     style: const TextStyle(
-                      fontSize: 12,
+                      fontSize: AppText.caption,
                       fontWeight: FontWeight.w600,
                       color: AppColors.navy,
                     ),

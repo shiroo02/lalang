@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/widgets/elevated_form_card.dart';
 import '../../../../core/widgets/lalang_hero.dart';
 import '../../../../core/session/profile_store.dart';
@@ -73,7 +74,7 @@ class GuideScreen extends StatelessWidget {
             child: Text(
               'Artikel & pengumuman',
               style: TextStyle(
-                fontSize: 16,
+                fontSize: AppText.button,
                 fontWeight: FontWeight.w800,
                 color: AppColors.navy,
               ),
@@ -133,7 +134,7 @@ class _InfoCard extends StatelessWidget {
                 Text(
                   section.title,
                   style: const TextStyle(
-                    fontSize: 16,
+                    fontSize: AppText.button,
                     fontWeight: FontWeight.w800,
                     color: AppColors.navy,
                   ),
@@ -144,7 +145,7 @@ class _InfoCard extends StatelessWidget {
                     child: Text(
                       p,
                       style: const TextStyle(
-                        fontSize: 14,
+                        fontSize: AppText.body,
                         height: 1.55,
                         color: AppColors.textSecondary,
                       ),

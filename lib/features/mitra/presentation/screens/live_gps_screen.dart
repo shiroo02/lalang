@@ -6,6 +6,7 @@ import 'package:latlong2/latlong.dart';
 
 import '../../../../core/lbs/location_service.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/app_switch.dart';
 import '../../../../core/widgets/elevated_form_card.dart';
@@ -259,7 +260,7 @@ class _LiveGpsScreenState extends State<LiveGpsScreen> {
                         const Text(
                           'Posisi Anda saat ini',
                           style: TextStyle(
-                            fontSize: 13,
+                            fontSize: AppText.caption,
                             fontWeight: FontWeight.w600,
                             color: AppColors.navy,
                           ),
@@ -270,7 +271,7 @@ class _LiveGpsScreenState extends State<LiveGpsScreen> {
                               : '${position.latitude.toStringAsFixed(4)}, '
                                   '${position.longitude.toStringAsFixed(4)}',
                           style: const TextStyle(
-                            fontSize: 13,
+                            fontSize: AppText.caption,
                             color: AppColors.textSecondary,
                           ),
                         ),
@@ -280,7 +281,7 @@ class _LiveGpsScreenState extends State<LiveGpsScreen> {
                     Text(
                       widget.lapakName,
                       style: const TextStyle(
-                        fontSize: 20,
+                        fontSize: AppText.section,
                         fontWeight: FontWeight.w800,
                         color: AppColors.navy,
                       ),
@@ -308,7 +309,7 @@ class _LiveGpsScreenState extends State<LiveGpsScreen> {
                       Text(
                         'Setelah pindah lapak, ${widget.closedLapakName} tutup.',
                         style: const TextStyle(
-                          fontSize: 13,
+                          fontSize: AppText.caption,
                           color: AppColors.textSecondary,
                         ),
                       ),
@@ -341,7 +342,7 @@ class _LiveGpsScreenState extends State<LiveGpsScreen> {
                                 child: Text(
                                   'Bagikan Lokasi Real-time',
                                   style: TextStyle(
-                                    fontSize: 16,
+                                    fontSize: AppText.button,
                                     fontWeight: FontWeight.w700,
                                     color: AppColors.navy,
                                   ),
@@ -360,7 +361,7 @@ class _LiveGpsScreenState extends State<LiveGpsScreen> {
                             '${LiveGpsConfig.updateInterval.inMinutes} menit '
                             'selama layar ini terbuka.',
                             style: const TextStyle(
-                              fontSize: 14,
+                              fontSize: AppText.body,
                               height: 1.5,
                               color: AppColors.textSecondary,
                             ),
@@ -503,7 +504,7 @@ class _GpsCard extends StatelessWidget {
                     Text(
                       title,
                       style: TextStyle(
-                        fontSize: 18,
+                        fontSize: AppText.section,
                         fontWeight: FontWeight.w800,
                         color: color,
                       ),
@@ -511,7 +512,7 @@ class _GpsCard extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       subtitle,
-                      style: TextStyle(fontSize: 13, height: 1.4, color: color),
+                      style: TextStyle(fontSize: AppText.body, height: 1.4, color: color),
                     ),
                   ],
                 ),

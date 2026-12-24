@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/option_card.dart';
 import '../../../../core/widgets/primary_button.dart';
@@ -47,7 +48,7 @@ class _NewsMuteSheetState extends State<NewsMuteSheet> {
           const Text(
             'Pilih apakah kamu ingin menerima notifikasi kabar dari lapak ini.',
             style: TextStyle(
-              fontSize: 14.5,
+              fontSize: AppText.body,
               height: 1.5,
               color: AppColors.textSecondary,
             ),
@@ -71,7 +72,7 @@ class _NewsMuteSheetState extends State<NewsMuteSheet> {
             'Lapak tetap tersimpan dan kabarnya tetap bisa dibaca di halaman '
             'lapak. Hanya notifikasinya yang dibisukan.',
             style: TextStyle(
-              fontSize: 13.5,
+              fontSize: AppText.body,
               height: 1.5,
               color: AppColors.textSecondary,
             ),

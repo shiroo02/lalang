@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_text.dart';
 import 'status_chip.dart';
 
 /// Lingkaran biru berisi inisial nama ("Adit Pratama" -> "AP").
@@ -73,7 +74,7 @@ class ProfileSummary extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 18,
+                      fontSize: AppText.section,
                       fontWeight: FontWeight.w700,
                       color: AppColors.navy,
                     ),
@@ -92,7 +93,7 @@ class ProfileSummary extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontSize: 14,
+                  fontSize: AppText.body,
                   color: AppColors.textSecondary,
                 ),
               ),
@@ -152,7 +153,7 @@ class MenuListCard extends StatelessWidget {
                           Text(
                             items[i].title,
                             style: const TextStyle(
-                              fontSize: 15,
+                              fontSize: AppText.body,
                               fontWeight: FontWeight.w500,
                               color: AppColors.navy,
                             ),
@@ -161,7 +162,7 @@ class MenuListCard extends StatelessWidget {
                             Text(
                               items[i].subtitle!,
                               style: const TextStyle(
-                                fontSize: 13,
+                                fontSize: AppText.caption,
                                 color: AppColors.textSecondary,
                               ),
                             ),
@@ -210,7 +211,7 @@ class DangerOutlinedButton extends StatelessWidget {
           textStyle: Theme.of(context)
               .textTheme
               .labelLarge
-              ?.copyWith(fontSize: 16, fontWeight: FontWeight.w600),
+              ?.copyWith(fontSize: AppText.button, fontWeight: FontWeight.w600),
         ),
         icon: const Icon(Icons.logout, size: 20),
         label: Text(label),

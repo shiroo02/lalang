@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_text.dart';
 
 /// Banner informasi berlatar biru muda dengan ikon (i) dan judul opsional.
 class InfoBanner extends StatelessWidget {
@@ -36,7 +37,7 @@ class InfoBanner extends StatelessWidget {
                     child: Text(
                       title!,
                       style: const TextStyle(
-                        fontSize: 15,
+                        fontSize: AppText.body,
                         fontWeight: FontWeight.w700,
                         color: AppColors.navy,
                       ),
@@ -45,7 +46,7 @@ class InfoBanner extends StatelessWidget {
                 Text(
                   text,
                   style: const TextStyle(
-                    fontSize: 13.5,
+                    fontSize: AppText.body,
                     height: 1.4,
                     color: AppColors.navy,
                   ),

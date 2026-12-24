@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/widgets/elevated_form_card.dart';
 import '../../../../core/widgets/info_banner.dart';
 import '../../../../core/widgets/lalang_brand.dart';
@@ -77,7 +78,7 @@ class MitraDashboardScreen extends StatelessWidget {
               child: Text(
                 'Ringkasan lapak',
                 style: TextStyle(
-                  fontSize: 18,
+                  fontSize: AppText.section,
                   fontWeight: FontWeight.w800,
                   color: AppColors.navy,
                 ),
@@ -86,7 +87,7 @@ class MitraDashboardScreen extends StatelessWidget {
             SizedBox(width: 12),
             Text(
               '7 hari terakhir',
-              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              style: TextStyle(fontSize: AppText.caption, color: AppColors.textSecondary),
             ),
           ],
         ),
@@ -118,7 +119,7 @@ class MitraDashboardScreen extends StatelessWidget {
               ? 'Masih ada $remaining slot untuk usaha Anda berikutnya.'
               : 'Slot lapak sudah penuh.',
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+          style: const TextStyle(fontSize: AppText.caption, color: AppColors.textSecondary),
         ),
       ],
     );

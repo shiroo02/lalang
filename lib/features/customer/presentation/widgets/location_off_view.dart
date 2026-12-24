@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/info_banner.dart';
 import '../../../../core/widgets/primary_button.dart';
@@ -53,7 +54,7 @@ class LocationOffView extends StatelessWidget {
                   errorMessage!,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    fontSize: 13,
+                    fontSize: AppText.body,
                     height: 1.4,
                     color: AppColors.error,
                   ),
