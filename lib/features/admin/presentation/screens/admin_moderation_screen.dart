@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/confirm_dialog.dart';
 import '../../../../core/widgets/empty_state.dart';
@@ -93,7 +94,7 @@ class _AdminModerationScreenState extends State<AdminModerationScreen> {
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 14,
+                          fontSize: AppText.body,
                           height: 1.4,
                           color: AppColors.navy,
                         ),
@@ -235,7 +236,7 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
                 Text(
                   r.contentTitle,
                   style: const TextStyle(
-                    fontSize: 17,
+                    fontSize: AppText.section,
                     fontWeight: FontWeight.w700,
                     color: AppColors.navy,
                   ),
@@ -244,7 +245,7 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
                 Text(
                   r.contentBody.isEmpty ? 'Tanpa teks.' : '“${r.contentBody}”',
                   style: const TextStyle(
-                    fontSize: 14.5,
+                    fontSize: AppText.body,
                     height: 1.45,
                     color: AppColors.navy,
                   ),

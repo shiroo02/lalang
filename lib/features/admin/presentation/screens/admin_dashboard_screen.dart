@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../mitra/presentation/widgets/choice_pill.dart';
@@ -180,7 +181,7 @@ class AdminDashboardScreen extends StatelessWidget {
                       child: Text(
                         '${AdminFormat.short(a.time)} · ${a.text}',
                         style: const TextStyle(
-                          fontSize: 14,
+                          fontSize: AppText.body,
                           height: 1.4,
                           color: AppColors.navy,
                         ),
@@ -235,22 +236,19 @@ class _StatCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 4),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              value,
-              style: const TextStyle(
-                fontSize: 28,
-                fontWeight: FontWeight.w800,
-                color: AppColors.navy,
-              ),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: AppText.display,
+              fontWeight: FontWeight.w800,
+              color: AppColors.navy,
             ),
           ),
           const SizedBox(height: 4),
           Text(
             note,
             style: const TextStyle(
-              fontSize: 12,
+              fontSize: AppText.caption,
               height: 1.35,
               color: AppColors.textSecondary,
             ),
@@ -303,7 +301,7 @@ class _TodoRow extends StatelessWidget {
                 child: Text(
                   label,
                   style: const TextStyle(
-                    fontSize: 14.5,
+                    fontSize: AppText.body,
                     fontWeight: FontWeight.w600,
                     color: AppColors.navy,
                   ),
@@ -315,7 +313,7 @@ class _TodoRow extends StatelessWidget {
               Text(
                 action,
                 style: const TextStyle(
-                  fontSize: 13,
+                  fontSize: AppText.body,
                   fontWeight: FontWeight.w700,
                   color: AppColors.primary,
                 ),
@@ -462,7 +460,7 @@ class _TrendCardState extends State<_TrendCard> {
                         _weekLabel(_offset),
                         textAlign: TextAlign.center,
                         style: const TextStyle(
-                          fontSize: 13.5,
+                          fontSize: AppText.body,
                           fontWeight: FontWeight.w600,
                           color: AppColors.navy,
                         ),
@@ -497,7 +495,7 @@ class _TrendCardState extends State<_TrendCard> {
                       child: Text(
                         '${pct > 0 ? '+' : ''}$pct% dibanding minggu sebelumnya',
                         style: TextStyle(
-                          fontSize: 12.5,
+                          fontSize: AppText.caption,
                           fontWeight: FontWeight.w700,
                           color: _deltaColor(pct),
                         ),
@@ -554,7 +552,7 @@ class _HistoryRow extends StatelessWidget {
                     Text(
                       range,
                       style: const TextStyle(
-                        fontSize: 14.5,
+                        fontSize: AppText.body,
                         fontWeight: FontWeight.w700,
                         color: AppColors.navy,
                       ),
@@ -570,7 +568,7 @@ class _HistoryRow extends StatelessWidget {
                   Text(
                     '$total',
                     style: const TextStyle(
-                      fontSize: 17,
+                      fontSize: AppText.section,
                       fontWeight: FontWeight.w800,
                       color: AppColors.navy,
                     ),
@@ -579,7 +577,7 @@ class _HistoryRow extends StatelessWidget {
                     Text(
                       '${pct > 0 ? '+' : ''}$pct%',
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: AppText.caption,
                         fontWeight: FontWeight.w700,
                         color: deltaColor(pct),
                       ),
@@ -619,7 +617,7 @@ class _WeeklyBars extends StatelessWidget {
                 Text(
                   '${values[i]}',
                   style: const TextStyle(
-                    fontSize: 12,
+                    fontSize: AppText.caption,
                     fontWeight: FontWeight.w700,
                     color: AppColors.navy,
                   ),
@@ -641,7 +639,7 @@ class _WeeklyBars extends StatelessWidget {
                 Text(
                   AdminFormat.dayNames[i],
                   style: const TextStyle(
-                    fontSize: 12,
+                    fontSize: AppText.caption,
                     color: AppColors.textSecondary,
                   ),
                 ),

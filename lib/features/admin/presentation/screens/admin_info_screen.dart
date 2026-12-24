@@ -6,6 +6,7 @@ import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/circle_icon_button.dart';
 import '../../../../core/widgets/confirm_dialog.dart';
 import '../../../../core/widgets/empty_state.dart';
+import '../../../../core/widgets/button_pair.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/secondary_button.dart';
 import '../../../mitra/data/lapak_store.dart';
@@ -255,29 +256,20 @@ class _InfoEditorScreenState extends State<InfoEditorScreen> {
           ),
           if (_titleError != null) AdminFieldError(_titleError!),
           const SizedBox(height: 16),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(
-                child: AppDropdownField(
-                  label: 'Jenis konten',
-                  items: AdminStore.infoTypes,
-                  initialValue: _type,
-                  onChanged: (v) => setState(() => _type = v ?? _type),
-                  borderColor: AppColors.border,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: AppDropdownField(
-                  label: 'Ditujukan untuk',
-                  items: AdminStore.audiences,
-                  initialValue: _audience,
-                  onChanged: (v) => setState(() => _audience = v ?? _audience),
-                  borderColor: AppColors.border,
-                ),
-              ),
-            ],
+          AppDropdownField(
+            label: 'Jenis konten',
+            items: AdminStore.infoTypes,
+            initialValue: _type,
+            onChanged: (v) => setState(() => _type = v ?? _type),
+            borderColor: AppColors.border,
+          ),
+          const SizedBox(height: 16),
+          AppDropdownField(
+            label: 'Ditujukan untuk',
+            items: AdminStore.audiences,
+            initialValue: _audience,
+            onChanged: (v) => setState(() => _audience = v ?? _audience),
+            borderColor: AppColors.border,
           ),
           const SizedBox(height: 16),
           AppTextField(
@@ -298,22 +290,16 @@ class _InfoEditorScreenState extends State<InfoEditorScreen> {
                       'diterbitkan.',
           ),
           const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: SecondaryButton(
-                  label: 'Simpan draf',
-                  onPressed: () => _save(publish: false),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: PrimaryButton(
-                  label: 'Terbitkan',
-                  onPressed: () => _save(publish: true),
-                ),
-              ),
-            ],
+          ButtonPair(
+            labels: const ['Simpan draf', 'Terbitkan'],
+            first: SecondaryButton(
+              label: 'Simpan draf',
+              onPressed: () => _save(publish: false),
+            ),
+            second: PrimaryButton(
+              label: 'Terbitkan',
+              onPressed: () => _save(publish: true),
+            ),
           ),
         ],
       ),

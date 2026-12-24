@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/button_pair.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/secondary_button.dart';
 import '../../models/umkm.dart';
@@ -90,12 +92,12 @@ class UmkmCard extends StatelessWidget {
     );
   }
 
-  Widget _name(double size) => Text(
+  Widget _name() => Text(
         umkm.name,
-        maxLines: 1,
+        maxLines: 2,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
-          fontSize: size,
+          fontSize: AppText.button,
           fontWeight: FontWeight.w700,
           color: AppColors.navy,
         ),
@@ -103,9 +105,9 @@ class UmkmCard extends StatelessWidget {
 
   Widget _subtitle(String text) => Text(
         text,
-        maxLines: 1,
+        maxLines: 2,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+        style: const TextStyle(fontSize: AppText.caption, color: AppColors.textSecondary),
       );
 
   // ---------- row ----------
@@ -122,14 +124,14 @@ class UmkmCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  _name(),
                   Row(
                     children: [
-                      Expanded(child: _name(16)),
+                      Expanded(child: _subtitle(umkm.tagline)),
                       const SizedBox(width: 8),
                       OpenStatusChip(umkm),
                     ],
                   ),
-                  _subtitle(umkm.tagline),
                   const SizedBox(height: 4),
                   _MetaLine(umkm: umkm),
                 ],
@@ -189,7 +191,7 @@ class UmkmCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _name(16),
+                _name(),
                 const SizedBox(height: 4),
                 _subtitle(subtitle),
                 const SizedBox(height: 8),
@@ -218,7 +220,7 @@ class UmkmCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _name(16),
+                      _name(),
                       _subtitle(umkm.tagline),
                       const SizedBox(height: 4),
                       _MetaLine(umkm: umkm),
@@ -278,14 +280,14 @@ class UmkmCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      _name(),
                       Row(
                         children: [
-                          Expanded(child: _name(17)),
+                          Expanded(child: _subtitle(subtitle)),
                           const SizedBox(width: 8),
                           OpenStatusChip(umkm),
                         ],
                       ),
-                      _subtitle(subtitle),
                       const SizedBox(height: 4),
                       _MetaLine(
                         umkm: umkm,
@@ -297,25 +299,19 @@ class UmkmCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: PrimaryButton(
-                    label: 'Lihat detail',
-                    height: 46,
-                    onPressed: onTap,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: SecondaryButton(
-                    label: 'Lihat rute',
-                    leadingIcon: Icons.directions_outlined,
-                    height: 46,
-                    onPressed: onRouteTap,
-                  ),
-                ),
-              ],
+            ButtonPair(
+              labels: const ['Lihat detail', 'Lihat rute'],
+              first: PrimaryButton(
+                label: 'Lihat detail',
+                height: 46,
+                onPressed: onTap,
+              ),
+              second: SecondaryButton(
+                label: 'Lihat rute',
+                leadingIcon: Icons.directions_outlined,
+                height: 46,
+                onPressed: onRouteTap,
+              ),
             ),
           ],
         ),
@@ -333,6 +329,7 @@ class _MetaLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Icon(Icons.star_border_rounded,
             size: 17, color: AppColors.accentOrange),
@@ -340,7 +337,7 @@ class _MetaLine extends StatelessWidget {
         Text(
           Formatters.rating(umkm.rating),
           style: const TextStyle(
-            fontSize: 12.5,
+            fontSize: AppText.caption,
             fontWeight: FontWeight.w600,
             color: AppColors.navy,
           ),
@@ -348,10 +345,10 @@ class _MetaLine extends StatelessWidget {
         Flexible(
           child: Text(
             '  •  ${Formatters.meters(umkm.distanceMeters)}$distanceSuffix',
-            maxLines: 1,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              fontSize: 12.5,
+              fontSize: AppText.caption,
               color: AppColors.textSecondary,
             ),
           ),

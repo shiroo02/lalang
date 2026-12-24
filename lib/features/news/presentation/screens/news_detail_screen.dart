@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/session/session_store.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/utils/whatsapp.dart';
 import '../../../../core/widgets/circle_icon_button.dart';
+import '../../../../core/widgets/button_pair.dart';
 import '../../../../core/widgets/elevated_form_card.dart';
 import '../../../../core/widgets/info_banner.dart';
 import '../../../../core/widgets/lalang_hero.dart';
@@ -182,14 +184,11 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
                           _buildThumbs(count),
                           const SizedBox(height: 16),
                         ],
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: StatusChip(
-                            icon: Icons.storefront_outlined,
-                            label: news.lapakName,
-                            background: AppColors.primaryLight,
-                            foreground: AppColors.primary,
-                          ),
+                        StatusChip(
+                          icon: Icons.storefront_outlined,
+                          label: news.lapakName,
+                          background: AppColors.primaryLight,
+                          foreground: AppColors.primary,
                         ),
                         const SizedBox(height: 8),
                         _buildSavedRow(saved: saved, canMute: canMute),
@@ -197,7 +196,7 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
                         Text(
                           news.title,
                           style: const TextStyle(
-                            fontSize: 24,
+                            fontSize: AppText.title,
                             height: 1.25,
                             fontWeight: FontWeight.w800,
                             color: AppColors.navy,
@@ -207,7 +206,7 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
                         Text(
                           '${Formatters.timeAgo(news.publishedAt)} · Kabar usaha',
                           style: const TextStyle(
-                            fontSize: 13,
+                            fontSize: AppText.caption,
                             color: AppColors.textSecondary,
                           ),
                         ),
@@ -215,7 +214,7 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
                         Text(
                           news.body,
                           style: const TextStyle(
-                            fontSize: 16,
+                            fontSize: AppText.body,
                             height: 1.5,
                             color: AppColors.navy,
                           ),
@@ -223,48 +222,39 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
                         const SizedBox(height: 20),
                         InfoBanner(title: infoTitle, text: infoText),
                         const SizedBox(height: 20),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: SecondaryButton(
-                                label: 'Hubungi via WA',
-                                leadingIcon: Icons.chat_outlined,
-                                height: 48,
-                                onPressed: actionsEnabled
-                                    ? () {
-                                        UmkmRepository.track(
-                                          _news.umkmId,
-                                          'wa',
-                                        );
-                                        WhatsAppLauncher.open(
-                                          context,
-                                          number: umkm.waNumber,
-                                          message: WhatsAppTemplates.news(
-                                            news.lapakName,
-                                            news.title,
-                                          ),
-                                        );
-                                      }
-                                    : null,
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: PrimaryButton(
-                                label: 'Lihat Lapak',
-                                height: 48,
-                                onPressed: actionsEnabled
-                                    ? () => Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (_) =>
-                                              DetailLapakScreen(umkm: umkm),
-                                        ),
-                                      )
-                                    : null,
-                              ),
-                            ),
-                          ],
+                        ButtonPair(
+                          labels: const ['Hubungi via WA', 'Lihat Lapak'],
+                          first: SecondaryButton(
+                            label: 'Hubungi via WA',
+                            leadingIcon: Icons.chat_outlined,
+                            height: 48,
+                            onPressed: actionsEnabled
+                                ? () {
+                                    UmkmRepository.track(_news.umkmId, 'wa');
+                                    WhatsAppLauncher.open(
+                                      context,
+                                      number: umkm.waNumber,
+                                      message: WhatsAppTemplates.news(
+                                        news.lapakName,
+                                        news.title,
+                                      ),
+                                    );
+                                  }
+                                : null,
+                          ),
+                          second: PrimaryButton(
+                            label: 'Lihat Lapak',
+                            height: 48,
+                            onPressed: actionsEnabled
+                                ? () => Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) =>
+                                          DetailLapakScreen(umkm: umkm),
+                                    ),
+                                  )
+                                : null,
+                          ),
                         ),
                         if (!widget.preview) ...[
                           const SizedBox(height: 10),
@@ -314,7 +304,10 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
           ),
         Text(
           '${_index.clamp(0, count - 1) + 1} / $count foto',
-          style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+          style: const TextStyle(
+            fontSize: AppText.caption,
+            color: AppColors.textSecondary,
+          ),
         ),
       ],
     );
@@ -334,7 +327,7 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
           child: Text(
             saved ? 'Tersimpan' : 'Belum disimpan',
             style: TextStyle(
-              fontSize: 14,
+              fontSize: AppText.body,
               fontWeight: FontWeight.w600,
               color: color,
             ),

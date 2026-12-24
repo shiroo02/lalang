@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/backend/storage_urls.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/confirm_dialog.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../../core/widgets/photo_thumb.dart';
+import '../../../../core/widgets/button_pair.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../mitra/presentation/widgets/location_preview_map.dart';
 import '../../../mitra/presentation/widgets/section_card.dart';
@@ -80,7 +82,7 @@ class _AdminVerificationScreenState extends State<AdminVerificationScreen> {
           card: Column(
             children: [
               AppTextField(
-                hint: 'Cari nama lapak atau pemilik...',
+                hint: 'Cari lapak atau pemilik...',
                 prefixIcon: Icons.search,
                 controller: _search,
               ),
@@ -251,7 +253,7 @@ class _SubmissionDetailScreenState extends State<SubmissionDetailScreen> {
               const Text(
                 'Foto tempat usaha',
                 style: TextStyle(
-                  fontSize: 15,
+                  fontSize: AppText.button,
                   fontWeight: FontWeight.w700,
                   color: AppColors.navy,
                 ),
@@ -295,22 +297,16 @@ class _SubmissionDetailScreenState extends State<SubmissionDetailScreen> {
                       strong: _noteError,
                     ),
                     const SizedBox(height: 16),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: DangerOutlineButton(
-                            label: 'Tolak pengajuan',
-                            onPressed: () => _reject(s),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: PrimaryButton(
-                            label: 'Setujui lapak',
-                            onPressed: () => _approve(s),
-                          ),
-                        ),
-                      ],
+                    ButtonPair(
+                      labels: const ['Tolak pengajuan', 'Setujui lapak'],
+                      first: DangerOutlineButton(
+                        label: 'Tolak pengajuan',
+                        onPressed: () => _reject(s),
+                      ),
+                      second: PrimaryButton(
+                        label: 'Setujui lapak',
+                        onPressed: () => _approve(s),
+                      ),
                     ),
                     const SizedBox(height: 12),
                     const AdminNote(

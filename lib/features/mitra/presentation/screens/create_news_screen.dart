@@ -3,9 +3,11 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/utils/photo_picker.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/app_text_field.dart';
+import '../../../../core/widgets/button_pair.dart';
 import '../../../../core/widgets/elevated_form_card.dart';
 import '../../../../core/widgets/info_banner.dart';
 import '../../../../core/widgets/lalang_hero.dart';
@@ -156,20 +158,14 @@ class _CreateNewsScreenState extends State<CreateNewsScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       bottomNavigationBar: BottomActionBar(
-        child: Row(
-          children: [
-            Expanded(
-              child: SecondaryButton(label: 'Pratinjau', onPressed: _preview),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: PrimaryButton(
-                label: 'Terbitkan Kabar',
-                isLoading: _busy,
-                onPressed: _canPublish ? _publish : null,
-              ),
-            ),
-          ],
+        child: ButtonPair(
+          labels: const ['Pratinjau', 'Terbitkan Kabar'],
+          first: SecondaryButton(label: 'Pratinjau', onPressed: _preview),
+          second: PrimaryButton(
+            label: 'Terbitkan Kabar',
+            isLoading: _busy,
+            onPressed: _canPublish ? _publish : null,
+          ),
         ),
       ),
       body: SingleChildScrollView(
@@ -201,7 +197,7 @@ class _CreateNewsScreenState extends State<CreateNewsScreen> {
                           Text(
                             _lapak.name,
                             style: const TextStyle(
-                              fontSize: 16,
+                              fontSize: AppText.button,
                               fontWeight: FontWeight.w700,
                               color: AppColors.navy,
                             ),
@@ -210,7 +206,7 @@ class _CreateNewsScreenState extends State<CreateNewsScreen> {
                           Text(
                             _lapakSubtitle,
                             style: const TextStyle(
-                              fontSize: 13,
+                              fontSize: AppText.caption,
                               color: AppColors.textSecondary,
                             ),
                           ),
@@ -231,7 +227,7 @@ class _CreateNewsScreenState extends State<CreateNewsScreen> {
                           'disetujui. Kamu tetap bisa menulis dan melihat '
                           'pratinjaunya.',
                           style: TextStyle(
-                            fontSize: 13,
+                            fontSize: AppText.body,
                             height: 1.4,
                             color: AppColors.warning,
                           ),
@@ -256,14 +252,14 @@ class _CreateNewsScreenState extends State<CreateNewsScreen> {
                     const Text(
                       'Maksimal 5 foto. Foto otomatis dikecilkan di bawah 1 MB.',
                       style: TextStyle(
-                        fontSize: 12.5,
+                        fontSize: AppText.caption,
                         color: AppColors.textSecondary,
                       ),
                     ),
                     const SizedBox(height: 18),
                     AppTextField(
                       label: 'Judul kabar',
-                      hint: 'Contoh: Stok beras & telur baru datang',
+                      hint: 'Contoh: Stok telur baru',
                       controller: _title,
                       textInputAction: TextInputAction.next,
                       validator: (v) {
@@ -343,7 +339,7 @@ class _FieldHeader extends StatelessWidget {
           child: Text(
             label,
             style: const TextStyle(
-              fontSize: 14,
+              fontSize: AppText.body,
               fontWeight: FontWeight.w700,
               color: AppColors.navy,
             ),
@@ -351,7 +347,7 @@ class _FieldHeader extends StatelessWidget {
         ),
         Text(
           note,
-          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+          style: const TextStyle(fontSize: AppText.caption, color: AppColors.textSecondary),
         ),
       ],
     );

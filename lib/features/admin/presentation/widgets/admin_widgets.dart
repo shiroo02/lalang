@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
+import '../../../../core/utils/text_width.dart';
 import '../../../../core/widgets/circle_icon_button.dart';
 import '../../../../core/widgets/confirm_dialog.dart';
 import '../../../../core/widgets/elevated_form_card.dart';
@@ -117,7 +119,10 @@ class AdminLoadError extends StatelessWidget {
         Expanded(
           child: Text(
             store.error ?? '',
-            style: const TextStyle(fontSize: 14, color: AppColors.navy),
+            style: const TextStyle(
+              fontSize: AppText.body,
+              color: AppColors.navy,
+            ),
           ),
         ),
         TextButton(onPressed: store.load, child: const Text('Coba Lagi')),
@@ -181,7 +186,7 @@ class AdminListTitle extends StatelessWidget {
           Text(
             title,
             style: const TextStyle(
-              fontSize: 18,
+              fontSize: AppText.section,
               fontWeight: FontWeight.w800,
               color: AppColors.navy,
             ),
@@ -203,7 +208,7 @@ class AdminNote extends StatelessWidget {
   Widget build(BuildContext context) => Text(
     text,
     style: const TextStyle(
-      fontSize: 13,
+      fontSize: AppText.caption,
       height: 1.45,
       color: AppColors.textSecondary,
     ),
@@ -264,7 +269,7 @@ class AdminTitleRow extends StatelessWidget {
               Text(
                 title,
                 style: TextStyle(
-                  fontSize: large ? 22 : 16,
+                  fontSize: large ? AppText.title : AppText.button,
                   height: 1.25,
                   fontWeight: large ? FontWeight.w800 : FontWeight.w700,
                   color: AppColors.navy,
@@ -307,7 +312,7 @@ class AdminCardFooter extends StatelessWidget {
             Text(
               action,
               style: const TextStyle(
-                fontSize: 13.5,
+                fontSize: AppText.body,
                 fontWeight: FontWeight.w700,
                 color: AppColors.primary,
               ),
@@ -332,51 +337,70 @@ class SegmentTabs extends StatelessWidget {
   final int selected;
   final ValueChanged<int> onChanged;
 
+  static const _style = TextStyle(
+    fontSize: AppText.caption,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0,
+  );
+
   @override
   Widget build(BuildContext context) {
     return Material(
       color: AppColors.fieldFill,
-      shape: const StadiumBorder(side: BorderSide(color: AppColors.border)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(26),
+        side: const BorderSide(color: AppColors.border),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(4),
-        child: Row(
-          children: [
-            for (final (i, label) in labels.indexed)
-              Expanded(
-                child: Semantics(
-                  button: true,
-                  selected: i == selected,
-                  child: Material(
-                    color: i == selected
-                        ? AppColors.primary
-                        : Colors.transparent,
-                    shape: const StadiumBorder(),
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      onTap: () => onChanged(i),
-                      child: Container(
-                        height: 44,
-                        alignment: Alignment.center,
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            label,
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: i == selected
-                                  ? Colors.white
-                                  : AppColors.navy,
-                            ),
-                          ),
-                        ),
-                      ),
+        child: LayoutBuilder(
+          builder: (context, c) {
+            // Lebar mengikuti teks; turun baris bila tidak muat sebaris.
+            final widths = [
+              for (final l in labels) textWidth(context, l, _style) + 8,
+            ];
+            final spare = c.maxWidth - widths.reduce((a, b) => a + b);
+            final extra = spare > 0 ? spare / labels.length : 20.0;
+            return SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                children: [
+                  for (final (i, label) in labels.indexed)
+                    SizedBox(
+                      // Dibulatkan ke bawah agar jumlahnya tidak melewati baris.
+                      width: (widths[i] + extra).floorToDouble(),
+                      child: _segment(label, i),
                     ),
-                  ),
-                ),
+                ],
               ),
-          ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _segment(String label, int i) {
+    return Semantics(
+      button: true,
+      selected: i == selected,
+      child: Material(
+        color: i == selected ? AppColors.primary : Colors.transparent,
+        shape: const StadiumBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => onChanged(i),
+          child: Container(
+            height: 44,
+            alignment: Alignment.center,
+            child: Text(
+              label,
+              maxLines: 1,
+              style: _style.copyWith(
+                color: i == selected ? Colors.white : AppColors.navy,
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -400,7 +424,10 @@ class NotePrivacyHint extends StatelessWidget {
           Expanded(
             child: Text(
               'Jangan menulis nomor telepon atau data pribadi.',
-              style: TextStyle(fontSize: 12.5, color: AppColors.warning),
+              style: TextStyle(
+                fontSize: AppText.caption,
+                color: AppColors.warning,
+              ),
             ),
           ),
         ],
@@ -423,7 +450,7 @@ class AdminFieldError extends StatelessWidget {
       child: Text(
         text,
         style: TextStyle(
-          fontSize: 12.5,
+          fontSize: AppText.caption,
           fontWeight: strong ? FontWeight.w800 : FontWeight.w500,
           color: AppColors.error,
         ),
@@ -503,7 +530,7 @@ class AdminInfoBox extends StatelessWidget {
           Text(
             title,
             style: TextStyle(
-              fontSize: 15,
+              fontSize: AppText.body,
               fontWeight: FontWeight.w700,
               color: tone.foreground,
             ),
@@ -512,7 +539,7 @@ class AdminInfoBox extends StatelessWidget {
           Text(
             body,
             style: const TextStyle(
-              fontSize: 13.5,
+              fontSize: AppText.body,
               height: 1.45,
               color: AppColors.navy,
             ),
@@ -557,9 +584,9 @@ class DangerOutlineButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
+    return Container(
       width: double.infinity,
-      height: 56,
+      constraints: const BoxConstraints(minHeight: 56),
       child: OutlinedButton(
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
@@ -569,11 +596,11 @@ class DangerOutlineButton extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12),
           // Dari tema, agar tetap memakai Inter.
           textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
-            fontSize: 16,
+            fontSize: AppText.button,
             fontWeight: FontWeight.w600,
           ),
         ),
-        child: FittedBox(fit: BoxFit.scaleDown, child: Text(label)),
+        child: Text(label, maxLines: 2, textAlign: TextAlign.center),
       ),
     );
   }
@@ -598,7 +625,7 @@ class LabeledValue extends StatelessWidget {
           Text(
             value,
             style: const TextStyle(
-              fontSize: 15,
+              fontSize: AppText.body,
               fontWeight: FontWeight.w700,
               color: AppColors.navy,
             ),

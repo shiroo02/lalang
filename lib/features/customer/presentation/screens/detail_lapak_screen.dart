@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/backend/storage_urls.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/button_pair.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/circle_icon_button.dart';
 import '../../../../core/widgets/elevated_form_card.dart';
@@ -206,7 +208,7 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
                         child: Text(
                           umkm.description ?? umkm.tagline,
                           style: const TextStyle(
-                            fontSize: 14,
+                            fontSize: AppText.body,
                             height: 1.5,
                             color: AppColors.textSecondary,
                           ),
@@ -218,7 +220,7 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
                           child: Text(
                             umkm.address!,
                             style: const TextStyle(
-                              fontSize: 14,
+                              fontSize: AppText.body,
                               height: 1.5,
                               color: AppColors.textSecondary,
                             ),
@@ -260,7 +262,7 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
                                     ? 'Beri Ulasan Pertama'
                                     : 'Beri Ulasan',
                             style: const TextStyle(
-                              fontSize: 12.5,
+                              fontSize: AppText.caption,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -310,13 +312,10 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Flexible(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: StatusChip(
-                  label: umkm.tagline,
-                  background: AppColors.primaryLight,
-                  foreground: AppColors.primary,
-                ),
+              child: StatusChip(
+                label: umkm.tagline,
+                background: AppColors.primaryLight,
+                foreground: AppColors.primary,
               ),
             ),
             const SizedBox(width: 8),
@@ -327,7 +326,7 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
         Text(
           umkm.name,
           style: const TextStyle(
-            fontSize: 24,
+            fontSize: AppText.title,
             height: 1.25,
             fontWeight: FontWeight.w800,
             color: AppColors.navy,
@@ -358,52 +357,51 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
   }
 
   Widget _buildActions(Umkm umkm) {
-    return Row(
-      children: [
-        Expanded(
-          child: SizedBox(
-            height: 48,
-            child: FilledButton(
-              onPressed: () {
-                UmkmRepository.track(umkm.id, 'wa'); // statistik klik WA
-                WhatsAppLauncher.open(
-                  context,
-                  number: umkm.waNumber,
-                  message: WhatsAppTemplates.general(umkm.name),
-                );
-              },
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.success,
-                shape: const StadiumBorder(),
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                textStyle: Theme.of(context)
-                    .textTheme
-                    .labelLarge
-                    ?.copyWith(fontSize: 16, fontWeight: FontWeight.w600),
-              ),
-              child: const FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Row(
-                  children: [
-                    Icon(Icons.chat, size: 20),
-                    SizedBox(width: 8),
-                    Text('Hubungi via WA'),
-                  ],
-                ),
-              ),
+    return ButtonPair(
+      labels: const ['Hubungi via WA', 'Lihat Rute'],
+      first: Container(
+        width: double.infinity,
+        constraints: const BoxConstraints(minHeight: 48),
+        child: FilledButton(
+          onPressed: () {
+            UmkmRepository.track(umkm.id, 'wa'); // statistik klik WA
+            WhatsAppLauncher.open(
+              context,
+              number: umkm.waNumber,
+              message: WhatsAppTemplates.general(umkm.name),
+            );
+          },
+          style: FilledButton.styleFrom(
+            backgroundColor: AppColors.success,
+            shape: const StadiumBorder(),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
+              fontSize: AppText.button,
+              fontWeight: FontWeight.w600,
             ),
           ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: PrimaryButton(
-            label: 'Lihat Rute',
-            leadingIcon: Icons.directions_outlined,
-            height: 48,
-            onPressed: _openRoute,
+          child: const Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.chat, size: 20),
+              SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  'Hubungi via WA',
+                  maxLines: 2,
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ],
           ),
         ),
-      ],
+      ),
+      second: PrimaryButton(
+        label: 'Lihat Rute',
+        leadingIcon: Icons.directions_outlined,
+        height: 48,
+        onPressed: _openRoute,
+      ),
     );
   }
 
@@ -439,7 +437,7 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
                       Text(
                         Formatters.timeAgo(n.publishedAt),
                         style: const TextStyle(
-                          fontSize: 12,
+                          fontSize: AppText.caption,
                           fontWeight: FontWeight.w600,
                           color: AppColors.primary,
                         ),
@@ -450,7 +448,7 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 14,
+                          fontSize: AppText.body,
                           fontWeight: FontWeight.w600,
                           color: AppColors.navy,
                         ),
@@ -472,7 +470,7 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
     if (reviews == null) {
       return Text(
         ReviewsStore.instance.statusFor(_umkm.id),
-        style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
+        style: const TextStyle(fontSize: AppText.body, color: AppColors.textSecondary),
       );
     }
     if (reviews.isEmpty) {
@@ -482,7 +480,7 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
           Text(
             'Belum ada ulasan.',
             style: TextStyle(
-              fontSize: 15,
+              fontSize: AppText.button,
               fontWeight: FontWeight.w700,
               color: AppColors.navy,
             ),
@@ -492,7 +490,7 @@ class _DetailLapakScreenState extends State<DetailLapakScreen> {
             'Jadilah yang pertama mencoba dan memberikan ulasan untuk lapak '
             'ini!',
             style: TextStyle(
-              fontSize: 14,
+              fontSize: AppText.body,
               height: 1.5,
               color: AppColors.textSecondary,
             ),
@@ -566,7 +564,7 @@ class _GalleryPhoto extends StatelessWidget {
               child: Text(
                 indexLabel,
                 style: const TextStyle(
-                  fontSize: 12,
+                  fontSize: AppText.caption,
                   fontWeight: FontWeight.w600,
                   color: Colors.white,
                 ),
@@ -598,7 +596,7 @@ class _Section extends StatelessWidget {
             Text(
               title,
               style: const TextStyle(
-                fontSize: 16,
+                fontSize: AppText.button,
                 fontWeight: FontWeight.w700,
                 color: AppColors.navy,
               ),
@@ -624,7 +622,7 @@ class _Note extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
         text,
-        style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+        style: const TextStyle(fontSize: AppText.caption, color: AppColors.textSecondary),
       );
 }
 
@@ -648,7 +646,7 @@ class _InfoRow extends StatelessWidget {
         Expanded(
           child: Text(
             text,
-            style: const TextStyle(fontSize: 13.5, color: AppColors.navy),
+            style: const TextStyle(fontSize: AppText.body, color: AppColors.navy),
           ),
         ),
       ],
@@ -670,12 +668,12 @@ class _HourRow extends StatelessWidget {
         children: [
           Text(
             hours.day,
-            style: const TextStyle(fontSize: 13.5, color: AppColors.textSecondary),
+            style: const TextStyle(fontSize: AppText.body, color: AppColors.textSecondary),
           ),
           Text(
             hours.hours,
             style: const TextStyle(
-              fontSize: 13.5,
+              fontSize: AppText.body,
               fontWeight: FontWeight.w700,
               color: AppColors.navy,
             ),
@@ -732,7 +730,7 @@ class _ReviewTile extends StatelessWidget {
                       child: Text(
                         review.name,
                         style: const TextStyle(
-                          fontSize: 14,
+                          fontSize: AppText.body,
                           fontWeight: FontWeight.w700,
                           color: AppColors.navy,
                         ),
@@ -741,7 +739,7 @@ class _ReviewTile extends StatelessWidget {
                     Text(
                       Formatters.timeAgo(review.postedAt),
                       style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: AppText.caption,
                         color: AppColors.textSecondary,
                       ),
                     ),
@@ -779,7 +777,7 @@ class _ReviewTile extends StatelessWidget {
                   Text(
                     review.text,
                     style: const TextStyle(
-                      fontSize: 13.5,
+                      fontSize: AppText.body,
                       height: 1.4,
                       color: AppColors.navy,
                     ),

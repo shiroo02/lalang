@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_text.dart';
 
 /// Tombol biru utama (full width) yang dipakai di semua layar: pil bergradien.
 /// [trailingIcon] tampil dalam lingkaran putih di ujung kanan.
@@ -21,6 +22,7 @@ class PrimaryButton extends StatelessWidget {
   final IconData? leadingIcon;
   final IconData? trailingIcon;
   final bool isLoading;
+  /// Tinggi minimum; bertambah bila teksnya dua baris.
   final double height;
 
   /// Merah, untuk keluar, melaporkan, atau menghapus.
@@ -39,16 +41,15 @@ class PrimaryButton extends StatelessWidget {
           Icon(leadingIcon, size: 20),
           const SizedBox(width: 8),
         ],
-        // Mengecil bila tombol sempit (mis. dua tombol berdampingan).
         Flexible(
-          child: FittedBox(fit: BoxFit.scaleDown, child: Text(label)),
+          child: Text(label, maxLines: 2, textAlign: TextAlign.center),
         ),
       ],
     );
 
     return Container(
       width: double.infinity,
-      height: height,
+      constraints: BoxConstraints(minHeight: height),
       decoration: ShapeDecoration(
         shape: const StadiumBorder(),
         gradient: LinearGradient(
@@ -76,12 +77,13 @@ class PrimaryButton extends StatelessWidget {
           shadowColor: Colors.transparent,
           elevation: 0,
           shape: const StadiumBorder(),
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           // Dari tema, agar tetap memakai Inter.
           textStyle: Theme.of(context)
               .textTheme
               .labelLarge
-              ?.copyWith(fontSize: 16, fontWeight: FontWeight.w600),
+              ?.copyWith(fontSize: AppText.button, fontWeight: FontWeight.w600),
         ),
         child: isLoading
             ? const SizedBox(
@@ -97,7 +99,8 @@ class PrimaryButton extends StatelessWidget {
                 : Row(
                     children: [
                       const SizedBox(width: 32), // penyeimbang lingkaran ikon
-                      Expanded(child: Center(child: content)),
+                      // heightFactor: tombol tidak boleh mengisi seluruh tinggi layar.
+                      Expanded(child: Center(heightFactor: 1, child: content)),
                       CircleAvatar(
                         radius: 16,
                         backgroundColor: Colors.white,

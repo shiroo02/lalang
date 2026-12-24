@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/widgets/app_dropdown_field.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/confirm_dialog.dart';
 import '../../../../core/widgets/empty_state.dart';
+import '../../../../core/widgets/button_pair.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/profile_widgets.dart';
 import '../../../../core/widgets/secondary_button.dart';
@@ -75,7 +77,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
           card: Column(
             children: [
               AppTextField(
-                hint: 'Cari nama atau email pengguna...',
+                hint: 'Cari nama atau email...',
                 prefixIcon: Icons.search,
                 controller: _search,
                 keyboardType: TextInputType.emailAddress,
@@ -171,7 +173,7 @@ class _UserInfo extends StatelessWidget {
         Text(
           user.name,
           style: const TextStyle(
-            fontSize: 16,
+            fontSize: AppText.button,
             fontWeight: FontWeight.w700,
             color: AppColors.navy,
           ),
@@ -301,26 +303,30 @@ class _UserDetailScreenState extends State<UserDetailScreen> {
         barrierDismissible: false,
         barrierColor: AppColors.navy.withValues(alpha: 0.45),
         builder: (ctx) => AlertDialog(
-          scrollable: true,
           title: const Text('Foto belum terhapus', style: _dialogTitle),
-          content: Column(
-            children: [
-              SelectableText(
-                'Akun ${u.name} sudah dihapus, tetapi sebagian fotonya masih '
-                'tersimpan di server.\n\n$error\n\n'
-                'Jika ditutup, hapus folder ini lewat Storage di Supabase '
-                '(lapak-photos dan news-photos):\n${u.id}',
+          content: SizedBox(
+            width: double.maxFinite,
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  SelectableText(
+                    'Akun ${u.name} sudah dihapus, tetapi sebagian fotonya masih '
+                    'tersimpan di server.\n\n$error\n\n'
+                    'Jika ditutup, hapus folder ini lewat Storage di Supabase '
+                    '(lapak-photos dan news-photos):\n${u.id}',
+                  ),
+                  const SizedBox(height: 20),
+                  _DialogButtons(
+                    cancelLabel: 'Tutup',
+                    confirm: PrimaryButton(
+                      label: 'Coba Lagi',
+                      height: 48,
+                      onPressed: () => Navigator.pop(ctx, true),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 20),
-              _DialogButtons(
-                cancelLabel: 'Tutup',
-                confirm: PrimaryButton(
-                  label: 'Coba Lagi',
-                  height: 48,
-                  onPressed: () => Navigator.pop(ctx, true),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       );
@@ -425,7 +431,7 @@ class _UserDetailScreenState extends State<UserDetailScreen> {
                   const Text(
                     'Hapus akun permanen',
                     style: TextStyle(
-                      fontSize: 16,
+                      fontSize: AppText.button,
                       fontWeight: FontWeight.w800,
                       color: AppColors.error,
                     ),
@@ -454,7 +460,7 @@ class _UserDetailScreenState extends State<UserDetailScreen> {
 }
 
 const _dialogTitle = TextStyle(
-  fontSize: 18,
+  fontSize: AppText.section,
   fontWeight: FontWeight.w700,
   color: AppColors.navy,
 );
@@ -464,22 +470,18 @@ class _DialogButtons extends StatelessWidget {
   const _DialogButtons({required this.cancelLabel, required this.confirm});
 
   final String cancelLabel;
-  final Widget confirm;
+  final PrimaryButton confirm;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: SecondaryButton(
-            label: cancelLabel,
-            height: 48,
-            onPressed: () => Navigator.pop(context, false),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(child: confirm),
-      ],
+    return ButtonPair(
+      labels: [cancelLabel, confirm.label],
+      first: SecondaryButton(
+        label: cancelLabel,
+        height: 48,
+        onPressed: () => Navigator.pop(context, false),
+      ),
+      second: confirm,
     );
   }
 }
@@ -514,33 +516,39 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
     final confirmed = _typed.text.trim().toUpperCase() == 'HAPUS';
 
     return AlertDialog(
-      scrollable: true,
       title: const Text('Hapus Akun Permanen?', style: _dialogTitle),
-      content: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Akun ${widget.name} beserta lapak dan datanya akan dihapus '
-            'permanen. Tindakan ini TIDAK bisa dibatalkan.',
-            style: const TextStyle(height: 1.5),
+      content: SizedBox(
+        width: double.maxFinite,
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Akun ${widget.name} beserta lapak dan datanya akan dihapus '
+                'permanen. Tindakan ini TIDAK bisa dibatalkan.',
+                style: const TextStyle(height: 1.5),
+              ),
+              const SizedBox(height: 14),
+              AppTextField(
+                label: 'Ketik HAPUS untuk melanjutkan:',
+                hint: 'HAPUS',
+                controller: _typed,
+              ),
+              const SizedBox(height: 20),
+              _DialogButtons(
+                cancelLabel: 'Batal',
+                confirm: PrimaryButton(
+                  label: 'Hapus Permanen',
+                  height: 48,
+                  danger: true,
+                  onPressed: confirmed
+                      ? () => Navigator.pop(context, true)
+                      : null,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 14),
-          AppTextField(
-            label: 'Ketik HAPUS untuk melanjutkan:',
-            hint: 'HAPUS',
-            controller: _typed,
-          ),
-          const SizedBox(height: 20),
-          _DialogButtons(
-            cancelLabel: 'Batal',
-            confirm: PrimaryButton(
-              label: 'Hapus Permanen',
-              height: 48,
-              danger: true,
-              onPressed: confirmed ? () => Navigator.pop(context, true) : null,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

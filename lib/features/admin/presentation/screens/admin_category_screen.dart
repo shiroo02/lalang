@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/backend/storage_urls.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/utils/photo_picker.dart';
 import '../../../../core/widgets/app_dropdown_field.dart';
 import '../../../../core/widgets/app_switch.dart';
@@ -245,7 +246,7 @@ class _CategoryEditorScreenState extends State<CategoryEditorScreen> {
                             Text(
                               'Ganti ikon',
                               style: TextStyle(
-                                fontSize: 15,
+                                fontSize: AppText.button,
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.primary,
                               ),

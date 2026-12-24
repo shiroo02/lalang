@@ -18,6 +18,22 @@ layar bersama (profil, kata sandi, bantuan, panduan, privasi, ketentuan, detail 
 
 Font: Inter (dari tema). Radius: kartu dan sheet 28, isian 16, tombol pil.
 
+## Ukuran huruf (`core/theme/app_text.dart`)
+
+| Token | Nilai | Dipakai untuk |
+|---|---|---|
+| `display` | 28 | sapaan, angka besar |
+| `title` | 24 | judul layar dan sheet |
+| `section` | 18 | judul bagian |
+| `button` | 16 | tombol utama, nama di kartu |
+| `body` | 14 | isi, isian form, tautan |
+| `caption` | 12 | keterangan, chip, tab |
+
+Jangan menulis angka `fontSize` langsung atau memakai `FittedBox` pada teks (dijaga `test/text_scale_test.dart`; yang
+dikecualikan hanya logo, avatar, dan PDF). Teks panjang turun baris; dua tombol berdampingan memakai `ButtonPair`.
+Pembesaran huruf dari pengaturan HP dibatasi 1.15 (`AppText.maxScale`) di `main.dart`: kompromi aksesibilitas agar
+tata letak utuh. Tes tata letak tetap memakai 1.5.
+
 Gaya snackbar (navy, melayang) dan bentuk dialog diatur sekali di `core/theme/app_theme.dart`; pemanggil cukup
 `SnackBar(content: Text(...))`.
 
@@ -33,6 +49,7 @@ sendiri. Bila tidak didukung (mis. sebagian browser), tautan disalin dan muncul 
 | `ElevatedFormCard` | Tepat setelah hero dalam satu `Column`; naik menimpa hero 24 px. `padding` 16 bila isinya kartu lagi. |
 | `PrimaryButton` | Satu aksi utama per layar. `trailingIcon` tampil dalam lingkaran putih, `isLoading` untuk memuat, `danger` merah untuk keluar/melaporkan/menghapus. |
 | `SecondaryButton` | Tombol pil bergaris tepi, pendamping tombol utama. |
+| `ButtonPair` | Dua tombol berdampingan; otomatis bertumpuk (tombol utama di atas) bila teksnya tidak muat. |
 | `AppTextField` | Isian dengan label di atas dan `prefixIcon` biru. |
 | `AppSheet` | Isi bottom sheet (pegangan, judul, X). Buka dengan `AppSheet.show(context, const SheetKu())`. Tanpa `title` hanya pegangan (untuk `EmptyState`). |
 | `OptionCard` | Pilihan radio di dalam sheet. |
@@ -73,7 +90,7 @@ Khusus admin (`features/admin/presentation/widgets/admin_widgets.dart`); `Sectio
 | Komponen | Cara pakai |
 |---|---|
 | `AdminPage` | Kerangka semua layar admin: hero, `card` yang menimpa hero, lalu `children`. Garis memuat, pesan gagal, dan tombol muat ulang sudah termasuk. `showBack: true` untuk halaman detail. |
-| `SegmentTabs` | Tab atau pilihan tunggal dalam satu pil, mis. "Menunggu (3)". |
+| `SegmentTabs` | Tab atau pilihan tunggal dalam satu pil, mis. "Menunggu (3)"; turun baris bila tidak muat. |
 | `AdminListCard` + `AdminTitleRow` + `AdminCardFooter` | Baris daftar yang membuka halaman detail. |
 | `ToneChip`, `AdminTone` | Chip status berwarna; `ToneChip.submission(status)` untuk pengajuan. |
 | `AdminInfoBox`, `AdminQuoteBox`, `AdminNote` | Kotak info berwarna, kotak abu-abu, dan teks keterangan. |

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/secondary_button.dart';
 import '../../../mitra/presentation/widgets/section_card.dart';
@@ -271,7 +272,7 @@ class _AdminExportScreenState extends State<AdminExportScreen> {
                 Text(
                   r.fileName,
                   style: const TextStyle(
-                    fontSize: 14.5,
+                    fontSize: AppText.body,
                     fontWeight: FontWeight.w700,
                     color: AppColors.navy,
                   ),
@@ -302,7 +303,7 @@ class _AdminExportScreenState extends State<AdminExportScreen> {
 }
 
 const _heading = TextStyle(
-  fontSize: 16,
+  fontSize: AppText.button,
   fontWeight: FontWeight.w800,
   color: AppColors.navy,
 );
@@ -359,7 +360,7 @@ class _SectionTile extends StatelessWidget {
                             Text(
                               section.label,
                               style: const TextStyle(
-                                fontSize: 15,
+                                fontSize: AppText.button,
                                 fontWeight: FontWeight.w800,
                                 color: AppColors.navy,
                               ),
@@ -374,7 +375,7 @@ class _SectionTile extends StatelessWidget {
                         Text(
                           section.description,
                           style: const TextStyle(
-                            fontSize: 12.5,
+                            fontSize: AppText.caption,
                             height: 1.4,
                             color: AppColors.textSecondary,
                           ),
@@ -414,7 +415,7 @@ class _Option extends StatelessWidget {
           Text(
             label,
             style: const TextStyle(
-              fontSize: 12.5,
+              fontSize: AppText.caption,
               fontWeight: FontWeight.w700,
               color: AppColors.textSecondary,
             ),

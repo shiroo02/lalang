@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_text.dart';
+import 'button_pair.dart';
 import 'primary_button.dart';
 import 'secondary_button.dart';
 
@@ -78,7 +80,7 @@ class _ConfirmDialog extends StatelessWidget {
                         Text(
                           title,
                           style: const TextStyle(
-                            fontSize: 18,
+                            fontSize: AppText.section,
                             fontWeight: FontWeight.w700,
                             color: AppColors.navy,
                           ),
@@ -87,7 +89,7 @@ class _ConfirmDialog extends StatelessWidget {
                         Text(
                           message,
                           style: const TextStyle(
-                            fontSize: 14,
+                            fontSize: AppText.body,
                             height: 1.5,
                             color: AppColors.textSecondary,
                           ),
@@ -98,25 +100,19 @@ class _ConfirmDialog extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 20),
-              Row(
-                children: [
-                  Expanded(
-                    child: SecondaryButton(
-                      label: cancelLabel,
-                      height: 48,
-                      onPressed: () => Navigator.pop(context, false),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: PrimaryButton(
-                      label: confirmLabel,
-                      height: 48,
-                      danger: danger,
-                      onPressed: () => Navigator.pop(context, true),
-                    ),
-                  ),
-                ],
+              ButtonPair(
+                labels: [cancelLabel, confirmLabel],
+                first: SecondaryButton(
+                  label: cancelLabel,
+                  height: 48,
+                  onPressed: () => Navigator.pop(context, false),
+                ),
+                second: PrimaryButton(
+                  label: confirmLabel,
+                  height: 48,
+                  danger: danger,
+                  onPressed: () => Navigator.pop(context, true),
+                ),
               ),
             ],
           ),
