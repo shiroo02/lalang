@@ -247,6 +247,7 @@ class _HomeCustomerScreenState extends State<HomeCustomerScreen> {
             ),
       body: PullRefresh(
         onRefresh: () => DiscoveryStore.instance.refresh(keepContent: true),
+        loadedAt: () => DiscoveryStore.instance.loadedAt,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

@@ -26,12 +26,16 @@ class LapakStore extends ChangeNotifier {
   List<Lapak> _items = const [];
   bool _loading = false;
   bool _loaded = false;
+  DateTime? _loadedAt;
   String? _error;
   int _epoch = 0; // untuk mengabaikan hasil muat yang sudah usang
 
   List<Lapak> get items => List.unmodifiable(_items);
   bool get loading => _loading;
   bool get loaded => _loaded;
+
+  /// Kapan daftar terakhir berhasil dimuat dari server.
+  DateTime? get loadedAt => _loadedAt;
   String? get error => _error;
 
   bool get canAdd => _items.length < LapakRules.maxPerAccount;
@@ -55,6 +59,7 @@ class LapakStore extends ChangeNotifier {
       if (epoch != _epoch) return;
       _items = list;
       _loaded = true;
+      _loadedAt = DateTime.now();
     } catch (e) {
       if (epoch != _epoch) return;
       _error = AuthService.messageFor(e);
@@ -156,6 +161,7 @@ class LapakStore extends ChangeNotifier {
     _epoch++;
     _items = const [];
     _loaded = true;
+    _loadedAt = null;
     _loading = false;
     _error = null;
     notifyListeners();
@@ -166,6 +172,7 @@ class LapakStore extends ChangeNotifier {
     _epoch++;
     _items = const [];
     _loaded = false;
+    _loadedAt = null;
     _loading = false;
     _error = null;
     notifyListeners();

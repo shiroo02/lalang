@@ -15,7 +15,7 @@ class NoLapakCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final store = LapakStore.instance;
     return ElevatedFormCard(
-      child: store.loading
+      child: store.loading && !store.loaded
           ? const Padding(
               padding: EdgeInsets.all(32),
               child: Center(child: CircularProgressIndicator()),

@@ -23,10 +23,14 @@ class DiscoveryStore extends ChangeNotifier {
   List<Umkm> _toko = const [];
   List<Umkm> _umkm = const [];
   List<Umkm> _jasa = const [];
+  DateTime? _loadedAt;
   int _epoch = 0;
 
   FeedStatus get status => _status;
   String? get error => _error;
+
+  /// Kapan isi terakhir berhasil dimuat.
+  DateTime? get loadedAt => _loadedAt;
   List<Umkm> get toko => _toko;
   List<Umkm> get umkm => _umkm;
   List<Umkm> get jasa => _jasa;
@@ -69,6 +73,7 @@ class DiscoveryStore extends ChangeNotifier {
       _umkm = group('umkm', 4);
       _jasa = group('jasa', 3);
       _status = FeedStatus.ready;
+      _loadedAt = DateTime.now();
       _error = null;
     } catch (e) {
       if (epoch != _epoch) return;
@@ -83,6 +88,7 @@ class DiscoveryStore extends ChangeNotifier {
     _toko = const [];
     _umkm = const [];
     _jasa = const [];
+    _loadedAt = null;
     _status = FeedStatus.loading;
     _error = null;
     notifyListeners();

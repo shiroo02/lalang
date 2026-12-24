@@ -212,6 +212,7 @@ class _MitraHomeScreenState extends State<MitraHomeScreen> {
 
           return PullRefresh(
             onRefresh: _refresh,
+            loadedAt: () => LapakStore.instance.loadedAt,
             child: Column(
               children: [
                 const LalangHero(

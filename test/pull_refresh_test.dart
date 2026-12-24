@@ -6,6 +6,7 @@ import '../lib/core/theme/app_colors.dart';
 import '../lib/core/widgets/pull_refresh.dart';
 import '../lib/features/admin/data/admin_store.dart';
 import '../lib/features/admin/presentation/admin_shell.dart';
+import '../lib/features/customer/data/discovery_store.dart';
 import '../lib/features/customer/presentation/screens/customer_shell.dart';
 import '../lib/features/customer/presentation/screens/notifications_screen.dart';
 import '../lib/features/mitra/presentation/screens/mitra_shell.dart';
@@ -113,5 +114,49 @@ void main() {
     final ring = tester.widget<RefreshIndicator>(find.byType(RefreshIndicator));
     expect(ring.color, AppColors.primary);
     expect(ring.backgroundColor, Colors.white);
+  });
+
+  void resume(WidgetTester tester) {
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+  }
+
+  testWidgets('dibuka lagi: hanya data lebih dari 60 detik yang dimuat ulang',
+      (tester) async {
+    var calls = 0;
+    var age = const Duration(seconds: 30);
+    await open(
+      tester,
+      PullRefresh(
+        onRefresh: () async => calls++,
+        loadedAt: () => DateTime.now().subtract(age),
+        child: const SizedBox(height: 80),
+      ),
+    );
+    resume(tester);
+    expect(calls, 0);
+    age = const Duration(seconds: 61);
+    resume(tester);
+    expect(calls, 1);
+    await tester.pump();
+    expect(find.byType(RefreshProgressIndicator), findsNothing);
+  });
+
+  testWidgets('segarkan diam-diam tidak menghapus isi Beranda', (tester) async {
+    await open(tester, const CustomerShell());
+    expect(DiscoveryStore.instance.status, FeedStatus.ready);
+    final done = DiscoveryStore.instance.refresh(keepContent: true);
+    expect(DiscoveryStore.instance.status, FeedStatus.ready);
+    await tester.runAsync(() => done);
+    expect(DiscoveryStore.instance.status, FeedStatus.ready);
+    await close(tester);
   });
 }
