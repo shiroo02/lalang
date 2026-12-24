@@ -51,6 +51,7 @@ class UmkmMap extends StatelessWidget {
     this.radiusMeters,
     this.onMapReady,
     this.onLocate,
+    this.onTap,
     this.overlay,
     this.controlsTop = 12,
     this.bottomInset = 0,
@@ -71,6 +72,9 @@ class UmkmMap extends StatelessWidget {
   final VoidCallback? onMapReady;
   final VoidCallback? onLocate;
 
+  /// Ketukan di bagian peta yang kosong.
+  final VoidCallback? onTap;
+
   /// Widget kiri-bawah peta (mis. chip status lokasi).
   final Widget? overlay;
 
@@ -88,13 +92,15 @@ class UmkmMap extends StatelessWidget {
     );
   }
 
+  Marker _marker(UmkmMapMarker m) => Marker(
+        point: m.position,
+        width: 240,
+        height: 140,
+        child: _UmkmMarkerView(marker: m),
+      );
+
   @override
   Widget build(BuildContext context) {
-    final ordered = [
-      ...markers.where((m) => !m.selected),
-      ...markers.where((m) => m.selected),
-    ];
-
     return Stack(
       children: [
         FlutterMap(
@@ -108,6 +114,7 @@ class UmkmMap extends StatelessWidget {
               flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
             ),
             onMapReady: onMapReady,
+            onTap: onTap == null ? null : (_, __) => onTap!(),
           ),
           children: [
             MapConfig.tileLayer(),
@@ -137,21 +144,20 @@ class UmkmMap extends StatelessWidget {
                 ],
               ),
             MarkerLayer(
+              // Label digambar di atas pin lain; pin terpilih paling atas.
               markers: [
+                for (final m in markers)
+                  if (!m.selected) _marker(m),
                 if (userPosition != null)
                   Marker(
                     point: userPosition!,
                     width: 160,
                     height: 120,
-                    child: const _UserDot(),
+                    // Tidak menghalangi ketukan ke pin di bawahnya.
+                    child: const IgnorePointer(child: _UserDot()),
                   ),
-                for (final m in ordered)
-                  Marker(
-                    point: m.position,
-                    width: 240,
-                    height: 140,
-                    child: _UmkmMarkerView(marker: m),
-                  ),
+                for (final m in markers)
+                  if (m.selected) _marker(m),
               ],
             ),
             Padding(

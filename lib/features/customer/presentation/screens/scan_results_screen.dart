@@ -36,7 +36,10 @@ class ScanResultsScreen extends StatefulWidget {
 
 class _ScanResultsScreenState extends State<ScanResultsScreen> {
   late final List<Umkm> _results = widget.results;
-  late String? _selectedId = _results.isEmpty ? null : _results.first.id;
+  String? _selectedId;
+
+  /// Panel ringkas: judul dan kartu pertama; peta minimal separuh layar.
+  static const double _sheetFraction = 0.35;
 
   final MapController _map = MapController();
 
@@ -62,7 +65,12 @@ class _ScanResultsScreenState extends State<ScanResultsScreen> {
     );
   }
 
-  void _select(Umkm u) => setState(() => _selectedId = u.id);
+  void _select(Umkm u) {
+    setState(() => _selectedId = u.id);
+    final lat = u.latitude, lon = u.longitude;
+    if (lat == null || lon == null) return;
+    MapSheetView.showPin(_map, LatLng(lat, lon), sheetFraction: _sheetFraction);
+  }
 
   void _back() => Navigator.pop(context);
 
@@ -90,19 +98,16 @@ class _ScanResultsScreenState extends State<ScanResultsScreen> {
       body: Column(
         children: [
           LalangHero(
-            height: 0,
             showBack: true,
             title: const Text('Hasil Scan'),
-            subtitle: isEmpty
-                ? 'Lalang · Di sekitar lokasimu'
-                : 'Selesai · Di sekitar lokasimu',
+            subtitle: 'Di sekitarmu',
             trailing: isEmpty ? null : _FilterButton(onTap: _back),
           ),
 
           // Ringkasan filter: satu baris agar peta tetap lega.
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.fromLTRB(20, 6, 20, 12),
+            padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
             child: Row(
               children: [
                 StatusChip(
@@ -129,11 +134,12 @@ class _ScanResultsScreenState extends State<ScanResultsScreen> {
   }
 
   Widget _buildResults(ScanParams params) {
-    final selected = _results.firstWhere((u) => u.id == _selectedId);
+    final selected = _results.where((u) => u.id == _selectedId).firstOrNull;
     final center = LatLng(params.userLat, params.userLon);
 
     return MapSheetView(
-      sheetFraction: 0.5,
+      sheetFraction: _sheetFraction,
+      focusKey: _selectedId,
       map: UmkmMap(
         controller: _map,
         initialCenter: center,
@@ -148,13 +154,14 @@ class _ScanResultsScreenState extends State<ScanResultsScreen> {
                 icon: u.category.icon,
                 iconUrl: u.category.iconUrl,
                 position: LatLng(u.latitude!, u.longitude!),
-                selected: u.id == selected.id,
-                label: u.id == selected.id ? u.name : null,
+                selected: u.id == _selectedId,
+                label: u.id == _selectedId ? u.name : null,
                 onTap: () => _select(u),
               ),
         ],
         onMapReady: () => _fitRadius(params),
         onLocate: () => _fitRadius(params),
+        onTap: () => setState(() => _selectedId = null),
         bottomInset: MapSheetView.overlap,
       ),
       children: [
@@ -177,14 +184,16 @@ class _ScanResultsScreenState extends State<ScanResultsScreen> {
           ],
         ),
         const SizedBox(height: 14),
-        UmkmCard.highlighted(
-          umkm: selected,
-          onTap: () => _openDetail(selected),
-          onRouteTap: () => _openRoute(selected),
-        ),
-        const SizedBox(height: 12),
+        if (selected != null) ...[
+          UmkmCard.highlighted(
+            umkm: selected,
+            onTap: () => _openDetail(selected),
+            onRouteTap: () => _openRoute(selected),
+          ),
+          const SizedBox(height: 12),
+        ],
         for (final u in _results)
-          if (u.id != selected.id)
+          if (u.id != _selectedId)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: UmkmCard.row(umkm: u, onTap: () => _select(u)),

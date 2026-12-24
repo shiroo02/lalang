@@ -8,7 +8,6 @@ import '../../../../core/session/session_store.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text.dart';
 import '../../../../core/utils/formatters.dart';
-import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/config/app_defaults.dart';
 import '../../data/category_store.dart';
 import '../../data/umkm_repository.dart';
@@ -36,6 +35,9 @@ class _JelajahiScreenState extends State<JelajahiScreen> {
   /// Tampilan awal peta sebelum lokasi pengguna diketahui.
   static final LatLng _initialCenter =
       LatLng(AppDefaults.fallbackLat, AppDefaults.fallbackLon);
+
+  /// Panel ringkas: jumlah usaha, tombol Scan Area, dan awal daftar.
+  static const double _sheetFraction = 0.28;
 
   /// Legenda mengikuti kategori aktif dari database.
   List<BusinessCategory> get _legend => CategoryStore.instance.all;
@@ -163,9 +165,7 @@ class _JelajahiScreenState extends State<JelajahiScreen> {
       setState(() {
         _umkms = list;
         _umkmById = {for (final x in list) x.id: x};
-        if (!_umkmById.containsKey(_selectedId)) {
-          _selectedId = list.isEmpty ? null : list.first.id;
-        }
+        if (!_umkmById.containsKey(_selectedId)) _selectedId = null;
         _loadingData = false;
       });
     } catch (e) {
@@ -183,6 +183,16 @@ class _JelajahiScreenState extends State<JelajahiScreen> {
     return id == null ? null : _umkmById[id];
   }
 
+  void _select(String id, LatLng position) {
+    setState(() => _selectedId = id);
+    MapSheetView.showPin(
+      _map,
+      position,
+      sheetFraction: _sheetFraction,
+      topInset: MediaQuery.paddingOf(context).top + 110, // kolom cari + lokasi
+    );
+  }
+
   List<UmkmMapMarker> get _markers {
     final list = <UmkmMapMarker>[];
     for (final u in _umkms) {
@@ -198,7 +208,7 @@ class _JelajahiScreenState extends State<JelajahiScreen> {
           position: LatLng(lat, lon),
           selected: selected,
           label: selected ? u.name : null,
-          onTap: () => setState(() => _selectedId = u.id),
+          onTap: () => _select(u.id, LatLng(lat, lon)),
         ),
       );
     }
@@ -234,7 +244,8 @@ class _JelajahiScreenState extends State<JelajahiScreen> {
     return Scaffold(
       backgroundColor: AppColors.pageBg,
       body: MapSheetView(
-        sheetFraction: 0.48,
+        sheetFraction: _sheetFraction,
+        focusKey: _selectedId,
         map: UmkmMap(
           controller: _map,
           initialCenter: _initialCenter,
@@ -243,6 +254,7 @@ class _JelajahiScreenState extends State<JelajahiScreen> {
           markers: _markers,
           onMapReady: _onMapReady,
           onLocate: _onLocate,
+          onTap: () => setState(() => _selectedId = null),
           overlay: _buildOverlay(),
           controlsTop: top + 76,
           bottomInset: MapSheetView.overlap,
@@ -269,42 +281,67 @@ class _JelajahiScreenState extends State<JelajahiScreen> {
           ),
         ),
         children: [
-          if (selected != null)
+          if (selected != null) ...[
             UmkmCard.highlighted(
               umkm: selected,
               onTap: () => _push(DetailLapakScreen(umkm: selected)),
               onRouteTap: () => _push(RouteScreen(umkm: selected)),
-            )
-          else
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              child: Text(
-                _loadingData
-                    ? 'Mencari lapak di sekitarmu...'
-                    : (_dataError ??
-                        (_user == null
-                            ? 'Aktifkan lokasi untuk melihat lapak di sekitarmu.'
-                            : 'Belum ada lapak di sekitar lokasi ini.')),
-                style: const TextStyle(
-                  fontSize: AppText.body,
-                  color: AppColors.textSecondary,
-                ),
+            ),
+            const SizedBox(height: 16),
+          ],
+          Row(
+            children: [
+              Expanded(
+                child: _umkms.isNotEmpty
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${_umkms.length} usaha di sekitarmu',
+                            style: const TextStyle(
+                              fontSize: AppText.button,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.navy,
+                            ),
+                          ),
+                          Text(
+                            // Sama dengan batas server.
+                            'Radius ${SessionStore.instance.isLoggedIn ? '10 km' : Formatters.meters(GuestLimits.scanRadiusMeters)}',
+                            style: const TextStyle(
+                              fontSize: AppText.caption,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      )
+                    : Text(
+                        _loadingData
+                            ? 'Mencari lapak di sekitarmu...'
+                            : (_dataError ??
+                                (_user == null
+                                    ? 'Aktifkan lokasi untuk melihat lapak di sekitarmu.'
+                                    : 'Belum ada lapak di sekitar lokasi ini.')),
+                        style: const TextStyle(
+                          fontSize: AppText.body,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
               ),
-            ),
-          const SizedBox(height: 14),
-          PrimaryButton(
-            label: 'Scan Area',
-            trailingIcon: Icons.radar,
-            onPressed: () => _push(const ScanAreaScreen()),
+              const SizedBox(width: 8),
+              FilledButton.icon(
+                onPressed: () => _push(const ScanAreaScreen()),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(0, 44),
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  shape: const StadiumBorder(),
+                ),
+                icon: const Icon(Icons.radar, size: 18),
+                label: const Text('Scan Area'),
+              ),
+            ],
           ),
-          const SizedBox(height: 22),
+          const SizedBox(height: 16),
           if (_umkms.isNotEmpty) ...[
-            _PanelHeading(
-              title: '${_umkms.length} usaha di sekitarmu',
-              // Sama dengan batas server.
-              note: 'Radius ${SessionStore.instance.isLoggedIn ? '10 km' : Formatters.meters(GuestLimits.scanRadiusMeters)}',
-            ),
-            const SizedBox(height: 12),
             for (final u in _umkms)
               if (u.id != _selectedId)
                 Padding(
