@@ -4,7 +4,6 @@ Mahasiswa IT yang sedang belajar membangun aplikasi mobile.
 
 [![Lalang](https://img.shields.io/badge/Proyek_Saya-Lalang-0066FF?style=for-the-badge)](https://github.com/shiroo02/lalang)
 [![Unduh APK](https://img.shields.io/github/v/release/shiroo02/lalang?include_prereleases&style=for-the-badge&logo=android&logoColor=white&label=Unduh%20APK&color=FF6A00)](https://github.com/shiroo02/lalang/releases)
-[![Versi Web](https://img.shields.io/badge/Coba-Versi_Web-0B1F4B?style=for-the-badge&logo=googlechrome&logoColor=white)](https://shiroo02.github.io/lalang/)
 ![Unduhan](https://img.shields.io/github/downloads/shiroo02/lalang/total?style=flat-square&color=0066FF)
 
 ## 💫 Tentang Saya
