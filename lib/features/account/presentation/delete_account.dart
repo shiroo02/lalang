@@ -47,11 +47,6 @@ Future<void> confirmDeleteAccount(
   if (error == null || !context.mounted) return;
   Navigator.pop(context); // lingkaran memuat
   ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(
-      content: Text(
-        'Akun belum terhapus. $error'
-        '${mitra ? ' Sebagian foto mungkin sudah terhapus.' : ''}',
-      ),
-    ),
+    SnackBar(content: Text('Akun belum terhapus. $error')),
   );
 }

@@ -179,16 +179,26 @@ class AppNavigator {
   /// Menghapus akun sendiri secara permanen, lalu keluar. Mengembalikan `null`
   /// jika berhasil, atau pesan kesalahan (akun tetap masuk).
   ///
+  /// Status dicek sebelum apa pun dihapus: akun yang dibatasi ditolak server,
+  /// jadi fotonya tidak boleh terlanjur hilang.
   /// Foto dihapus LEBIH DULU: bila gagal, akunnya masih ada dan bisa dicoba
   /// lagi. Urutan sebaliknya bisa meninggalkan foto publik tanpa pemilik.
   static Future<String?> deleteAccount(BuildContext context) async {
     final id = ProfileStore.instance.id;
     if (id == null) return 'Sesi tidak ditemukan. Silakan masuk ulang.';
+    var photosTouched = false;
     try {
+      if (await AuthService.isRestricted(id)) {
+        return 'Akunmu sedang dibatasi. Hubungi admin.';
+      }
+      photosTouched = ProfileStore.instance.role == 'mitra';
       await AdminRepository.deleteUserPhotos(id);
       await AuthService.deleteAccount();
     } catch (e) {
-      return AuthService.messageFor(e);
+      final message = AuthService.messageFor(e);
+      return photosTouched
+          ? '$message Sebagian foto mungkin sudah terhapus.'
+          : message;
     }
     if (context.mounted) await signOut(context);
     return null;

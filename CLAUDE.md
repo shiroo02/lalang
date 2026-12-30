@@ -70,7 +70,8 @@ Tujuan: **ganti SEMUA data/kode dummy dengan data Supabase asli.**
 - Setelah `admin_delete_user` berhasil, aplikasi menghapus foto akun itu lewat Storage API (`AdminRepository.deleteUserPhotos`).
   Migrasi 012 hanya mengizinkan admin menghapus folder yang pemiliknya sudah tidak punya profil. Jangan menghapus
   `storage.objects` lewat SQL (berkasnya jadi yatim).
-- Hapus akun sendiri (pelanggan/mitra, bukan admin): `AppNavigator.deleteAccount` menghapus foto dulu, lalu RPC
+- Hapus akun sendiri (pelanggan/mitra, bukan admin): `AppNavigator.deleteAccount` mengecek status di server (akun
+  dibatasi ditolak, juga oleh RPC), menghapus foto, lalu RPC
   `delete_own_account` (013), lalu keluar. Bila gagal, akun tetap masuk dan bisa diulang. Ulasannya ikut terhapus.
 - Titik pilihan pengguna (`UserLocation.isManual`) disimpan di `LocationStore` dan tidak ditimpa GPS.
 - Batas harus sama dengan server: tamu 1 km, login 10 km, foto 1 MB. Masuk dengan Google dihapus (belum ada backend-nya).

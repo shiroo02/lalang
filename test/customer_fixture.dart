@@ -113,6 +113,12 @@ final fakeRequests = <String>[];
 /// Bila diisi: semua jawaban ditahan sampai selesai (keadaan memuat).
 Completer<void>? fakeHold;
 
+/// `true`: status akun di server 'restricted'.
+bool fakeRestricted = false;
+
+/// `true`: RPC hapus akun sendiri dijawab galat.
+bool fakeDeleteFails = false;
+
 /// `true`: mitra belum punya lapak.
 bool fakeMitraEmpty = false;
 
@@ -122,7 +128,8 @@ bool fakeDataFails = false;
 http.Response _reply(http.Request request) {
   final path = request.url.path;
   fakeRequests.add(path);
-  if (fakeDataFails && path.contains('/rest/')) {
+  if (fakeDataFails && path.contains('/rest/') ||
+      fakeDeleteFails && path.endsWith('/delete_own_account')) {
     return http.Response('{"message":"gagal","code":"500"}', 500,
         request: request);
   }
@@ -141,6 +148,11 @@ http.Response _reply(http.Request request) {
           'active': true,
           'sort_order': 0,
         },
+    ];
+  } else if (path.endsWith('/profiles') &&
+      request.url.queryParameters['select'] == 'status') {
+    body = [
+      {'status': fakeRestricted ? 'restricted' : 'active'},
     ];
   } else if (path.endsWith('/nearby_lapak')) {
     body = _lapaks;

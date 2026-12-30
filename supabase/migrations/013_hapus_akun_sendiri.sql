@@ -11,13 +11,19 @@ create or replace function public.delete_own_account()
 returns void language plpgsql security definer set search_path = public as $$
 declare
   v_uid uuid := auth.uid();
+  v public.profiles%rowtype;
 begin
   if v_uid is null then
     raise exception 'Sesi tidak ditemukan. Silakan masuk ulang.' using errcode = '42501';
   end if;
   -- Bukan is_admin(): admin yang dibatasi pun tetap ditolak.
-  if exists (select 1 from public.profiles where id = v_uid and role = 'admin') then
+  -- Baris dikunci agar pembatasan oleh admin tidak menyela di tengah jalan.
+  select * into v from public.profiles where id = v_uid for update;
+  if v.role = 'admin' then
     raise exception 'Akun admin tidak bisa dihapus dari aplikasi' using errcode = '42501';
+  end if;
+  if v.status = 'restricted' then
+    raise exception 'Akunmu sedang dibatasi. Hubungi admin.' using errcode = '42501';
   end if;
 
   -- Ulasan memakai ON DELETE SET NULL, jadi harus dihapus sendiri.

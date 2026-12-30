@@ -169,7 +169,8 @@ baris `storage.objects` lewat SQL: berkasnya tetap tertinggal.
 Pengguna yang menghapus akunnya sendiri (menu Akun, butuh migrasi 013) memakai
 urutan sebaliknya: foto dulu, baru akun. Bila salah satu gagal, akunnya masih ada
 dan bisa dicoba lagi. **Jalankan 013 sebelum aplikasi versi 1.0.2 dipakai**: tanpa
-itu fotonya terhapus tetapi akunnya tidak.
+itu fotonya terhapus tetapi akunnya tidak. Akun yang dibatasi ditolak sebelum
+ada yang dihapus.
 
 ## 12. Status
 Tahap 1–4 sudah diuji; tahap 5 menunggu uji. Rincian ada di `CLAUDE.md`.

@@ -120,10 +120,12 @@ class SupportContent {
           'namun tidak ada sistem yang sepenuhnya bebas risiko.',
     ]),
     ContentSection('Hak kamu', [
-      'Kamu dapat menghapus akunmu kapan saja lewat menu Akun > Hapus Akun. '
+      'Kamu dapat menghapus akunmu lewat menu Akun > Hapus Akun. '
           'Profil, lapak, foto, favorit, dan ulasanmu ikut terhapus permanen '
           'dan tidak bisa dikembalikan. Laporan yang pernah kamu kirim dan '
           'catatan tindakan admin dapat tetap tersimpan.',
+      'Akun yang sedang dibatasi tidak bisa dihapus sendiri. Hubungi admin '
+          'lewat Pusat Bantuan.',
       'Untuk meminta akses atau perbaikan data, hubungi kami lewat Pusat '
           'Bantuan.',
     ]),

@@ -16,7 +16,8 @@ void main() {
   });
   setUp(() async {
     fakeDataFails = fakeStorageFails = false;
-    await signInFakeCustomer();
+    fakeRestricted = fakeDeleteFails = false;
+    await signInFakeMitra();
     fakeRequests.clear();
   });
 
@@ -66,16 +67,47 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  for (final storage in [true, false]) {
-    testWidgets('gagal di ${storage ? 'foto' : 'akun'}: pesan, tetap masuk',
-        (tester) async {
+  // Tahap yang gagal, pesannya, dan sejauh mana penghapusan sempat berjalan.
+  for (final (name, fail, message, storage, rpc) in [
+    (
+      'akun dibatasi',
+      () => fakeRestricted = true,
+      'Akun belum terhapus. Akunmu sedang dibatasi. Hubungi admin.',
+      false,
+      false
+    ),
+    (
+      'status gagal dicek',
+      () => fakeDataFails = true,
+      'Akun belum terhapus. gagal',
+      false,
+      false
+    ),
+    (
+      'foto gagal',
+      () => fakeStorageFails = true,
+      'Akun belum terhapus. Terjadi kesalahan. Coba lagi. '
+          'Sebagian foto mungkin sudah terhapus.',
+      true,
+      false
+    ),
+    (
+      'akun gagal',
+      () => fakeDeleteFails = true,
+      'Akun belum terhapus. gagal Sebagian foto mungkin sudah terhapus.',
+      true,
+      true
+    ),
+  ]) {
+    testWidgets('$name: pesan, akun tetap masuk', (tester) async {
       await open(tester, const MitraAccountScreen());
       await tap(tester, 'Lanjutkan');
-      storage ? fakeStorageFails = true : fakeDataFails = true;
+      fail(); // sesudah masuk: hanya server yang tahu
       await tap(tester, 'Hapus Permanen');
-      expect(find.textContaining('Akun belum terhapus.'), findsOneWidget);
+      expect(find.text(message), findsOneWidget);
       expect(find.byType(CircularProgressIndicator), findsNothing);
-      expect(deletions().any((p) => p.contains('delete_own')), !storage);
+      expect(deletions().any((p) => p.contains('/storage/')), storage);
+      expect(deletions().any((p) => p.contains('delete_own')), rpc);
       expect(find.byType(MitraAccountScreen), findsOneWidget);
       expect(SessionStore.instance.isLoggedIn, isTrue);
       expect(Supabase.instance.client.auth.currentSession, isNotNull);

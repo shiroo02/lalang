@@ -104,6 +104,13 @@ class AuthService {
 
   static Future<void> signOut() => _c.auth.signOut();
 
+  /// Status terbaru dari server, bukan salinan di memori.
+  static Future<bool> isRestricted(String userId) async {
+    // Bukan maybeSingle(): pesan galatnya berupa JSON mentah.
+    final rows = await _c.from('profiles').select('status').eq('id', userId);
+    return rows.any((r) => r['status'] == 'restricted');
+  }
+
   /// Menghapus akun yang sedang masuk (id ditentukan server dari sesinya).
   static Future<void> deleteAccount() => _c.rpc<void>('delete_own_account');
 
