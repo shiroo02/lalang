@@ -6,6 +6,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/elevated_form_card.dart';
+import '../../../../core/widgets/hero_body.dart';
 import '../../../../core/widgets/lalang_hero.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../mitra/presentation/screens/pick_location_screen.dart';
@@ -210,8 +211,7 @@ class _ScanAreaScreenState extends State<ScanAreaScreen> {
     if (!hasLocation) {
       return Scaffold(
         backgroundColor: Colors.white,
-        body: SafeArea(
-          top: false, // hero mengisi area status bar
+        body: HeroBody(
           child: SingleChildScrollView(
             child: Column(
               children: [
@@ -237,8 +237,7 @@ class _ScanAreaScreenState extends State<ScanAreaScreen> {
 
     return Scaffold(
       backgroundColor: Colors.white,
-      body: SafeArea(
-        top: false, // hero mengisi area status bar
+      body: HeroBody(
         child: SingleChildScrollView(
           child: Column(
             children: [

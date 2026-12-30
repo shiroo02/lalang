@@ -13,6 +13,7 @@ import '../../../../core/widgets/app_dropdown_field.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/elevated_form_card.dart';
 import '../../../../core/widgets/info_banner.dart';
+import '../../../../core/widgets/hero_body.dart';
 import '../../../../core/widgets/lalang_hero.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/status_chip.dart';
@@ -387,211 +388,213 @@ class _AddLapakScreenState extends State<AddLapakScreen> {
           onPressed: _onSubmit,
         ),
       ),
-      body: SingleChildScrollView(
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        child: Form(
-          key: _formKey,
-          child: Column(
-            children: [
-              LalangHero(
-                showBack: true,
-                title: Text(_isEdit ? 'Edit Lapak' : 'Tambah Detail Lapak'),
-                subtitle: _isEdit
-                    ? 'Perbarui detail usaha Anda'
-                    : 'Lengkapi usaha baru Anda',
-              ),
-              ElevatedFormCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    InfoBanner(title: _draftTitle, text: _draftSubtitle),
-                    const SizedBox(height: 20),
-                    AppTextField(
-                      label: 'Nama Lapak',
-                      hint: 'Contoh: Warung Bu Sari',
-                      controller: _nameController,
-                      textInputAction: TextInputAction.next,
-                      validator: (v) =>
-                          Validators.required(v, field: 'Nama lapak'),
-                    ),
-                    gap,
-                    if (_categoriesLoading)
-                      const _CategoryLoading()
-                    else if (_categoriesError != null)
-                      _CategoryError(
-                        message: _categoriesError!,
-                        onRetry: () {
-                          setState(() {
-                            _categoriesLoading = true;
-                            _categoriesError = null;
-                          });
-                          _loadCategories();
-                        },
-                      )
-                    else
-                      AppDropdownField(
-                        key: ValueKey('kategori-${_categoryOptions.length}'),
-                        label: 'Kategori Usaha',
-                        hint: 'Pilih kategori usaha',
-                        items: _allCategories,
-                        initialValue: _category,
-                        borderColor: AppColors.border,
-                        onChanged: (v) => setState(() => _category = v),
-                        validator: (v) =>
-                            v == null ? 'Kategori usaha wajib dipilih' : null,
-                      ),
-                    gap,
-                    AppTextField(
-                      label: 'Deskripsi Singkat',
-                      hint: 'Ceritakan usaha Anda dalam beberapa kalimat',
-                      controller: _descController,
-                      keyboardType: TextInputType.multiline,
-                      minLines: 4,
-                      maxLines: 6,
-                      validator: (v) => Validators.required(v, field: 'Deskripsi'),
-                    ),
-                  ],
+      body: HeroBody(
+        child: SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          child: Form(
+            key: _formKey,
+            child: Column(
+              children: [
+                LalangHero(
+                  showBack: true,
+                  title: Text(_isEdit ? 'Edit Lapak' : 'Tambah Detail Lapak'),
+                  subtitle: _isEdit
+                      ? 'Perbarui detail usaha Anda'
+                      : 'Lengkapi usaha baru Anda',
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                child: Column(
-                  children: [
-                    SectionCard(
-                      title: 'Rentang Harga',
-                      child: Column(
-                        children: [
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                child: AppTextField(
-                                  label: 'Rp Min',
-                                  hint: '10.000',
-                                  controller: _minController,
-                                  keyboardType: TextInputType.number,
-                                  textInputAction: TextInputAction.next,
-                                  inputFormatters: [ThousandsSeparatorFormatter()],
-                                  validator: (v) =>
-                                      Validators.price(v, field: 'Harga min'),
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: AppTextField(
-                                  label: 'Rp Max',
-                                  hint: '25.000',
-                                  controller: _maxController,
-                                  keyboardType: TextInputType.number,
-                                  textInputAction: TextInputAction.done,
-                                  inputFormatters: [ThousandsSeparatorFormatter()],
-                                  validator: (v) =>
-                                      Validators.maxPrice(v, _minController.text),
-                                ),
-                              ),
-                            ],
-                          ),
-                          gap,
-                          AppTextField(
-                            label: 'Nomor WhatsApp Usaha',
-                            hint: '0812 3456 7890',
-                            controller: _waController,
-                            keyboardType: TextInputType.phone,
-                            textInputAction: TextInputAction.next,
-                            inputFormatters: [
-                              FilteringTextInputFormatter.allow(RegExp(r'[0-9 ]')),
-                            ],
-                            validator: Validators.phone,
-                          ),
-                        ],
+                ElevatedFormCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      InfoBanner(title: _draftTitle, text: _draftSubtitle),
+                      const SizedBox(height: 20),
+                      AppTextField(
+                        label: 'Nama Lapak',
+                        hint: 'Contoh: Warung Bu Sari',
+                        controller: _nameController,
+                        textInputAction: TextInputAction.next,
+                        validator: (v) =>
+                            Validators.required(v, field: 'Nama lapak'),
                       ),
-                    ),
-                    gap,
-                    SectionCard(
-                      key: _hoursKey,
-                      title: 'Jam Operasional',
-                      subtitle: 'Atur hari aktif dan jam buka–tutup usaha Anda.',
-                      trailing: const StatusChip(
-                        label: 'WITA',
-                        background: AppColors.primaryLight,
-                        foreground: AppColors.primary,
-                      ),
-                      child: OperatingHoursList(
-                        schedule: _schedule,
-                        onToggle: (i, active) => setState(
-                          () => _schedule[i] =
-                              _schedule[i].copyWith(active: active),
+                      gap,
+                      if (_categoriesLoading)
+                        const _CategoryLoading()
+                      else if (_categoriesError != null)
+                        _CategoryError(
+                          message: _categoriesError!,
+                          onRetry: () {
+                            setState(() {
+                              _categoriesLoading = true;
+                              _categoriesError = null;
+                            });
+                            _loadCategories();
+                          },
+                        )
+                      else
+                        AppDropdownField(
+                          key: ValueKey('kategori-${_categoryOptions.length}'),
+                          label: 'Kategori Usaha',
+                          hint: 'Pilih kategori usaha',
+                          items: _allCategories,
+                          initialValue: _category,
+                          borderColor: AppColors.border,
+                          onChanged: (v) => setState(() => _category = v),
+                          validator: (v) =>
+                              v == null ? 'Kategori usaha wajib dipilih' : null,
                         ),
-                        onPickTime: _pickTime,
+                      gap,
+                      AppTextField(
+                        label: 'Deskripsi Singkat',
+                        hint: 'Ceritakan usaha Anda dalam beberapa kalimat',
+                        controller: _descController,
+                        keyboardType: TextInputType.multiline,
+                        minLines: 4,
+                        maxLines: 6,
+                        validator: (v) => Validators.required(v, field: 'Deskripsi'),
                       ),
-                    ),
-                    gap,
-                    SectionCard(
-                      key: _photoSectionKey,
-                      title: 'Unggah Galeri Foto',
-                      subtitle: 'Maksimal 5 foto. Foto otomatis dikecilkan '
-                          'agar ringan.',
-                      trailing: Text(
-                        '$photoCount / $_maxPhotos foto',
-                        style: const TextStyle(
-                          fontSize: AppText.caption,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.primary,
-                        ),
-                      ),
-                      child: PhotoUploadGrid(
-                        photos: _photos,
-                        onAdd: _onAddPhoto,
-                        onRemove: _onRemovePhoto,
-                      ),
-                    ),
-                    gap,
-                    SectionCard(
-                      title: 'Penentuan Titik Peta',
-                      subtitle: 'Ketuk peta untuk menentukan titik pasti '
-                          'lokasi usaha Anda',
-                      child: Column(
-                        children: [
-                          LocationPreviewMap(
-                            point: _point,
-                            onTap: _pickLocation,
-                            height: 180,
-                          ),
-                          const SizedBox(height: 12),
-                          // TODO: tampilkan alamat dari reverse geocoding titik ini
-                          Row(
-                            children: [
-                              const Icon(
-                                Icons.location_on_outlined,
-                                size: 18,
-                                color: AppColors.primary,
-                              ),
-                              const SizedBox(width: 6),
-                              Expanded(
-                                child: Text(
-                                  'Titik: ${_point.latitude.toStringAsFixed(5)}, '
-                                  '${_point.longitude.toStringAsFixed(5)}',
-                                  style: const TextStyle(
-                                    fontSize: AppText.caption,
-                                    color: AppColors.textSecondary,
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                  child: Column(
+                    children: [
+                      SectionCard(
+                        title: 'Rentang Harga',
+                        child: Column(
+                          children: [
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: AppTextField(
+                                    label: 'Rp Min',
+                                    hint: '10.000',
+                                    controller: _minController,
+                                    keyboardType: TextInputType.number,
+                                    textInputAction: TextInputAction.next,
+                                    inputFormatters: [ThousandsSeparatorFormatter()],
+                                    validator: (v) =>
+                                        Validators.price(v, field: 'Harga min'),
                                   ),
                                 ),
-                              ),
-                            ],
-                          ),
-                        ],
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: AppTextField(
+                                    label: 'Rp Max',
+                                    hint: '25.000',
+                                    controller: _maxController,
+                                    keyboardType: TextInputType.number,
+                                    textInputAction: TextInputAction.done,
+                                    inputFormatters: [ThousandsSeparatorFormatter()],
+                                    validator: (v) =>
+                                        Validators.maxPrice(v, _minController.text),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            gap,
+                            AppTextField(
+                              label: 'Nomor WhatsApp Usaha',
+                              hint: '0812 3456 7890',
+                              controller: _waController,
+                              keyboardType: TextInputType.phone,
+                              textInputAction: TextInputAction.next,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.allow(RegExp(r'[0-9 ]')),
+                              ],
+                              validator: Validators.phone,
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    gap,
-                    InfoBanner(
-                      text: _needsReview
-                          ? 'Lapak akan ditinjau sebelum tampil ke pelanggan.'
-                          : 'Perubahan langsung tersimpan di lapakmu.',
-                    ),
-                  ],
+                      gap,
+                      SectionCard(
+                        key: _hoursKey,
+                        title: 'Jam Operasional',
+                        subtitle: 'Atur hari aktif dan jam buka–tutup usaha Anda.',
+                        trailing: const StatusChip(
+                          label: 'WITA',
+                          background: AppColors.primaryLight,
+                          foreground: AppColors.primary,
+                        ),
+                        child: OperatingHoursList(
+                          schedule: _schedule,
+                          onToggle: (i, active) => setState(
+                            () => _schedule[i] =
+                                _schedule[i].copyWith(active: active),
+                          ),
+                          onPickTime: _pickTime,
+                        ),
+                      ),
+                      gap,
+                      SectionCard(
+                        key: _photoSectionKey,
+                        title: 'Unggah Galeri Foto',
+                        subtitle: 'Maksimal 5 foto. Foto otomatis dikecilkan '
+                            'agar ringan.',
+                        trailing: Text(
+                          '$photoCount / $_maxPhotos foto',
+                          style: const TextStyle(
+                            fontSize: AppText.caption,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                        child: PhotoUploadGrid(
+                          photos: _photos,
+                          onAdd: _onAddPhoto,
+                          onRemove: _onRemovePhoto,
+                        ),
+                      ),
+                      gap,
+                      SectionCard(
+                        title: 'Penentuan Titik Peta',
+                        subtitle: 'Ketuk peta untuk menentukan titik pasti '
+                            'lokasi usaha Anda',
+                        child: Column(
+                          children: [
+                            LocationPreviewMap(
+                              point: _point,
+                              onTap: _pickLocation,
+                              height: 180,
+                            ),
+                            const SizedBox(height: 12),
+                            // TODO: tampilkan alamat dari reverse geocoding titik ini
+                            Row(
+                              children: [
+                                const Icon(
+                                  Icons.location_on_outlined,
+                                  size: 18,
+                                  color: AppColors.primary,
+                                ),
+                                const SizedBox(width: 6),
+                                Expanded(
+                                  child: Text(
+                                    'Titik: ${_point.latitude.toStringAsFixed(5)}, '
+                                    '${_point.longitude.toStringAsFixed(5)}',
+                                    style: const TextStyle(
+                                      fontSize: AppText.caption,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      gap,
+                      InfoBanner(
+                        text: _needsReview
+                            ? 'Lapak akan ditinjau sebelum tampil ke pelanggan.'
+                            : 'Perubahan langsung tersimpan di lapakmu.',
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

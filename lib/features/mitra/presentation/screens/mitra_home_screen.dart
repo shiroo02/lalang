@@ -13,6 +13,7 @@ import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/app_switch.dart';
 import '../../../../core/widgets/elevated_form_card.dart';
 import '../../../../core/widgets/info_banner.dart';
+import '../../../../core/widgets/hero_body.dart';
 import '../../../../core/widgets/lalang_hero.dart';
 import '../../../../core/widgets/load_error.dart';
 import '../../../../core/widgets/photo_thumb.dart';
@@ -191,61 +192,63 @@ class _MitraHomeScreenState extends State<MitraHomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      body: ListenableBuilder(
-        listenable: Listenable.merge([
-          LapakStore.instance,
-          NewsStore.instance,
-          ReviewsStore.instance,
-        ]),
-        builder: (context, _) {
-          final lapaks = LapakStore.instance.items;
-          final lapak = _selected(lapaks);
+      body: HeroBody(
+        child: ListenableBuilder(
+          listenable: Listenable.merge([
+            LapakStore.instance,
+            NewsStore.instance,
+            ReviewsStore.instance,
+          ]),
+          builder: (context, _) {
+            final lapaks = LapakStore.instance.items;
+            final lapak = _selected(lapaks);
 
-          // Muat kabar & ulasan lapak terpilih dari server (sekali per lapak).
-          if (lapak != null && _newsLoadedFor != lapak.id) {
-            _newsLoadedFor = lapak.id;
-            final id = lapak.id;
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              NewsStore.instance.loadForLapak(id);
-              ReviewsStore.instance.load(id);
-            });
-          }
+            // Muat kabar & ulasan lapak terpilih dari server (sekali per lapak).
+            if (lapak != null && _newsLoadedFor != lapak.id) {
+              _newsLoadedFor = lapak.id;
+              final id = lapak.id;
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                NewsStore.instance.loadForLapak(id);
+                ReviewsStore.instance.load(id);
+              });
+            }
 
-          return PullRefresh(
-            onRefresh: _refresh,
-            loadedAt: () => LapakStore.instance.loadedAt,
-            child: Column(
-              children: [
-                const LalangHero(
-                  title: Text('Home Mitra'),
-                  subtitle: 'Kelola lapak aktifmu',
-                ),
-                if (lapak == null)
-                  const NoLapakCard()
-                else ...[
-                  ElevatedFormCard(child: _activeLapak(lapak)),
-                  if (LapakStore.instance.error case final error?)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 0, 16, 16),
-                      child: LoadError(message: error, onRetry: _refresh),
-                    ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                    child: Column(
-                      children: [
-                        for (final (i, section)
-                            in _sections(lapaks, lapak).indexed) ...[
-                          if (i > 0) const SizedBox(height: 16),
-                          section,
-                        ],
-                      ],
-                    ),
+            return PullRefresh(
+              onRefresh: _refresh,
+              loadedAt: () => LapakStore.instance.loadedAt,
+              child: Column(
+                children: [
+                  const LalangHero(
+                    title: Text('Home Mitra'),
+                    subtitle: 'Kelola lapak aktifmu',
                   ),
+                  if (lapak == null)
+                    const NoLapakCard()
+                  else ...[
+                    ElevatedFormCard(child: _activeLapak(lapak)),
+                    if (LapakStore.instance.error case final error?)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 0, 16, 16),
+                        child: LoadError(message: error, onRetry: _refresh),
+                      ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                      child: Column(
+                        children: [
+                          for (final (i, section)
+                              in _sections(lapaks, lapak).indexed) ...[
+                            if (i > 0) const SizedBox(height: 16),
+                            section,
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
                 ],
-              ],
-            ),
-          );
-        },
+              ),
+            );
+          },
+        ),
       ),
     );
   }

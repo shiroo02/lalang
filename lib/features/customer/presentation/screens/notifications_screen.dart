@@ -8,6 +8,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text.dart';
 import '../../../../core/widgets/elevated_form_card.dart';
 import '../../../../core/widgets/info_banner.dart';
+import '../../../../core/widgets/hero_body.dart';
 import '../../../../core/widgets/lalang_hero.dart';
 import '../../../../core/widgets/load_error.dart';
 import '../../../../core/widgets/photo_thumb.dart';
@@ -108,8 +109,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      body: SafeArea(
-        top: false, // hero mengisi area status bar
+      body: HeroBody(
         child: PullRefresh(
           onRefresh: _load,
           child: Column(

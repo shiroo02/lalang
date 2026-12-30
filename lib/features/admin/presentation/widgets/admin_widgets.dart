@@ -7,6 +7,7 @@ import '../../../../core/widgets/circle_icon_button.dart';
 import '../../../../core/widgets/confirm_dialog.dart';
 import '../../../../core/widgets/elevated_form_card.dart';
 import '../../../../core/widgets/info_banner.dart';
+import '../../../../core/widgets/hero_body.dart';
 import '../../../../core/widgets/lalang_hero.dart';
 import '../../../../core/widgets/load_error.dart';
 import '../../../../core/widgets/pull_refresh.dart';
@@ -87,8 +88,7 @@ class AdminPage extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: Colors.white,
-      body: SafeArea(
-        top: false, // hero mengisi area status bar
+      body: HeroBody(
         child: Column(
           children: [
             Expanded(
@@ -110,14 +110,19 @@ class AdminPage extends StatelessWidget {
   }
 }
 
-/// [LoadError] untuk data admin.
+/// [LoadError] untuk data admin. Mendengarkan [AdminStore] sendiri karena
+/// dipanggil dengan `const`.
 class AdminLoadError extends StatelessWidget {
   const AdminLoadError({super.key});
 
   @override
   Widget build(BuildContext context) {
     final store = AdminStore.instance;
-    return LoadError(message: store.error ?? '', onRetry: store.load);
+    return ListenableBuilder(
+      listenable: store,
+      builder: (_, __) =>
+          LoadError(message: store.error ?? '', onRetry: store.load),
+    );
   }
 }
 

@@ -5,6 +5,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text.dart';
 import '../../../../core/widgets/elevated_form_card.dart';
 import '../../../../core/widgets/empty_state.dart';
+import '../../../../core/widgets/hero_body.dart';
 import '../../../../core/widgets/lalang_hero.dart';
 import '../../../../core/widgets/load_error.dart';
 import '../../../../core/widgets/pull_refresh.dart';
@@ -125,29 +126,31 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
 
     return Scaffold(
       backgroundColor: Colors.white,
-      body: PullRefresh(
-        onRefresh: _refresh,
-        child: Column(
-          children: [
-            const LalangHero(
-              trailing: SizedBox.shrink(), // judulnya butuh lebar penuh
-              title: Text('Statistik Performa Usaha'),
-              subtitle: 'Lihat jangkauan usaha Anda',
-            ),
-            if (selected == null &&
-                (!LapakStore.instance.loaded ||
-                    LapakStore.instance.error != null))
-              const NoLapakCard()
-            else if (selected == null)
-              const ElevatedFormCard(
-                child: EmptyState(
-                  icon: Icons.bar_chart,
-                  title: 'Belum ada lapak untuk ditampilkan statistiknya.',
-                ),
-              )
-            else
-              ..._content(selected),
-          ],
+      body: HeroBody(
+        child: PullRefresh(
+          onRefresh: _refresh,
+          child: Column(
+            children: [
+              const LalangHero(
+                trailing: SizedBox.shrink(), // judulnya butuh lebar penuh
+                title: Text('Statistik Performa Usaha'),
+                subtitle: 'Lihat jangkauan usaha Anda',
+              ),
+              if (selected == null &&
+                  (!LapakStore.instance.loaded ||
+                      LapakStore.instance.error != null))
+                const NoLapakCard()
+              else if (selected == null)
+                const ElevatedFormCard(
+                  child: EmptyState(
+                    icon: Icons.bar_chart,
+                    title: 'Belum ada lapak untuk ditampilkan statistiknya.',
+                  ),
+                )
+              else
+                ..._content(selected),
+            ],
+          ),
         ),
       ),
     );

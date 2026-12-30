@@ -11,6 +11,7 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/app_switch.dart';
 import '../../../../core/widgets/elevated_form_card.dart';
 import '../../../../core/widgets/info_banner.dart';
+import '../../../../core/widgets/hero_body.dart';
 import '../../../../core/widgets/lalang_hero.dart';
 import '../../../../core/widgets/status_chip.dart';
 import '../../../../core/config/app_defaults.dart';
@@ -213,8 +214,7 @@ class _LiveGpsScreenState extends State<LiveGpsScreen> {
 
     return Scaffold(
       backgroundColor: Colors.white,
-      body: SafeArea(
-        top: false, // hero mengisi area status bar
+      body: HeroBody(
         child: SingleChildScrollView(
           child: Column(
             children: [

@@ -5,6 +5,7 @@ import '../core/backend/remote_profile.dart';
 import '../core/config/app_config.dart';
 import '../core/session/profile_store.dart';
 import '../core/session/session_store.dart';
+import '../features/admin/data/admin_repository.dart';
 import '../features/admin/data/admin_store.dart';
 import '../features/admin/presentation/admin_shell.dart';
 import '../features/auth/auth_resolver.dart';
@@ -173,6 +174,24 @@ class AppNavigator {
     }
     if (!context.mounted) return;
     _replaceAll(context, const WelcomeScreen());
+  }
+
+  /// Menghapus akun sendiri secara permanen, lalu keluar. Mengembalikan `null`
+  /// jika berhasil, atau pesan kesalahan (akun tetap masuk).
+  ///
+  /// Foto dihapus LEBIH DULU: bila gagal, akunnya masih ada dan bisa dicoba
+  /// lagi. Urutan sebaliknya bisa meninggalkan foto publik tanpa pemilik.
+  static Future<String?> deleteAccount(BuildContext context) async {
+    final id = ProfileStore.instance.id;
+    if (id == null) return 'Sesi tidak ditemukan. Silakan masuk ulang.';
+    try {
+      await AdminRepository.deleteUserPhotos(id);
+      await AuthService.deleteAccount();
+    } catch (e) {
+      return AuthService.messageFor(e);
+    }
+    if (context.mounted) await signOut(context);
+    return null;
   }
 
   /// Sesi berakhir dari sisi server (token kedaluwarsa / keluar di tempat

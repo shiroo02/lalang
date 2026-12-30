@@ -234,9 +234,8 @@ class HeroChip extends StatelessWidget {
         ),
       ),
       child: Text(
-        label,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
+        label, // turun baris bila sempit, tidak dipotong
+        textAlign: TextAlign.center,
         style: const TextStyle(fontSize: AppText.caption, color: Colors.white),
       ),
     );

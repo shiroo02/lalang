@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/widgets/elevated_form_card.dart';
+import '../../../../core/widgets/hero_body.dart';
 import '../../../../core/widgets/lalang_hero.dart';
 import '../../../admin/data/admin_format.dart';
 import '../../../admin/data/admin_models.dart' show InfoItem;
@@ -16,8 +17,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      body: SafeArea(
-        top: false, // hero mengisi area status bar
+      body: HeroBody(
         child: SingleChildScrollView(
           child: Column(
             children: [

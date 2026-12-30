@@ -4,6 +4,7 @@ import '../../../../core/lbs/location_service.dart';
 import '../../../../core/widgets/elevated_form_card.dart';
 import '../../../../core/widgets/info_banner.dart';
 import '../../../../core/widgets/empty_state.dart';
+import '../../../../core/widgets/hero_body.dart';
 import '../../../../core/widgets/lalang_hero.dart';
 import '../../../../core/widgets/load_error.dart';
 import '../../../../core/widgets/primary_button.dart';
@@ -55,45 +56,47 @@ class FavoritesScreen extends StatelessWidget {
 
         return Scaffold(
           backgroundColor: Colors.white,
-          body: PullRefresh(
-            onRefresh: FavoritesStore.instance.load,
-            fill: isEmpty ? _empty(context) : null,
-            child: Column(
-              children: [
-                hero,
-                if (!isEmpty)
-                  ElevatedFormCard(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      children: [
-                        if (FavoritesStore.instance.error case final error?) ...[
-                          LoadError(
-                            message: error,
-                            onRetry: FavoritesStore.instance.load,
-                          ),
-                          const SizedBox(height: 12),
-                        ],
-                        InfoBanner(
-                          title: 'Lapak tersimpan',
-                          text: LocationStore.instance.last == null
-                              ? 'Aktifkan lokasi untuk melihat jarak'
-                              : 'Jarak garis lurus dari lokasimu',
-                        ),
-                        for (final u in items)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 12),
-                            child: UmkmCard.saved(
-                              umkm: u,
-                              onTap: () => _open(context, u),
-                              onRouteTap: () => _route(context, u),
-                              onFavoriteTap: () =>
-                                  FavoritesStore.instance.toggle(u.id),
+          body: HeroBody(
+            child: PullRefresh(
+              onRefresh: FavoritesStore.instance.load,
+              fill: isEmpty ? _empty(context) : null,
+              child: Column(
+                children: [
+                  hero,
+                  if (!isEmpty)
+                    ElevatedFormCard(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        children: [
+                          if (FavoritesStore.instance.error case final error?) ...[
+                            LoadError(
+                              message: error,
+                              onRetry: FavoritesStore.instance.load,
                             ),
+                            const SizedBox(height: 12),
+                          ],
+                          InfoBanner(
+                            title: 'Lapak tersimpan',
+                            text: LocationStore.instance.last == null
+                                ? 'Aktifkan lokasi untuk melihat jarak'
+                                : 'Jarak garis lurus dari lokasimu',
                           ),
-                      ],
+                          for (final u in items)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 12),
+                              child: UmkmCard.saved(
+                                umkm: u,
+                                onTap: () => _open(context, u),
+                                onRouteTap: () => _route(context, u),
+                                onFavoriteTap: () =>
+                                    FavoritesStore.instance.toggle(u.id),
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         );

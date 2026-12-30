@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -109,6 +110,12 @@ bool fakeStorageFails = false;
 /// Alamat setiap permintaan, untuk memeriksa pemuatan ulang.
 final fakeRequests = <String>[];
 
+/// Bila diisi: semua jawaban ditahan sampai selesai (keadaan memuat).
+Completer<void>? fakeHold;
+
+/// `true`: mitra belum punya lapak.
+bool fakeMitraEmpty = false;
+
 /// `true`: semua permintaan data dijawab galat.
 bool fakeDataFails = false;
 
@@ -139,7 +146,7 @@ http.Response _reply(http.Request request) {
     body = _lapaks;
   } else if (path.endsWith('/lapak') &&
       request.url.queryParameters.containsKey('owner_id')) {
-    body = _mitraLapaks;
+    body = fakeMitraEmpty ? const <Object>[] : _mitraLapaks;
   } else if (path.endsWith('/lapak_daily_stats')) {
     final today = DateTime.now().toUtc().add(const Duration(hours: 8));
     body = [
@@ -295,7 +302,10 @@ Future<(List<Umkm>, ScanParams)> startFakeServer() async {
   await Supabase.initialize(
     url: 'https://contoh.supabase.co',
     publishableKey: 'kunci-tes',
-    httpClient: MockClient((r) async => _reply(r)),
+    httpClient: MockClient((r) async {
+      await fakeHold?.future;
+      return _reply(r);
+    }),
     authOptions: FlutterAuthClientOptions(
       localStorage: const EmptyLocalStorage(),
       pkceAsyncStorage: _MemoryStorage(),

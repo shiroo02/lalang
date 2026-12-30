@@ -101,7 +101,13 @@ void main() {
     (
       MitraRegisterScreen(),
       'Lanjutkan Pendaftaran',
-      ['Budi', 'budi@contoh.com', '081234567890', 'rahasia123'],
+      [
+        'Budi',
+        'budi@contoh.com',
+        '081234567890',
+        'rahasia123',
+        'rahasia123',
+      ],
     ),
   ]) {
     testWidgets('${screen.runtimeType} wajib mencentang persetujuan',

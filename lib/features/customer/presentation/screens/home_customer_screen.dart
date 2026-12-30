@@ -4,6 +4,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text.dart';
 import '../../../../core/widgets/app_bottom_nav.dart';
 import '../../../../core/widgets/circle_icon_button.dart';
+import '../../../../core/widgets/hero_body.dart';
 import '../../../../core/widgets/lalang_hero.dart';
 import '../../../../core/widgets/load_error.dart';
 import '../../../../core/lbs/location_service.dart';
@@ -254,46 +255,48 @@ class _HomeCustomerScreenState extends State<HomeCustomerScreen> {
                 AppNavItem(icon: Icons.person_outline, label: 'Akun'),
               ],
             ),
-      body: PullRefresh(
-        onRefresh: () => DiscoveryStore.instance.refresh(keepContent: true),
-        loadedAt: () => DiscoveryStore.instance.loadedAt,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _buildHero(),
-            _buildSearchAndCategories(),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: _buildBanner(),
-            ),
-            const SizedBox(height: 28),
+      body: HeroBody(
+        child: PullRefresh(
+          onRefresh: () => DiscoveryStore.instance.refresh(keepContent: true),
+          loadedAt: () => DiscoveryStore.instance.loadedAt,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _buildHero(),
+              _buildSearchAndCategories(),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: _buildBanner(),
+              ),
+              const SizedBox(height: 28),
 
-            // Toko / UMKM / Jasa terdekat (dari server)
-            ListenableBuilder(
-              listenable: Listenable.merge([
-                DiscoveryStore.instance,
-                FavoritesStore.instance,
-              ]),
-              builder: (context, _) => _buildFeed(),
-            ),
-            const SizedBox(height: 12),
-            const Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.pin_drop_outlined,
-                    size: 18, color: AppColors.textSecondary),
-                SizedBox(width: 6),
-                Flexible(
-                  child: Text(
-                    'Dibuat untuk kamu dan lingkunganmu.',
-                    style:
-                        TextStyle(fontSize: AppText.caption, color: AppColors.textSecondary),
+              // Toko / UMKM / Jasa terdekat (dari server)
+              ListenableBuilder(
+                listenable: Listenable.merge([
+                  DiscoveryStore.instance,
+                  FavoritesStore.instance,
+                ]),
+                builder: (context, _) => _buildFeed(),
+              ),
+              const SizedBox(height: 12),
+              const Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.pin_drop_outlined,
+                      size: 18, color: AppColors.textSecondary),
+                  SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      'Dibuat untuk kamu dan lingkunganmu.',
+                      style:
+                          TextStyle(fontSize: AppText.caption, color: AppColors.textSecondary),
+                    ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 28),
-          ],
+                ],
+              ),
+              const SizedBox(height: 28),
+            ],
+          ),
         ),
       ),
     );

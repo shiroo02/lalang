@@ -7,9 +7,11 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text.dart';
 import '../../../../core/widgets/confirm_dialog.dart';
 import '../../../../core/widgets/elevated_form_card.dart';
+import '../../../../core/widgets/hero_body.dart';
 import '../../../../core/widgets/lalang_hero.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/profile_widgets.dart';
+import '../../../account/presentation/delete_account.dart';
 import '../../../account/presentation/screens/change_password_screen.dart';
 import '../../../account/presentation/screens/edit_profile_screen.dart';
 import '../../../auth/models/user_role.dart';
@@ -58,95 +60,103 @@ class CustomerAccountScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: Colors.white,
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            const LalangHero(title: Text('Akun Saya')),
-            ElevatedFormCard(
-              child: loggedIn
-                  ? ListenableBuilder(
-                      listenable: ProfileStore.instance,
-                      builder: (context, _) => ProfileSummary(
-                        name: ProfileStore.instance.name,
-                        email: ProfileStore.instance.email,
-                        badge: 'Pelanggan',
+      body: HeroBody(
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              const LalangHero(title: Text('Akun Saya')),
+              ElevatedFormCard(
+                child: loggedIn
+                    ? ListenableBuilder(
+                        listenable: ProfileStore.instance,
+                        builder: (context, _) => ProfileSummary(
+                          name: ProfileStore.instance.name,
+                          email: ProfileStore.instance.email,
+                          badge: 'Pelanggan',
+                        ),
+                      )
+                    : const _GuestInvite(),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                child: Column(
+                  children: [
+                    if (loggedIn) ...[
+                      MenuListCard(
+                        items: [
+                          MenuItemData(
+                            icon: Icons.favorite_border,
+                            title: 'Lapak Favorit Saya',
+                            onTap: () => onOpenFavorites != null
+                                ? onOpenFavorites!()
+                                : _comingSoon(context, 'Lapak Favorit'),
+                          ),
+                          MenuItemData(
+                            icon: Icons.rate_review_outlined,
+                            title: 'Ulasan Saya',
+                            onTap: () => _open(context, const MyReviewsScreen()),
+                          ),
+                          MenuItemData(
+                            icon: Icons.edit_outlined,
+                            title: 'Edit Profil',
+                            onTap: () => _open(
+                              context,
+                              const EditProfileScreen(role: UserRole.customer),
+                            ),
+                          ),
+                          MenuItemData(
+                            icon: Icons.lock_outline,
+                            title: 'Ubah Kata Sandi',
+                            onTap: () =>
+                                _open(context, const ChangePasswordScreen()),
+                          ),
+                          MenuItemData(
+                            icon: Icons.delete_outline,
+                            title: 'Hapus Akun',
+                            onTap: () =>
+                                confirmDeleteAccount(context, mitra: false),
+                          ),
+                        ],
                       ),
-                    )
-                  : const _GuestInvite(),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-              child: Column(
-                children: [
-                  if (loggedIn) ...[
+                      const SizedBox(height: 16),
+                    ],
                     MenuListCard(
                       items: [
                         MenuItemData(
-                          icon: Icons.favorite_border,
-                          title: 'Lapak Favorit Saya',
-                          onTap: () => onOpenFavorites != null
-                              ? onOpenFavorites!()
-                              : _comingSoon(context, 'Lapak Favorit'),
+                          icon: Icons.menu_book_outlined,
+                          title: 'Panduan Memakai Lalang',
+                          onTap: () => _open(context, const GuideScreen()),
                         ),
                         MenuItemData(
-                          icon: Icons.rate_review_outlined,
-                          title: 'Ulasan Saya',
-                          onTap: () => _open(context, const MyReviewsScreen()),
+                          icon: Icons.help_outline,
+                          title: 'Pusat Bantuan',
+                          onTap: () => _open(context, const HelpCenterScreen()),
                         ),
                         MenuItemData(
-                          icon: Icons.edit_outlined,
-                          title: 'Edit Profil',
-                          onTap: () => _open(
-                            context,
-                            const EditProfileScreen(role: UserRole.customer),
-                          ),
-                        ),
-                        MenuItemData(
-                          icon: Icons.lock_outline,
-                          title: 'Ubah Kata Sandi',
+                          icon: Icons.shield_outlined,
+                          title: 'Kebijakan Privasi',
                           onTap: () =>
-                              _open(context, const ChangePasswordScreen()),
+                              _open(context, const PrivacyPolicyScreen()),
+                        ),
+                        MenuItemData(
+                          icon: Icons.description_outlined,
+                          title: 'Ketentuan Layanan',
+                          onTap: () => _open(context, const TermsScreen()),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 16),
-                  ],
-                  MenuListCard(
-                    items: [
-                      MenuItemData(
-                        icon: Icons.menu_book_outlined,
-                        title: 'Panduan Memakai Lalang',
-                        onTap: () => _open(context, const GuideScreen()),
-                      ),
-                      MenuItemData(
-                        icon: Icons.help_outline,
-                        title: 'Pusat Bantuan',
-                        onTap: () => _open(context, const HelpCenterScreen()),
-                      ),
-                      MenuItemData(
-                        icon: Icons.shield_outlined,
-                        title: 'Kebijakan Privasi',
-                        onTap: () =>
-                            _open(context, const PrivacyPolicyScreen()),
-                      ),
-                      MenuItemData(
-                        icon: Icons.description_outlined,
-                        title: 'Ketentuan Layanan',
-                        onTap: () => _open(context, const TermsScreen()),
+                    if (loggedIn) ...[
+                      const SizedBox(height: 16),
+                      DangerOutlinedButton(
+                        label: 'Keluar',
+                        onPressed: () => _logout(context),
                       ),
                     ],
-                  ),
-                  if (loggedIn) ...[
-                    const SizedBox(height: 16),
-                    DangerOutlinedButton(
-                      label: 'Keluar',
-                      onPressed: () => _logout(context),
-                    ),
                   ],
-                ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

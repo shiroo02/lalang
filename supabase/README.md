@@ -28,12 +28,13 @@ Buka **SQL Editor → New query**, tempel isi tiap berkas, lalu **Run**, urut:
 | `migrations/010_hapus_riwayat_pencarian.sql` | hapus satu kata kunci dari riwayat (tahap 3B) |
 | `migrations/011_admin_audit_kategori.sql` | jejak audit admin & pengaman hapus kategori (tahap 4) |
 | `migrations/012_hapus_foto_akun.sql` | izin admin menghapus foto akun yang sudah dihapus (tahap 5A) |
+| `migrations/013_hapus_akun_sendiri.sql` | RPC `delete_own_account`: pengguna menghapus akunnya sendiri |
 
 Jika ada yang gagal, hentikan di situ dan kirim pesan galatnya (jangan lanjut ke
 berkas berikutnya). Semua berkas dibuat untuk dijalankan sekali; jika perlu
 mengulang dari awal, hapus tabelnya dulu.
 
-> Fungsi `admin_delete_user` menghapus dari `auth.users`, jadi harus dibuat oleh
+> Fungsi `admin_delete_user` dan `delete_own_account` menghapus dari `auth.users`, jadi harus dibuat oleh
 > role `postgres` — yang otomatis terjadi saat dijalankan di SQL Editor.
 
 ## 3. Buat akun admin
@@ -164,6 +165,11 @@ menampilkan nama folder (id akun) untuk dihapus manual lewat **Storage**.
 Akun yang dihapus sebelum tahap 5A, atau langsung dari **Authentication →
 Users**, fotonya masih tertinggal dan perlu dihapus manual. Jangan menghapus
 baris `storage.objects` lewat SQL: berkasnya tetap tertinggal.
+
+Pengguna yang menghapus akunnya sendiri (menu Akun, butuh migrasi 013) memakai
+urutan sebaliknya: foto dulu, baru akun. Bila salah satu gagal, akunnya masih ada
+dan bisa dicoba lagi. **Jalankan 013 sebelum aplikasi versi 1.0.2 dipakai**: tanpa
+itu fotonya terhapus tetapi akunnya tidak.
 
 ## 12. Status
 Tahap 1–4 sudah diuji; tahap 5 menunggu uji. Rincian ada di `CLAUDE.md`.

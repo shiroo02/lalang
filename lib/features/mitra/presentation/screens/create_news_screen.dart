@@ -10,6 +10,7 @@ import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/button_pair.dart';
 import '../../../../core/widgets/elevated_form_card.dart';
 import '../../../../core/widgets/info_banner.dart';
+import '../../../../core/widgets/hero_body.dart';
 import '../../../../core/widgets/lalang_hero.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/widgets/secondary_button.dart';
@@ -168,155 +169,157 @@ class _CreateNewsScreenState extends State<CreateNewsScreen> {
           ),
         ),
       ),
-      body: SingleChildScrollView(
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        child: Column(
-          children: [
-            const LalangHero(
-              showBack: true,
-              title: Text('Buat Kabar Lapak'),
-            ),
-            ElevatedFormCard(
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: AppColors.fieldFill,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: AppColors.border),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            _lapak.name,
-                            style: const TextStyle(
-                              fontSize: AppText.button,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.navy,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            _lapakSubtitle,
-                            style: const TextStyle(
-                              fontSize: AppText.caption,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (!_canPublish) ...[
-                      const SizedBox(height: 12),
+      body: HeroBody(
+        child: SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          child: Column(
+            children: [
+              const LalangHero(
+                showBack: true,
+                title: Text('Buat Kabar Lapak'),
+              ),
+              ElevatedFormCard(
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                       Container(
                         width: double.infinity,
-                        padding: const EdgeInsets.all(14),
+                        padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: AppColors.warningLight,
+                          color: AppColors.fieldFill,
                           borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: AppColors.border),
                         ),
-                        child: const Text(
-                          'Kabar hanya bisa diterbitkan untuk lapak yang sudah '
-                          'disetujui. Kamu tetap bisa menulis dan melihat '
-                          'pratinjaunya.',
-                          style: TextStyle(
-                            fontSize: AppText.body,
-                            height: 1.4,
-                            color: AppColors.warning,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _lapak.name,
+                              style: const TextStyle(
+                                fontSize: AppText.button,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.navy,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              _lapakSubtitle,
+                              style: const TextStyle(
+                                fontSize: AppText.caption,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (!_canPublish) ...[
+                        const SizedBox(height: 12),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: AppColors.warningLight,
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: const Text(
+                            'Kabar hanya bisa diterbitkan untuk lapak yang sudah '
+                            'disetujui. Kamu tetap bisa menulis dan melihat '
+                            'pratinjaunya.',
+                            style: TextStyle(
+                              fontSize: AppText.body,
+                              height: 1.4,
+                              color: AppColors.warning,
+                            ),
                           ),
                         ),
+                      ],
+                      const SizedBox(height: 20),
+                      _FieldHeader(
+                        label: 'Foto barang',
+                        note: '${_photos.length} dari $_maxPhotos foto',
+                      ),
+                      const SizedBox(height: 8),
+                      PhotoUploadGrid(
+                        photos: [
+                          ..._photos,
+                          if (_photos.length < _maxPhotos) null,
+                        ],
+                        onAdd: _pickPhotos,
+                        onRemove: (i) => setState(() => _photos.removeAt(i)),
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Maksimal 5 foto. Foto otomatis dikecilkan di bawah 1 MB.',
+                        style: TextStyle(
+                          fontSize: AppText.caption,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      AppTextField(
+                        label: 'Judul kabar',
+                        hint: 'Contoh: Stok telur baru',
+                        controller: _title,
+                        textInputAction: TextInputAction.next,
+                        validator: (v) {
+                          final err = Validators.required(v, field: 'Judul kabar');
+                          if (err != null) return err;
+                          if (v!.trim().length > 80) return 'Maksimal 80 karakter';
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 18),
+                      ValueListenableBuilder(
+                        valueListenable: _body,
+                        builder: (_, value, __) => _FieldHeader(
+                          label: 'Isi kabar',
+                          note: '${value.text.trim().length} / $_maxBody',
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      AppTextField(
+                        hint: 'Ceritakan stok baru, promo, atau info lainnya',
+                        controller: _body,
+                        keyboardType: TextInputType.multiline,
+                        minLines: 4,
+                        maxLines: 7,
+                        validator: (v) {
+                          final err = Validators.required(v, field: 'Isi kabar');
+                          if (err != null) return err;
+                          if (v!.trim().length > _maxBody) {
+                            return 'Maksimal $_maxBody karakter';
+                          }
+                          return null;
+                        },
                       ),
                     ],
-                    const SizedBox(height: 20),
-                    _FieldHeader(
-                      label: 'Foto barang',
-                      note: '${_photos.length} dari $_maxPhotos foto',
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                child: Column(
+                  children: [
+                    const InfoBanner(
+                      title: 'Dibagikan ke pelanggan',
+                      text: 'Kabar dan foto tampil di lapakmu. Notifikasi '
+                          'dikirim ke pelanggan yang menyimpan lapak dan tidak '
+                          'membisukan kabarnya.',
                     ),
-                    const SizedBox(height: 8),
-                    PhotoUploadGrid(
-                      photos: [
-                        ..._photos,
-                        if (_photos.length < _maxPhotos) null,
-                      ],
-                      onAdd: _pickPhotos,
-                      onRemove: (i) => setState(() => _photos.removeAt(i)),
-                    ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Maksimal 5 foto. Foto otomatis dikecilkan di bawah 1 MB.',
-                      style: TextStyle(
-                        fontSize: AppText.caption,
-                        color: AppColors.textSecondary,
+                    if (news.isNotEmpty) ...[
+                      const SizedBox(height: 16),
+                      SectionCard(
+                        title: 'Kabar sebelumnya',
+                        child: NewsRows(news: news),
                       ),
-                    ),
-                    const SizedBox(height: 18),
-                    AppTextField(
-                      label: 'Judul kabar',
-                      hint: 'Contoh: Stok telur baru',
-                      controller: _title,
-                      textInputAction: TextInputAction.next,
-                      validator: (v) {
-                        final err = Validators.required(v, field: 'Judul kabar');
-                        if (err != null) return err;
-                        if (v!.trim().length > 80) return 'Maksimal 80 karakter';
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 18),
-                    ValueListenableBuilder(
-                      valueListenable: _body,
-                      builder: (_, value, __) => _FieldHeader(
-                        label: 'Isi kabar',
-                        note: '${value.text.trim().length} / $_maxBody',
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    AppTextField(
-                      hint: 'Ceritakan stok baru, promo, atau info lainnya',
-                      controller: _body,
-                      keyboardType: TextInputType.multiline,
-                      minLines: 4,
-                      maxLines: 7,
-                      validator: (v) {
-                        final err = Validators.required(v, field: 'Isi kabar');
-                        if (err != null) return err;
-                        if (v!.trim().length > _maxBody) {
-                          return 'Maksimal $_maxBody karakter';
-                        }
-                        return null;
-                      },
-                    ),
+                    ],
                   ],
                 ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-              child: Column(
-                children: [
-                  const InfoBanner(
-                    title: 'Dibagikan ke pelanggan',
-                    text: 'Kabar dan foto tampil di lapakmu. Notifikasi '
-                        'dikirim ke pelanggan yang menyimpan lapak dan tidak '
-                        'membisukan kabarnya.',
-                  ),
-                  if (news.isNotEmpty) ...[
-                    const SizedBox(height: 16),
-                    SectionCard(
-                      title: 'Kabar sebelumnya',
-                      child: NewsRows(news: news),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -71,7 +71,8 @@ class AdminRepository {
       _c.rpc<void>('admin_delete_user',
           params: {'p_user': id, 'p_reason': reason});
 
-  /// Menghapus semua foto akun yang sudah dihapus (folder pertama = id akun).
+  /// Menghapus semua foto satu akun (folder pertama = id akun): akun yang sudah
+  /// dihapus admin, atau akun sendiri sebelum dihapus pemiliknya.
   /// Boleh diulang: hanya berkas yang masih tersisa yang diproses.
   static Future<void> deleteUserPhotos(String userId,
       {SupabaseStorageClient? storage}) async {
@@ -91,8 +92,7 @@ class AdminRepository {
         // Tanpa izin, Storage tidak memberi galat, hanya tidak menghapus.
         if (paths.isEmpty || (await bucket.remove(paths)).isEmpty) {
           throw const AuthFailure(
-              'Foto tidak bisa dihapus. Pastikan migrasi 012 sudah '
-              'dijalankan di Supabase.');
+              'Foto tidak bisa dihapus: ditolak izin Storage.');
         }
       }
     }

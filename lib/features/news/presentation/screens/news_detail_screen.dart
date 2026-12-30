@@ -9,6 +9,7 @@ import '../../../../core/widgets/circle_icon_button.dart';
 import '../../../../core/widgets/button_pair.dart';
 import '../../../../core/widgets/elevated_form_card.dart';
 import '../../../../core/widgets/info_banner.dart';
+import '../../../../core/widgets/hero_body.dart';
 import '../../../../core/widgets/lalang_hero.dart';
 import '../../../../core/widgets/photo_thumb.dart';
 import '../../../../core/widgets/primary_button.dart';
@@ -150,8 +151,7 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
 
         return Scaffold(
           backgroundColor: Colors.white,
-          body: SafeArea(
-            top: false, // foto / hero mengisi area status bar
+          body: HeroBody(
             child: SingleChildScrollView(
               child: Column(
                 children: [

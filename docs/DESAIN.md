@@ -45,7 +45,8 @@ sendiri. Bila tidak didukung (mis. sebagian browser), tautan disalin dan muncul 
 
 | Komponen | Cara pakai |
 |---|---|
-| `LalangHero` | Paling atas, di luar `SafeArea` atas. Standarnya ringkas (~100 dp + status bar): tombol kembali, `title`, dan `subtitle` satu baris (maks. ~30 huruf). Isi `height` (tinggi minimum) hanya untuk hero besar: Beranda dan layar masuk. `showMap` (peta hias dan chip lokasi), `leading`/`trailing` (pengganti tombol kembali/logo). |
+| `LalangHero` | Paling atas di dalam `HeroBody`. Standarnya ringkas (~100 dp + status bar): tombol kembali, `title`, dan `subtitle` satu baris (maks. ~30 huruf). Isi `height` (tinggi minimum) hanya untuk hero besar: Beranda dan layar masuk. `showMap` (peta hias dan chip lokasi), `leading`/`trailing` (pengganti tombol kembali/logo). |
+| `HeroBody` | Pembungkus isi `Scaffold` di layar ber-`LalangHero` yang bisa digulir: `SafeArea` bawah + area status bar ditutup biru saat digulir, agar isi tidak menimpa jam/ikon HP. |
 | `HeroChip` | Chip transparan di atas hero, mis. jumlah lapak (`trailing`). |
 | `ElevatedFormCard` | Tepat setelah hero dalam satu `Column`; naik menimpa hero 24 px. `padding` 16 bila isinya kartu lagi. |
 | `PrimaryButton` | Satu aksi utama per layar. `trailingIcon` tampil dalam lingkaran putih, `isLoading` untuk memuat, `danger` merah untuk keluar/melaporkan/menghapus. |
@@ -105,8 +106,7 @@ Kerangka layar:
 ```dart
 Scaffold(
   backgroundColor: Colors.white,
-  body: SafeArea(
-    top: false, // hero mengisi area status bar
+  body: HeroBody(
     child: SingleChildScrollView(
       child: Column(children: [
         const LalangHero(showBack: true, title: Text('Judul'), subtitle: 'Subjudul'),

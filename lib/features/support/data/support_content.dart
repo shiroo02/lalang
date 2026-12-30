@@ -64,7 +64,7 @@ class SupportContent {
   static const String adminWhatsApp = '6285256963060';
   static const String adminEmail = 'azusasa48@gmail.com';
 
-  static const String privacyUpdated = 'November 2026';
+  static const String privacyUpdated = 'Desember 2026';
 
   static const List<ContentSection> privacy = [
     ContentSection('Tentang kebijakan ini', [
@@ -120,8 +120,12 @@ class SupportContent {
           'namun tidak ada sistem yang sepenuhnya bebas risiko.',
     ]),
     ContentSection('Hak kamu', [
-      'Kamu dapat meminta akses, perbaikan, atau penghapusan data dan '
-          'akunmu lewat Pusat Bantuan.',
+      'Kamu dapat menghapus akunmu kapan saja lewat menu Akun > Hapus Akun. '
+          'Profil, lapak, foto, favorit, dan ulasanmu ikut terhapus permanen '
+          'dan tidak bisa dikembalikan. Laporan yang pernah kamu kirim dan '
+          'catatan tindakan admin dapat tetap tersimpan.',
+      'Untuk meminta akses atau perbaikan data, hubungi kami lewat Pusat '
+          'Bantuan.',
     ]),
     ContentSection('Perubahan kebijakan', [
       'Kebijakan ini dapat diperbarui. Perubahan penting akan diinformasikan '

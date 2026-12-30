@@ -9,6 +9,7 @@ import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/elevated_form_card.dart';
 import '../../../../core/widgets/info_banner.dart';
+import '../../../../core/widgets/hero_body.dart';
 import '../../../../core/widgets/lalang_hero.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../../core/config/app_defaults.dart';
@@ -93,78 +94,80 @@ class _AddressSettingsScreenState extends State<AddressSettingsScreen> {
           onPressed: _save,
         ),
       ),
-      body: SingleChildScrollView(
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        child: Form(
-          key: _formKey,
-          child: Column(
-            children: [
-              const LalangHero(
-                showBack: true,
-                title: Text('Alamat & Titik Lokasi'),
-                subtitle: 'Titik awal lapak baru',
-              ),
-              ElevatedFormCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Titik Lokasi Bawaan',
-                      style: TextStyle(
-                        fontSize: AppText.body,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.navy,
+      body: HeroBody(
+        child: SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          child: Form(
+            key: _formKey,
+            child: Column(
+              children: [
+                const LalangHero(
+                  showBack: true,
+                  title: Text('Alamat & Titik Lokasi'),
+                  subtitle: 'Titik awal lapak baru',
+                ),
+                ElevatedFormCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Titik Lokasi Bawaan',
+                        style: TextStyle(
+                          fontSize: AppText.body,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.navy,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 10),
-                    LocationPreviewMap(point: _point, onTap: _pickLocation),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        const Icon(Icons.location_on_outlined,
-                            size: 18, color: AppColors.primary),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            'Titik: ${_point.latitude.toStringAsFixed(5)}, '
-                            '${_point.longitude.toStringAsFixed(5)}',
-                            style: const TextStyle(
-                              fontSize: AppText.caption,
-                              color: AppColors.textSecondary,
+                      const SizedBox(height: 10),
+                      LocationPreviewMap(point: _point, onTap: _pickLocation),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          const Icon(Icons.location_on_outlined,
+                              size: 18, color: AppColors.primary),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              'Titik: ${_point.latitude.toStringAsFixed(5)}, '
+                              '${_point.longitude.toStringAsFixed(5)}',
+                              style: const TextStyle(
+                                fontSize: AppText.caption,
+                                color: AppColors.textSecondary,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                child: Column(
-                  children: [
-                    SectionCard(
-                      child: AppTextField(
-                        label: 'Alamat Bawaan',
-                        hint: 'Contoh: Jl. Sekeloa No. 12',
-                        controller: _address,
-                        keyboardType: TextInputType.streetAddress,
-                        minLines: 3,
-                        maxLines: 5,
-                        validator: (v) =>
-                            Validators.required(v, field: 'Alamat'),
+                        ],
                       ),
-                    ),
-                    const SizedBox(height: 16),
-                    const InfoBanner(
-                      text: 'Alamat dan titik ini dipakai sebagai titik awal '
-                          'saat kamu menambah lapak baru. Masing-masing lapak '
-                          'tetap bisa punya titik sendiri.',
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                  child: Column(
+                    children: [
+                      SectionCard(
+                        child: AppTextField(
+                          label: 'Alamat Bawaan',
+                          hint: 'Contoh: Jl. Sekeloa No. 12',
+                          controller: _address,
+                          keyboardType: TextInputType.streetAddress,
+                          minLines: 3,
+                          maxLines: 5,
+                          validator: (v) =>
+                              Validators.required(v, field: 'Alamat'),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      const InfoBanner(
+                        text: 'Alamat dan titik ini dipakai sebagai titik awal '
+                            'saat kamu menambah lapak baru. Masing-masing lapak '
+                            'tetap bisa punya titik sendiri.',
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

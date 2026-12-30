@@ -7,13 +7,21 @@ import '../../data/lapak_store.dart';
 import '../lapak_actions.dart';
 
 /// Pengganti isi saat daftar lapak masih kosong: memuat, gagal, atau memang
-/// belum punya lapak.
+/// belum punya lapak. Mendengarkan [LapakStore] sendiri karena dipanggil dengan
+/// `const`, jadi tidak ikut dibangun ulang bersama pemanggilnya.
 class NoLapakCard extends StatelessWidget {
   const NoLapakCard({super.key});
 
   @override
   Widget build(BuildContext context) {
     final store = LapakStore.instance;
+    return ListenableBuilder(
+      listenable: store,
+      builder: (context, _) => _card(context, store),
+    );
+  }
+
+  Widget _card(BuildContext context, LapakStore store) {
     return ElevatedFormCard(
       child: store.loading && !store.loaded
           ? const Padding(

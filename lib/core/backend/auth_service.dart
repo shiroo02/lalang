@@ -104,6 +104,9 @@ class AuthService {
 
   static Future<void> signOut() => _c.auth.signOut();
 
+  /// Menghapus akun yang sedang masuk (id ditentukan server dari sesinya).
+  static Future<void> deleteAccount() => _c.rpc<void>('delete_own_account');
+
   static Future<void> sendPasswordReset(String email) =>
       _c.auth.resetPasswordForEmail(email.trim(), redirectTo: _redirectTo);
 

@@ -37,10 +37,10 @@ Backend: Supabase (Auth, Postgres + PostGIS, RLS, Storage). Pengembang: Adit (ma
 
 ## Database (`supabase/`)
 Skrip dijalankan **manual berurutan** di SQL Editor Supabase (Claude Code hanya menulis filenya):
-`001_ekstensi` · `002_tabel` · `003_fungsi` · `004_rls` · `005_storage` · `006_data_awal` · `007_foto_urutan` · `008_search_history` · `009_search_history_perbaikan` · `010_hapus_riwayat_pencarian` · `011_admin_audit_kategori` · `012_hapus_foto_akun`.
+`001_ekstensi` · `002_tabel` · `003_fungsi` · `004_rls` · `005_storage` · `006_data_awal` · `007_foto_urutan` · `008_search_history` · `009_search_history_perbaikan` · `010_hapus_riwayat_pencarian` · `011_admin_audit_kategori` · `012_hapus_foto_akun` · `013_hapus_akun_sendiri`.
 Detail dan panduan setup: `supabase/README.md`. Semua tabel ber-RLS; hak akses minimal (revoke-all lalu grant seperlunya).
 Fungsi penting: `nearby_lapak` (PostGIS `ST_DWithin`), `set_lapak_open`, `update_live_location`, `resubmit_lapak`, `track_lapak_event`,
-`admin_decide_lapak`, `admin_resolve_report`, `admin_set_restricted`, `admin_delete_user`, `admin_dashboard`, `admin_trend`, `admin_log_export`, `record_search`, `get_search_history`.
+`admin_decide_lapak`, `admin_resolve_report`, `admin_set_restricted`, `admin_delete_user`, `delete_own_account`, `admin_dashboard`, `admin_trend`, `admin_log_export`, `record_search`, `get_search_history`.
 Aturan bisnis: rating = rata-rata + skor Bayesian (5 ulasan semu) di view `lapak_ratings` (ulasan `hidden` dikecualikan);
 statistik harian memakai hari WITA (Asia/Makassar); foto maks 5 per lapak, dikompres < ~950 KB (batas bucket 1 MB).
 
@@ -70,6 +70,8 @@ Tujuan: **ganti SEMUA data/kode dummy dengan data Supabase asli.**
 - Setelah `admin_delete_user` berhasil, aplikasi menghapus foto akun itu lewat Storage API (`AdminRepository.deleteUserPhotos`).
   Migrasi 012 hanya mengizinkan admin menghapus folder yang pemiliknya sudah tidak punya profil. Jangan menghapus
   `storage.objects` lewat SQL (berkasnya jadi yatim).
+- Hapus akun sendiri (pelanggan/mitra, bukan admin): `AppNavigator.deleteAccount` menghapus foto dulu, lalu RPC
+  `delete_own_account` (013), lalu keluar. Bila gagal, akun tetap masuk dan bisa diulang. Ulasannya ikut terhapus.
 - Titik pilihan pengguna (`UserLocation.isManual`) disimpan di `LocationStore` dan tidak ditimpa GPS.
 - Batas harus sama dengan server: tamu 1 km, login 10 km, foto 1 MB. Masuk dengan Google dihapus (belum ada backend-nya).
 

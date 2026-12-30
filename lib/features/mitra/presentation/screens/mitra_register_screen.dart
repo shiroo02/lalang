@@ -5,6 +5,7 @@ import '../../../../core/theme/app_text.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/elevated_form_card.dart';
+import '../../../../core/widgets/hero_body.dart';
 import '../../../../core/widgets/lalang_hero.dart';
 import '../../../../core/widgets/primary_button.dart';
 import '../../../auth/models/user_role.dart';
@@ -31,6 +32,7 @@ class _MitraRegisterScreenState extends State<MitraRegisterScreen> {
   final _emailController = TextEditingController();
   final _waController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _confirmController = TextEditingController();
 
   BusinessType _type = BusinessType.fixed;
 
@@ -40,6 +42,7 @@ class _MitraRegisterScreenState extends State<MitraRegisterScreen> {
     _emailController.dispose();
     _waController.dispose();
     _passwordController.dispose();
+    _confirmController.dispose();
     super.dispose();
   }
 
@@ -104,8 +107,7 @@ class _MitraRegisterScreenState extends State<MitraRegisterScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      body: SafeArea(
-        top: false, // hero mengisi area status bar
+      body: HeroBody(
         child: SingleChildScrollView(
           child: Column(
             children: [
@@ -163,12 +165,22 @@ class _MitraRegisterScreenState extends State<MitraRegisterScreen> {
                         hint: 'Minimal 8 karakter',
                         controller: _passwordController,
                         isPassword: true,
-                        textInputAction: TextInputAction.done,
+                        textInputAction: TextInputAction.next,
                         validator: (v) {
                           if (v == null || v.isEmpty) return 'Kata sandi wajib diisi';
                           if (v.length < 8) return 'Kata sandi minimal 8 karakter';
                           return null;
                         },
+                      ),
+                      const SizedBox(height: 16),
+                      AppTextField(
+                        label: 'Konfirmasi Kata Sandi',
+                        hint: 'Ulangi kata sandi',
+                        controller: _confirmController,
+                        isPassword: true,
+                        textInputAction: TextInputAction.done,
+                        validator: (v) =>
+                            Validators.confirmPassword(v, _passwordController.text),
                       ),
                       const SizedBox(height: 22),
                       const Text(

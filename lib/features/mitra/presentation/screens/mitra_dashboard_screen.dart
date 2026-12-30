@@ -4,6 +4,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text.dart';
 import '../../../../core/widgets/elevated_form_card.dart';
 import '../../../../core/widgets/info_banner.dart';
+import '../../../../core/widgets/hero_body.dart';
 import '../../../../core/widgets/lalang_hero.dart';
 import '../../../../core/widgets/load_error.dart';
 import '../../../../core/widgets/primary_button.dart';
@@ -24,47 +25,49 @@ class MitraDashboardScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: Colors.white,
-      body: ListenableBuilder(
-        listenable: store,
-        builder: (context, _) {
-          final lapaks = store.items;
-          return PullRefresh(
-            onRefresh: store.load,
-            child: Column(
-              children: [
-                LalangHero(
-                  title: const Text('Lapak Saya'),
-                  subtitle: 'Kelola usaha Anda',
-                  trailing: HeroChip(
-                    '${lapaks.length} dari ${LapakRules.maxPerAccount} lapak',
-                  ),
-                ),
-                if (lapaks.isEmpty)
-                  const NoLapakCard()
-                else ...[
-                  const ElevatedFormCard(
-                    padding: EdgeInsets.all(16),
-                    child: InfoBanner(
-                      title:
-                          'Maksimal ${LapakRules.maxPerAccount} lapak per akun',
-                      text: 'Hanya satu lapak bisa buka. Membuka lapak lain '
-                          'akan menutup lapak yang sedang buka.',
+      body: HeroBody(
+        child: ListenableBuilder(
+          listenable: store,
+          builder: (context, _) {
+            final lapaks = store.items;
+            return PullRefresh(
+              onRefresh: store.load,
+              child: Column(
+                children: [
+                  LalangHero(
+                    title: const Text('Lapak Saya'),
+                    subtitle: 'Kelola usaha Anda',
+                    trailing: HeroChip(
+                      '${lapaks.length} dari ${LapakRules.maxPerAccount} lapak',
                     ),
                   ),
-                  if (store.error case final error?)
+                  if (lapaks.isEmpty)
+                    const NoLapakCard()
+                  else ...[
+                    const ElevatedFormCard(
+                      padding: EdgeInsets.all(16),
+                      child: InfoBanner(
+                        title:
+                            'Maksimal ${LapakRules.maxPerAccount} lapak per akun',
+                        text: 'Hanya satu lapak bisa buka. Membuka lapak lain '
+                            'akan menutup lapak yang sedang buka.',
+                      ),
+                    ),
+                    if (store.error case final error?)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 0, 16, 16),
+                        child: LoadError(message: error, onRetry: store.load),
+                      ),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 0, 16, 16),
-                      child: LoadError(message: error, onRetry: store.load),
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                      child: _list(context, lapaks),
                     ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                    child: _list(context, lapaks),
-                  ),
+                  ],
                 ],
-              ],
-            ),
-          );
-        },
+              ),
+            );
+          },
+        ),
       ),
     );
   }
